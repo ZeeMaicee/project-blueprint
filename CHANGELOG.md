@@ -17,6 +17,7 @@ All notable changes to this project are documented in this file. The format is b
 
 - `SKILL.md` description, triggers, Phase 0–2 workflow, and output layout updated for existing design, architecture documents, and repositories.
 - Discovery and question-tool fast-path notes now list existing assets among questions without a recommended default.
+- `.github/workflows/pages.yml`: split the Pages workflow into separate build and deploy jobs so the artifact is always finalized before deployment starts.
 
 ## [1.4.4] - 2026-12-17
 
