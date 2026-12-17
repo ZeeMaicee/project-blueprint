@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | SRS, LLD, TDD |
 
+> **User verification required (before coding).** The user must read and sign off on this document in `docs/00-index.md` §2 before the AI starts coding.
+
 ## 1. Conventions
 
 | Item | Value |

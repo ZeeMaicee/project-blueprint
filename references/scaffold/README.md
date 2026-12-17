@@ -26,6 +26,23 @@
 
 Start with `docs/00-index.md`, then `docs/agents/00-project-rules.md` and `docs/agents/15-workflow.md`.
 
+## Review before implementation
+
+The user must read and verify these documents before the AI starts coding (see `docs/00-index.md` §2):
+
+| Document | Why you must verify it |
+|---|---|
+| `docs/01-brd.md` | Business goals, priorities, risks |
+| `docs/02-prd.md` | v1 scope and user stories |
+| `docs/03-srs.md` | Requirements and security/privacy needs |
+| `docs/04-sad.md` | Tech stack, architecture, backup design |
+| `docs/07-ddd.md` | ERD and data model |
+| `docs/08-api-spec.md` | API contract |
+| `docs/14-drp.md` | RTO/RPO, backup, restore procedure |
+| `docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md` | Agent rules, workflow, phase order |
+
+Before UI phases: `docs/09-uiux-spec.md`. Before QA: `docs/11-test-plan.md`. Before deploy: `docs/12-deployment-plan.md`.
+
 ## Tech stack
 
 | Layer | Choice |

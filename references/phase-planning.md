@@ -12,6 +12,7 @@ Align every phase with `docs/agents/20-roadmap.md` and follow the agent loop in 
 4. **Every phase has acceptance criteria and security checks.** No phase is "just code".
 5. **Dependencies are explicit.** A phase starts only when its dependencies are Done.
 6. **Order**: foundation → auth → core features → integrations → hardening → deployment → operations.
+7. **User sign-off first.** Phase 01 cannot start until the user has verified the mandatory documents and recorded the sign-off in `docs/00-index.md` §2.3.
 
 ## Standard phase order
 
@@ -78,7 +79,7 @@ Create `docs/phases/phase-NN-<slug>.md`:
 
 `docs/00-index.md` holds the phase tracker. Update it:
 
-- **Before starting**: set Status to `In progress` and record the start date.
+- **Before starting**: set Status to `In progress` and record the start date. For Phase 01, first confirm the user verification sign-off in `docs/00-index.md` §2.3 is complete.
 - **After finishing**: set Status to `Done`, record the completion date, and link the evidence.
 - **On block**: set Status to `Blocked` and write the blocker in the phase file.
 - Never mark a phase `Done` without passing its acceptance criteria and security checks.

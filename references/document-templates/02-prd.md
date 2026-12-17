@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | BRD, SRS, UI/UX Spec |
 
+> **User verification required (before coding).** The user must read and sign off on this document in `docs/00-index.md` §2 before the AI starts coding.
+
 ## 1. Product vision
 
 [Fill: one paragraph — what the product is, for whom, and why it wins.]

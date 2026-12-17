@@ -38,6 +38,7 @@
 ## 4. Rules
 
 - Update after every phase.
+- Phase 01 is blocked until the user verification sign-off in `docs/00-index.md` §2 is complete.
 - Do not reorder phases without updating dependencies and the tracker.
 - Hardening, backup, and observability are never "after launch".
 - Keep dates realistic; record slippage and the reason.

@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | PRD, HLD |
 
+> **User verification required (before UI phases).** The user must read and sign off on this document in `docs/00-index.md` §2 before UI implementation starts.
+
 ## 1. Design principles
 
 - [Fill: e.g. clarity over density, one primary action per screen]

@@ -23,6 +23,15 @@ If code and docs disagree, stop and ask the user which one is correct. Do not si
 
 `docs/agents/` defines the agent roles (orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter), communication rules, project memory, workflow, repository structure, coding/testing standards, deployment index, and roadmap. Read `00-project-rules.md` first and follow the loop in `15-workflow.md`.
 
+## User verification
+
+Before coding starts, the user must read and verify the mandatory documents listed in `docs/00-index.md` §2.1: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`).
+
+- Do not start coding (Phase 4) until those documents are marked verified in the sign-off table.
+- Before UI phases, confirm `docs/09-uiux-spec.md`; before QA, confirm `docs/11-test-plan.md`; before deploy, confirm `docs/12-deployment-plan.md`.
+- If the user requests changes, update the documents and re-confirm.
+- Never assume approval; wait for the user's explicit confirmation.
+
 ## Workflow rules
 
 - Execute **one phase at a time**, in order. Start only when the previous phase is Done.

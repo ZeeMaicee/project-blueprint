@@ -27,6 +27,7 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes.
 8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
 9. **Optional integrations are opt-in**: ask via the interactive question tool in discovery Round 4, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files.
+10. **User verifies before coding**: after the documents are filled (and the phase plan is ready), present the mandatory verification list in `docs/00-index.md` §2 and wait for the user's explicit sign-off. Never start Phase 4 without it.
 
 ## Workflow
 
@@ -72,6 +73,15 @@ Rules:
 - Keep `docs/agents/` consistent with the project docs and fill its status tracker.
 - If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If it is not enabled, fill the template from the project brief only.
 
+#### User verification (blocking before coding)
+
+When the documents are filled, stop and ask the user to read and verify the mandatory list in `docs/00-index.md` §2:
+
+- Before coding: `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`).
+- Before the related stage: `09-uiux-spec.md` (before UI phases), `11-test-plan.md` (before QA), `12-deployment-plan.md` (before deployment / Gate 2).
+
+Present the list with a one-line reason per document, wait for the user's explicit confirmation, and record the sign-off in `docs/00-index.md` §2.3. If the user requests changes, update the documents and re-confirm. Do not start Phase 4 until the pre-coding documents are marked verified.
+
 ### Phase 3 — Phase plan
 
 Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Fill the trackers in `docs/00-index.md` and `docs/agents/20-roadmap.md`; the roadmap and phase files must agree.
@@ -79,7 +89,7 @@ Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` f
 ### Phase 4 — Sequential execution
 
 - Execute exactly one phase per iteration, following the agent roles in `docs/agents/03-orchestrator.md` and the loop in `docs/agents/15-workflow.md`.
-- Start only when the previous phase's acceptance criteria pass.
+- Start only when the previous phase is Done, the plan's acceptance criteria pass, and the user verification checklist in `docs/00-index.md` §2.1 is marked verified.
 - If `ui-ux-pro-max` is enabled, load it for UI phases. If `security-audit` is enabled, use its diff review mode for changes when practical.
 - After each phase: run tests, record evidence, update `docs/00-index.md` and `docs/agents/14-project-memory.md`, summarize the result, and ask to proceed.
 

@@ -16,6 +16,7 @@ Coordinates the vibe coding loop. Owns state, sequencing, and gate decisions. Do
 ## 2. Responsibilities
 
 - Pick the next phase from `docs/agents/20-roadmap.md` and the tracker.
+- Enforce the user verification gate in `docs/00-index.md` §2 before starting Phase 4.
 - Confirm dependencies are Done before starting.
 - Assign tasks to planner, architect, backend, frontend, QA, security, DevOps, and reporter.
 - Enforce one-phase-at-a-time and the stop conditions.
@@ -57,6 +58,7 @@ flowchart LR
 
 ## 6. Rules
 
+- Never start Phase 4 until the mandatory pre-coding documents are marked verified in `docs/00-index.md` §2.
 - Never start a phase whose dependencies are not Done.
 - Never mark a phase Done without acceptance criteria and security checks.
 - Never bypass Gate 2 before deploy or Gate 3 after deploy.

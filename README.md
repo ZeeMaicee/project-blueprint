@@ -10,7 +10,7 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, and a
 |---|---|
 | 0. Discovery | Project brief, confirmed tech stack, constraints, compliance |
 | 1. Scaffold | `docs/` skeleton, `AGENTS.md`, `.env.example`, `.gitignore` |
-| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled |
+| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with user verification checklist |
 | 3. Phase plan | Numbered phase files with tasks, acceptance criteria, security checks |
 | 4. Execution | One phase at a time, verified before the next |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery |
@@ -66,6 +66,19 @@ Generated into `docs/agents/` alongside the project documents. It keeps multi-ag
 | 21 | Roadmap | `agents/20-roadmap.md` |
 
 `agents/02-architecture.md` and `agents/19-deployment.md` are indexes that point to the canonical `04-sad.md`/`05-hld.md` and `12-deployment-plan.md`, so content is not duplicated.
+
+## User verification before coding
+
+The generated project includes a verification checklist in `docs/00-index.md` §2 (also echoed in `README.md`, `AGENTS.md`, and a banner on each key document). The AI must stop and ask the user to read and sign off before writing code.
+
+| When | Documents the user must verify |
+|---|---|
+| Before coding (mandatory) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md` |
+| Before UI phases | `09-uiux-spec.md` |
+| Before QA | `11-test-plan.md` |
+| Before deploy (Gate 2) | `12-deployment-plan.md` |
+
+Sign-off is recorded in `docs/00-index.md` §2.3. If the user requests changes, the documents are updated and re-confirmed. Gate 1 (`G1-11`) and Gate 2 (`VR-10`) check this sign-off.
 
 ## Security built in
 

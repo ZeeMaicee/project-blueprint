@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | SRS, SAD, LLD |
 
+> **User verification required (before coding).** The user must read and sign off on this document in `docs/00-index.md` §2 before the AI starts coding.
+
 ## 1. Overview
 
 [Fill: database engine, version, hosting, expected volume, growth.]

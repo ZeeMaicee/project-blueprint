@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | Test Plan, Runbook, DRP, Security Gates |
 
+> **User verification required (before deployment / Gate 2).** The user must read and sign off on this document in `docs/00-index.md` §2 before any deployment.
+
 ## 1. Environments
 
 | Environment | Hosting | URL | Data | Access |

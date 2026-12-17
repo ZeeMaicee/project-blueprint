@@ -16,6 +16,7 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 | G1-08 | RTO/RPO defined | `docs/14-drp.md` |
 | G1-09 | DB normalized to 3NF/BCNF or exceptions documented | `docs/07-ddd.md` |
 | G1-10 | Phase plan created with security checks per phase | `docs/phases/` |
+| G1-11 | User has read and verified the mandatory pre-coding documents (see `docs/00-index.md` §2) | Sign-off table in `docs/00-index.md` |
 
 ## Gate 2 — Pre-deploy gate (blocks deployment)
 
@@ -59,6 +60,7 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 | VR-07 | Runbook covers deploy, rollback, restore, rotation | `docs/13-operations-runbook.md` |
 | VR-08 | Alert test fired and reached the on-call owner | Alert test log |
 | VR-09 | If `security-audit` integration is enabled: audit report attached; critical/high findings fixed or accepted with owner + expiry | Report path / evidence table |
+| VR-10 | User has verified `12-deployment-plan.md` and the pre-deploy checklist | Sign-off table in `docs/00-index.md` |
 
 **Rule**: any failing item blocks deployment. Record the exception, owner, and expiry only if the user explicitly accepts the risk in writing.
 

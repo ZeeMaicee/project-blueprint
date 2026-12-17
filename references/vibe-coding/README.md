@@ -4,7 +4,8 @@ This folder contains the agent orchestration documents for {{PROJECT_NAME}}. The
 
 ## Reading order
 
-1. `00-project-rules.md` — non-negotiable rules for all agents
+0. `docs/00-index.md` §2 — the user verification checklist the user must sign off on before coding
+1. `00-project-rules.md` — non-negotiable rules for all agents (includes the user verification gate)
 2. `15-workflow.md` — the end-to-end loop and gates
 3. `01-system-overview.md` — product and stack summary
 4. `20-roadmap.md` — milestones and phase mapping
@@ -71,3 +72,4 @@ Status values: `Draft`, `In review`, `Approved`, `Outdated`.
 - Keep this pack consistent with the 14 project documents.
 - Do not duplicate content that already has a canonical document; link to it.
 - Update the status tracker after every phase.
+- No coding until the user has verified the mandatory documents in `docs/00-index.md` §2.

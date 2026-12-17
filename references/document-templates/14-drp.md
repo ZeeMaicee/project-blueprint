@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | SAD, Runbook, Deployment Plan |
 
+> **User verification required (before coding).** The user must read and sign off on this document in `docs/00-index.md` §2 before the AI starts coding.
+
 ## 1. Purpose and scope
 
 [Fill: which systems and data this plan covers, and what it does not.]

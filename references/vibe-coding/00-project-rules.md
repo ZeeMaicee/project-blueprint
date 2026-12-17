@@ -14,23 +14,32 @@
 Read in this order before doing anything:
 
 1. `docs/agents/00-project-rules.md` (this file)
-2. `docs/00-index.md` — brief, trackers, gates
+2. `docs/00-index.md` — brief, user verification checklist (§2), trackers, gates
 3. `docs/01-brd.md` → `docs/14-drp.md` — project documentation
 4. `docs/agents/` — roles, workflow, standards
 5. `docs/phases/` — the active phase
 
 If code and docs disagree, **stop and ask**. Do not silently pick one.
 
-## 2. Execution rules
+## 2. User verification gate (before any code)
+
+- No code is written (Phase 4) until the user has read and signed off on the mandatory documents in `docs/00-index.md` §2.
+- Mandatory before coding: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and this pack's `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`.
+- Mandatory before the related stage: `docs/09-uiux-spec.md` (UI phases), `docs/11-test-plan.md` (QA), `docs/12-deployment-plan.md` (deployment / Gate 2).
+- If the user requests changes, update the document, re-confirm, and update the sign-off table.
+- Never assume approval. Wait for the user's explicit confirmation.
+
+## 3. Execution rules
 
 - One phase at a time. No parallel phase work.
+- Confirm the user verification sign-off in `docs/00-index.md` §2 is complete before the first phase.
 - Read the active phase file and its acceptance criteria before coding.
 - No scope creep. Record change requests in the phase file and ask the user.
 - Update `docs/00-index.md` and `docs/agents/14-project-memory.md` after every phase.
 - Evidence before "done": tests, logs, screenshots, links.
 - Never delete documentation to "clean up".
 
-## 3. Security rules (non-negotiable)
+## 4. Security rules (non-negotiable)
 
 - Backup **3-2-1-1-0**: 3 copies, 2 media, 1 offsite, 1 immutable/offline, **0 restore errors**.
 - MFA for privileged accounts, cloud, repos, and backups.
@@ -41,7 +50,7 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - No deploy without Gate 2; no "done" without Gate 3.
 - Reduce attack surface, harden access, visibility & recovery — every release.
 
-## 4. Code rules
+## 5. Code rules
 
 - Follow `17-coding-standard.md` and `18-testing-standard.md`.
 - Every change has tests; never disable a failing test to pass.
@@ -49,14 +58,14 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - Parameterized queries only. Validate input server-side.
 - Keep commits small and focused; use the commit convention.
 
-## 5. Communication rules
+## 6. Communication rules
 
 - Use the handoff format in `13-agent-communication.md`.
 - Report blockers early; never silently change scope.
 - Ask when ambiguous; never invent requirements.
 - Write decisions and lessons to `14-project-memory.md`.
 
-## 6. Definition of Done
+## 7. Definition of Done
 
 - [ ] Acceptance criteria pass
 - [ ] Tests pass and new tests added
@@ -66,8 +75,9 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - [ ] Reporter summary delivered
 - [ ] User informed and asked to proceed
 
-## 7. Stop and escalate when
+## 8. Stop and escalate when
 
+- The user verification sign-off in `docs/00-index.md` §2 is missing
 - A destructive or irreversible action is required
 - Production access or credentials are needed
 - A requirement is ambiguous or missing

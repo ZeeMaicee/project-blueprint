@@ -40,7 +40,50 @@
 | ui-ux-pro-max | Not asked | 09-uiux-spec.md, UI phases | Yes / Already installed / No / Not relevant |
 | security-audit | Not asked | Gate 1 threat model, Gate 2 audit | Yes / Already installed / No |
 
-## 2. Document tracker
+## 2. User verification checklist
+
+The user must read and verify the documents below. The AI must not start coding (Phase 4) until the mandatory pre-coding documents are marked verified here. Ask the user to read them and record their decision in the sign-off table.
+
+### 2.1 Mandatory before coding
+
+| # | Document | Why the user must verify it | Verified (date) |
+|---|---|---|---|
+| 1 | `01-brd.md` | Business goals, priorities, and risks — only the user knows business truth | |
+| 2 | `02-prd.md` | v1 scope and user stories — prevents building the wrong features | |
+| 3 | `03-srs.md` | Requirements and non-functional needs (security, privacy, compliance) | |
+| 4 | `04-sad.md` | Tech stack, architecture, threat model, 3-2-1-1-0 backup design | |
+| 5 | `07-ddd.md` | ERD, 3NF/BCNF normalization, retention — expensive to change once data exists | |
+| 6 | `08-api-spec.md` | API contract — expensive to change once frontend/partners integrate | |
+| 7 | `14-drp.md` | RTO/RPO, backup locations, restore procedure, drill schedule | |
+| 8 | `docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md` | Agent rules, execution loop, and phase order the AI will follow | |
+
+### 2.2 Mandatory before the related stage
+
+| Document | Required before | Why |
+|---|---|---|
+| `09-uiux-spec.md` | UI phases (if the project has a UI) | Screen flows, design system, accessibility |
+| `11-test-plan.md` | QA / phase testing | Test expectations and exit criteria |
+| `12-deployment-plan.md` | Deployment (Gate 2) | Release steps, rollback, pre-deploy checklist |
+
+### 2.3 Sign-off
+
+| Document | Decision | Approved by | Date | Notes / changes requested |
+|---|---|---|---|---|
+| `01-brd.md` | | | | |
+| `02-prd.md` | | | | |
+| `03-srs.md` | | | | |
+| `04-sad.md` | | | | |
+| `07-ddd.md` | | | | |
+| `08-api-spec.md` | | | | |
+| `14-drp.md` | | | | |
+| Agent pack (`00`, `15`, `20`) | | | | |
+| `09-uiux-spec.md` (if UI) | | | | |
+| `11-test-plan.md` | | | | |
+| `12-deployment-plan.md` | | | | |
+
+Status values: `Pending`, `Verified`, `Changes requested`. If changes are requested, update the document, re-ask the user, and re-record the sign-off.
+
+## 3. Document tracker
 
 | # | Document | File | Status | Owner | Updated |
 |---|---|---|---|---|---|
@@ -61,15 +104,15 @@
 
 Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`.
 
-## 3. Phase tracker
+## 4. Phase tracker
 
 | Phase | File | Status | Started | Completed | Evidence |
 |---|---|---|---|---|---|
 | 01 | phases/phase-01-*.md | Not started | | | |
 
-Status values: `Not started`, `In progress`, `Blocked`, `Done`.
+Status values: `Not started`, `In progress`, `Blocked`, `Done`. Phase 01 stays `Not started` until the user sign-off in §2.3 is complete.
 
-## 4. Security gates
+## 5. Security gates
 
 | Gate | Required before | Status | Evidence | Date |
 |---|---|---|---|---|
@@ -77,13 +120,13 @@ Status values: `Not started`, `In progress`, `Blocked`, `Done`.
 | Gate 2 — Pre-deploy | Deployment | Not started | | |
 | Gate 3 — Post-deploy | Done | Not started | | |
 
-## 5. Decision log (ADR summary)
+## 6. Decision log (ADR summary)
 
 | ID | Decision | Options considered | Rationale | Date |
 |---|---|---|---|---|
 | ADR-01 | [Fill] | [Fill] | [Fill] | {{DATE}} |
 
-## 6. Vibe coding pack
+## 7. Vibe coding pack
 
 Agent orchestration documents live in `docs/agents/`. Start with `00-project-rules.md` and `15-workflow.md`; the pack index and status tracker are in `docs/agents/README.md`.
 
@@ -94,7 +137,7 @@ Agent orchestration documents live in `docs/agents/`. Start with `00-project-rul
 | Workflow | `docs/agents/15-workflow.md` |
 | Roadmap | `docs/agents/20-roadmap.md` |
 
-## 7. Change log
+## 8. Change log
 
 | Date | Change | By |
 |---|---|---|

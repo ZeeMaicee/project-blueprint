@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | SRS, TDD, Deployment Plan |
 
+> **User verification required (before QA).** The user must read and sign off on this document in `docs/00-index.md` §2 before QA execution starts.
+
 ## 1. Scope
 
 [Fill: what is tested and what is explicitly not.]
