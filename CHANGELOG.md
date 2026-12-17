@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-12-17
+
+### Changed
+
+- `references/discovery.md`: plain-language rewrites across the question bank — jargon and acronyms now carry a short gloss in the option label (for example `Data privacy (UU PDP / GDPR)`, `Card payments (PCI-DSS)`, `Health data (HIPAA)`, `Virtual server (Hetzner/DigitalOcean)`, `Monorepo (one repo)`, `Contact or inquiry`) and a plain description; uptime options explain monthly downtime; frontend/backend/auth/database/monitoring/backup questions spell out what each term means; Round 6 asks for a "folder name" instead of "folder slug".
+- `references/question-tools.md`: authoring contract now requires plain-language option labels with a short gloss for technical terms or acronyms, because some UIs show only the label.
+- `tests/check-question-bank.pl`, `tests/smoke.sh`: reject bare-acronym option labels (e.g. `PCI-DSS` or `HIPAA` without a gloss) and cover the rule in the smoke test.
+
 ## [1.4.0] - 2026-12-17
 
 ### Added

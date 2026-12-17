@@ -60,6 +60,9 @@ sub finalize_question {
         }
 
         (my $base = $label) =~ s/\s+\(Recommended\)$//;
+        if ($base =~ /[A-Z]/ && $base !~ /[a-z]/) {
+            push @errors, "$file:$line: $q_title: label '$label' is a bare acronym; add a plain-language gloss";
+        }
         my @words = grep { /[A-Za-z0-9]/ } split /\s+/, $base;
         if (@words < 1 || @words > 5) {
             push @errors, "$file:$line: $q_title: label '$label' has "

@@ -6,7 +6,7 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
 
 1. **Use the harness's structured question tool when available.** OpenCode `question`, Claude Code `AskUserQuestion`, Codex `request_user_input`, Antigravity `ask_question`, Gemini CLI `ask_user`, GitHub Copilot `askQuestions`, Cursor `AskQuestion`, Cline/Roo/Kilo `ask_followup_question`, or any other multiple-choice prompt tool. See `references/question-tools.md` for the field mapping.
 2. **One round = one tool call.** Every round below holds at most 3 questions, the strictest per-call limit (Codex). Wait for the answers, then run the next round.
-3. **Portable limits:** header ≤12 characters, 2–3 options for single-select questions, 2–4 options for multi-select questions, option label 1–5 words, recommended option first with `(Recommended)`, and a one-line description per option.
+3. **Portable limits:** header ≤12 characters, 2–3 options for single-select questions, 2–4 options for multi-select questions, option label 1–5 words, recommended option first with `(Recommended)`, and a one-line description per option. **Plain language:** never leave a bare acronym or technical term as the only clue — put a short gloss in the label (for example `Data privacy (UU PDP / GDPR)`, `Card payments (PCI-DSS)`, `Health data (HIPAA)`) and spell out the meaning in the description; some UIs show only the label.
 4. **Translate** every header, question, option label, and description into the user's language.
 5. **Free text is always allowed.** OpenCode, Claude Code, Antigravity, Cursor, and Copilot add a free-text option automatically, so never add an `Other` option yourself. On Codex, add an `Other` option only when you need a free-text escape, or omit `options` for a free-form question.
 6. **Multi-select questions** (marked in the heading): pass the harness multi-select flag (`multiple`, `multiSelect`, `is_multi_select`, `allow_multiple` / `allowMultiple`). On tools without multi-select (Codex, Cline/Roo/Kilo), ask that round as a plain-text checklist.
@@ -22,9 +22,9 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
 - header: `Project type`
 - question: `What kind of project are we building?`
 - options:
-  - `Web app` — Browser-based app with frontend and backend.
-  - `Mobile app` — Android/iOS app, with or without a backend.
-  - `API, CLI or desktop` — Backend API, command-line, or desktop tool.
+  - `Web app` — Browser-based app with pages and a server.
+  - `Mobile app` — Android/iOS app, with or without a server.
+  - `API/CLI or desktop app` — Backend service, command-line tool, or desktop program.
 
 ### Q1.2 — Primary users
 
@@ -32,8 +32,8 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
 - question: `Who are the primary users?`
 - options:
   - `Internal team` — Employees or internal team members.
-  - `Businesses / developers` — SMBs, B2B customers, or technical API users.
-  - `Consumers (B2C)` — General public users.
+  - `Businesses / developers` — Companies, teams, or developers who will build on it.
+  - `Consumers (general public)` — Everyday people using the product directly.
 
 ### Q1.3 — Main problem
 
@@ -58,11 +58,11 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
 ### Q1.5 — Initial scale
 
 - header: `Scale`
-- question: `What is the expected initial scale?`
+- question: `How many users do you expect at launch?`
 - options:
-  - `Small (< 100)` — Under 100 initial users.
-  - `Medium (100–10k)` — Hundreds to ten thousand users.
-  - `Large (10k+)` — More than ten thousand users.
+  - `Small (< 100)` — Fewer than 100 users at launch.
+  - `Medium (100–10,000)` — Hundreds to ten thousand users at launch.
+  - `Large (10,000+)` — More than ten thousand users at launch.
 
 ## Round 2A — Scope, data, and compliance
 
@@ -73,10 +73,10 @@ All three questions are multi-select. If the active tool has no multi-select fla
 - header: `v1 features`
 - question: `Which features are must-have for v1?`
 - options:
-  - `Login & users` — User accounts, roles, and access control.
-  - `Core data CRUD` — Create, view, edit, and delete the main records.
+  - `Login & users` — User accounts, roles, and permissions.
+  - `Core data management` — Create, view, edit, and delete the main records.
   - `Dashboard & reports` — Summary views, charts, and exportable reports.
-  - `Notifications & integrations` — Email/WA notifications, payments, external APIs.
+  - `Notifications & integrations` — Email/WhatsApp alerts, payments, or connections to other services.
 
 ### Q2.2 — Sensitive data (multi-select)
 
@@ -84,30 +84,30 @@ All three questions are multi-select. If the active tool has no multi-select fla
 - question: `What sensitive data will be stored?`
 - options:
   - `None` — Public or internal non-sensitive data only.
-  - `Personal data` — Names, emails, phones, addresses (UU PDP applies).
-  - `Payment data` — Card data or financial transactions (PCI-DSS).
-  - `Health data` — Medical records or other special-category data.
+  - `Personal data` — Names, emails, phones, or addresses (privacy rules such as UU PDP apply).
+  - `Payment data` — Card details or payment transactions (PCI-DSS card-security rules apply).
+  - `Health data` — Medical records or other special-category personal data.
 
 ### Q2.3 — Compliance (multi-select)
 
 - header: `Compliance`
-- question: `Which compliance requirements apply?`
+- question: `Which compliance rules apply (privacy, payment cards, health data)?`
 - options:
-  - `None` — No formal compliance regime applies.
-  - `UU PDP / GDPR` — Personal-data privacy regulation.
-  - `PCI-DSS` — Payment card data handling.
-  - `HIPAA` — Protected health information.
+  - `None` — No formal compliance rules apply.
+  - `Data privacy (UU PDP / GDPR)` — Indonesia's UU PDP and EU GDPR rules for personal data.
+  - `Card payments (PCI-DSS)` — Security standard for handling payment card data.
+  - `Health data (HIPAA)` — US privacy and security rules for medical records.
 
 ## Round 2B — Availability
 
 ### Q2.4 — Availability target
 
 - header: `Availability`
-- question: `What uptime target is needed?`
+- question: `How reliable must the service be (uptime target)?`
 - options:
-  - `99.9% (Recommended)` — Standard production uptime.
-  - `99%` — Best effort, non-critical service.
-  - `99.99%` — Mission-critical, high availability.
+  - `99.9% (Recommended)` — Standard uptime; about 43 minutes of downtime per month.
+  - `99%` — Best effort for non-critical services; about 7 hours downtime per month.
+  - `99.99%` — Mission-critical high availability; about 4 minutes downtime per month.
 
 ## Round 3A — Application and data stack
 
@@ -116,80 +116,80 @@ If the user has no preference, propose one stack based on the project type with 
 ### Q3.1 — Frontend
 
 - header: `Frontend`
-- question: `Which frontend stack do you want?`
+- question: `Which frontend framework do you want (the screens users see)?`
 - options:
-  - `Next.js (React) (Recommended)` — Full-stack React framework with SSR.
-  - `React (Vite SPA)` — Client-side SPA, simpler hosting.
-  - `Vue / Nuxt / SvelteKit` — Alternative component frameworks.
+  - `Next.js (React) (Recommended)` — React framework with server rendering; good default for web apps.
+  - `React (Vite single-page)` — Single-page app that runs in the browser; simpler hosting.
+  - `Vue / Nuxt / SvelteKit` — Alternative component-based frameworks.
 
 If the project is mobile, ask `Which mobile framework do you want?` with `React Native (Expo) (Recommended)`, `Flutter`, and `Native (Swift/Kotlin)` instead. If the project is API/CLI only, skip this question and record "None — API/backend only".
 
 ### Q3.2 — Backend
 
 - header: `Backend`
-- question: `Which backend stack do you want?`
+- question: `Which backend technology do you want (the server side)?`
 - options:
-  - `Node.js (NestJS / Express)` — Same language as a JS frontend.
-  - `Go (Chi / Gin)` — Simple, fast, low memory.
-  - `Python (FastAPI / Django)` — Fast to build, rich ecosystem.
+  - `Node.js (NestJS / Express)` — Same language as a JavaScript frontend.
+  - `Go (Chi / Gin)` — Simple, fast, and low memory use.
+  - `Python (FastAPI / Django)` — Fast to build with a large ecosystem.
 
 ### Q3.3 — Database
 
 - header: `Database`
-- question: `Which database engine do you want?`
+- question: `Which database do you want (where the data is stored)?`
 - options:
-  - `PostgreSQL (Recommended)` — Relational, 3NF/BCNF friendly, strong ecosystem.
-  - `MySQL / MariaDB / SQLite` — Familiar relational alternatives.
-  - `MongoDB or other NoSQL` — Document or non-relational store.
+  - `PostgreSQL (Recommended)` — Relational SQL database with strict data rules and a strong ecosystem.
+  - `MySQL / MariaDB / SQLite` — Familiar relational SQL alternatives.
+  - `Document database (MongoDB)` — Flexible document-style store (NoSQL) instead of tables.
 
 ## Round 3B — Auth, hosting, and CI/CD
 
 ### Q3.4 — Authentication
 
 - header: `Auth`
-- question: `Which auth approach do you want?`
+- question: `Which login and account system do you want?`
 - options:
-  - `Auth.js / NextAuth (Recommended)` — Self-hosted auth for JS frameworks.
-  - `Managed (Clerk / Auth0 / Supabase)` — Hosted auth with less maintenance.
-  - `Keycloak (self-hosted)` — Self-hosted identity server, SSO-ready.
+  - `Auth.js / NextAuth (Recommended)` — Self-hosted login library for JavaScript frameworks.
+  - `Managed (Clerk / Auth0 / Supabase)` — Hosted login service; less maintenance, usually paid.
+  - `Keycloak (self-hosted)` — Self-hosted identity server; supports single sign-on (SSO).
 
 ### Q3.5 — Hosting
 
 - header: `Hosting`
 - question: `Where will the app be hosted?`
 - options:
-  - `Vercel / Netlify / Cloudflare (Recommended)` — Managed edge hosting for web apps.
-  - `VPS (Hetzner / DigitalOcean)` — Full control, low monthly cost.
-  - `Cloud (AWS / GCP / Azure)` — Managed services for scale and compliance.
+  - `Vercel / Netlify / Cloudflare (Recommended)` — Managed cloud hosting for web apps, easy deploys.
+  - `Virtual server (Hetzner/DigitalOcean)` — Rented virtual private server (VPS); full control, low monthly cost.
+  - `Cloud (AWS / GCP / Azure)` — Amazon, Google, or Microsoft cloud services for scale and compliance.
 
 ### Q3.6 — CI/CD
 
 - header: `CI/CD`
-- question: `Which CI/CD platform do you want?`
+- question: `Which CI/CD platform do you want (automated build and tests)?`
 - options:
-  - `GitHub Actions (Recommended)` — Built into GitHub repositories.
-  - `GitLab CI` — Built into GitLab repositories.
-  - `Not sure` — Use the default for the chosen host.
+  - `GitHub Actions (Recommended)` — Built into GitHub; runs tests and deploys automatically.
+  - `GitLab CI` — Built into GitLab; runs tests and deploys automatically.
+  - `Not sure` — Use the recommended default for the chosen host.
 
 ## Round 3C — Monitoring and backup
 
 ### Q3.7 — Observability
 
 - header: `Monitoring`
-- question: `Which observability setup do you want?`
+- question: `Which monitoring setup do you want (errors, logs, uptime)?`
 - options:
-  - `Sentry + Grafana Cloud (Recommended)` — Hosted errors, traces, and dashboards.
-  - `Sentry + self-hosted stack` — Self-hosted Prometheus and Grafana.
-  - `Cloud-native` — CloudWatch or Cloud Monitoring.
+  - `Sentry + Grafana Cloud (Recommended)` — Hosted error tracking, logs, and dashboards.
+  - `Sentry + self-hosted stack` — Self-hosted error tracking with Prometheus and Grafana dashboards.
+  - `Cloud-native` — CloudWatch or Cloud Monitoring from your cloud provider.
 
 ### Q3.8 — Backup and DR
 
 - header: `Backup & DR`
-- question: `Which backup and DR setup do you want?`
+- question: `Which backup and disaster-recovery setup do you want?`
 - options:
-  - `Cloud snapshots + S3 lock (Recommended)` — Snapshots plus an object-lock bucket (3-2-1-1-0).
-  - `Managed DB backups` — Provider backups plus an immutable bucket.
-  - `Self-hosted + offline drive` — Own server plus rotated offline media.
+  - `Cloud snapshots + locked storage (Recommended)` — Automated snapshots plus locked object storage (3-2-1-1-0 backup rule).
+  - `Managed DB backups` — Provider database backups plus a locked, undeletable copy.
+  - `Self-hosted + offline drive` — Own server plus rotated offline drives.
 
 ## Round 4 — Optional skill integrations
 
@@ -198,18 +198,18 @@ Ask after the tech stack rounds and before delivery. See `references/integration
 ### Q4.1 — UI/UX Pro Max (only if the project has a UI)
 
 - header: `UI/UX skill`
-- question: `Install and use the ui-ux-pro-max skill for UI/UX design?`
+- question: `Should we install and use the ui-ux-pro-max skill for interface design?`
 - options:
-  - `Yes, install & use (Recommended)` — Install into the harness skills directory; use it for 09-uiux-spec.md and UI phases.
+  - `Yes, install & use (Recommended)` — Install into your AI tool's skills folder; use it for 09-uiux-spec.md and UI phases.
   - `Yes, already installed` — Verify the existing installation and use it as-is.
   - `No, skip` — Build 09-uiux-spec.md from the built-in template only.
 
 ### Q4.2 — Security Audit (always)
 
 - header: `Security`
-- question: `Install and use the Cloudflare security-audit skill for security reviews?`
+- question: `Should we install and use the Cloudflare security-audit skill for security reviews?`
 - options:
-  - `Yes, install & use (Recommended)` — Install into the harness skills directory; use it for the threat model and Gate 2 audit evidence.
+  - `Yes, install & use (Recommended)` — Install into your AI tool's skills folder; use it for the security threat review and Gate 2 audit evidence.
   - `Yes, already installed` — Verify the existing installation and use it as-is.
   - `No, skip` — Use the built-in Gate 2 checklist only.
 
@@ -227,10 +227,10 @@ Ask after the tech stack rounds and before delivery. See `references/integration
 ### Q5.2 — Repository layout
 
 - header: `Repo layout`
-- question: `Monorepo or separate repositories?`
+- question: `One repository or separate repositories?`
 - options:
-  - `Monorepo (Recommended)` — One repository for app and packages.
-  - `Separate repositories` — One repo per service or app.
+  - `Monorepo (one repo) (Recommended)` — One repository holding the app and packages.
+  - `Separate repositories` — One repository per service or app.
   - `Not sure` — Use the recommended default.
 
 ### Q5.3 — Environments
@@ -238,9 +238,9 @@ Ask after the tech stack rounds and before delivery. See `references/integration
 - header: `Environments`
 - question: `Which environments do you need?`
 - options:
-  - `Dev + staging + prod (Recommended)` — Full promotion path before release.
-  - `Dev + production` — Two environments, lighter setup.
-  - `Dev only for now` — Single environment to start.
+  - `Dev + staging + prod (Recommended)` — Development, pre-release staging, and live production.
+  - `Dev + production` — Development and live production only; lighter setup.
+  - `Dev only for now` — Single development environment to start.
 
 ## Round 5B — Release strategy
 
@@ -251,7 +251,7 @@ Ask after the tech stack rounds and before delivery. See `references/integration
 - options:
   - `Simple recreate (Recommended)` — Stop, replace, start; simplest for small apps.
   - `Rolling` — Replace instances gradually with no downtime.
-  - `Blue-green / canary` — Two environments or gradual traffic shifts.
+  - `Blue-green / canary` — Two side-by-side environments or a gradual rollout to a small share of users.
 
 ## Round 5C — Web visibility and conversion (only if the project has a web UI)
 
@@ -260,10 +260,10 @@ Ask only when the project has a web UI (for example Q1.1 is `Web app` or a publi
 ### Q5.5 — Search visibility
 
 - header: `Search`
-- question: `Should search engines index the public pages?`
+- question: `Should search engines show the public pages in results?`
 - options:
-  - `Public and indexed (Recommended)` — Public pages meant to rank on Google.
-  - `Private / internal` — Login-only or internal tool; use noindex.
+  - `Public and indexed (Recommended)` — Public pages meant to appear in Google results.
+  - `Private / internal` — Login-only or internal tool; hidden from search engines.
   - `Mixed (public + app)` — Public marketing pages plus a private app.
 
 ### Q5.6 — Conversion goal
@@ -271,7 +271,7 @@ Ask only when the project has a web UI (for example Q1.1 is `Web app` or a publi
 - header: `Goal`
 - question: `What is the primary action visitors should take?`
 - options:
-  - `Contact or lead` — WhatsApp, email, or contact form inquiries.
+  - `Contact or inquiry` — WhatsApp, email, or contact form messages.
   - `Purchase or order` — Checkout, cart, or order form.
   - `Sign up or book` — Account registration, booking, or demo request.
 
@@ -289,17 +289,17 @@ Ask only when the project has a web UI (for example Q1.1 is `Web app` or a publi
 ### Q5.8 — Analytics
 
 - header: `Analytics`
-- question: `Which analytics setup do you want from launch?`
+- question: `Which analytics setup do you want from launch (visitor tracking)?`
 - options:
-  - `Privacy-friendly (Recommended)` — Cookieless tool such as Plausible or Umami.
-  - `Google Analytics 4` — GA4 with a consent banner when required.
-  - `None for now` — No analytics at launch; record the gap.
+  - `Privacy-friendly (Recommended)` — Traffic tracking without cookies (for example Plausible or Umami).
+  - `Google Analytics 4` — Google Analytics with a consent banner when required.
+  - `None for now` — No visitor analytics at launch; record the gap.
 
 ## Round 6 — Project identity (plain text)
 
 Ask in normal chat (free-form):
 
-1. Project name (display name and folder slug)?
+1. Project name (display name and folder name)?
 2. Where should the project folder be created?
 
 ## Output

@@ -74,6 +74,7 @@ cat >"$BADBANK" <<'EOF'
 - options:
   - `One (Recommended)` — First.
   - `Two` — Second.
+  - `PCI-DSS` — Payment card data handling.
 ### Q1.4 — Fourth
 - header: `Fourth`
 - question: `Valid?`
@@ -90,7 +91,8 @@ grep -q "must end with '?'" "$TMP/question-bank-bad.txt" || fail "checker should
 grep -q "options (max 3)" "$TMP/question-bank-bad.txt" || fail "checker should report too many single-select options"
 grep -q "option must use" "$TMP/question-bank-bad.txt" || fail "checker should report malformed option line"
 grep -q "must be 1-3 per call" "$TMP/question-bank-bad.txt" || fail "checker should report too many questions per round"
-pass "question bank checker rejects oversized headers, options, and rounds"
+grep -q "bare acronym" "$TMP/question-bank-bad.txt" || fail "checker should report bare acronym option labels"
+pass "question bank checker rejects oversized headers, options, bare acronyms, and rounds"
 
 # ---------------------------------------------------------------------------
 echo "== Scaffold: basic render =="
