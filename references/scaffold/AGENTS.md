@@ -48,7 +48,7 @@ Before ending any session, append a session handoff to `docs/agents/14-project-m
 
 ## Vibe coding pack
 
-`docs/agents/` defines the agent roles (orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter), communication rules, project memory, workflow, repository structure, coding/testing standards, deployment index, and roadmap. Read `00-project-rules.md` first and follow the loop in `15-workflow.md`.
+`docs/agents/` defines the agent roles, project memory, workflow, and roadmap that apply to this project. Start with `00-project-rules.md` and follow the loop in `15-workflow.md`; `docs/agents/README.md` lists the files included in this project's mode (Lean mode ships the core pack; the full pack adds roles, communication, and standards documents).
 
 ## User verification
 

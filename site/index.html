@@ -110,6 +110,22 @@
         },
         {
           "@type": "Question",
+          "name": "Is there a lean mode for small projects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Round 0 asks how much documentation the project needs: Full blueprint (Recommended), Lean mode, or Custom subset. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh <dir> \"Name\" --mode lean."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it write documents in Indonesian or another language?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Questions, option labels, generated documents, reports, and phase summaries follow your language — an Indonesian request produces Indonesian documents. Template headings stay canonical English and document codes, filenames, and IDs stay unchanged so agents and tools can parse them consistently."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Will it start writing code immediately?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -228,7 +244,7 @@
         <div class="section-head">
           <p class="eyebrow">How it works</p>
           <h2 id="how-title">From first question to deploy gate, in one guided flow.</h2>
-          <p>Discovery asks in rounds of at most three questions, with plain-language options and an optional default shortcut for recommended choices. Existing design, architecture docs, and code are asked explicitly in Round 1C; critical answers — sensitive data, compliance, timeline, deploy target — are never guessed.</p>
+          <p>Discovery asks in rounds of at most three questions, with plain-language options and an optional default shortcut for recommended choices. Round 0 picks the project mode — Full blueprint, Lean mode, or a Custom subset. Existing design, architecture docs, and code are asked explicitly in Round 1C; critical answers — sensitive data, compliance, timeline, deploy target — are never guessed.</p>
         </div>
         <div class="phase-grid">
         <article class="phase-card">
@@ -500,6 +516,14 @@
         <details>
           <summary>Which AI coding tools are supported?</summary>
           <p>OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any harness that supports SKILL.md with YAML frontmatter. When a harness has no structured question tool, discovery and clarify fall back to a numbered plain-text list.</p>
+        </details>
+        <details>
+          <summary>Is there a lean mode for small projects?</summary>
+          <p>Yes. Round 0 asks how much documentation the project needs: Full blueprint (Recommended), Lean mode, or Custom subset. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh &lt;dir&gt; &quot;Name&quot; --mode lean.</p>
+        </details>
+        <details>
+          <summary>Can it write documents in Indonesian or another language?</summary>
+          <p>Yes. Questions, option labels, generated documents, reports, and phase summaries follow your language — an Indonesian request produces Indonesian documents. Template headings stay canonical English and document codes, filenames, and IDs stay unchanged so agents and tools can parse them consistently.</p>
         </details>
         <details>
           <summary>Will it start writing code immediately?</summary>

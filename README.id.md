@@ -13,7 +13,7 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 
 | Fase | Output |
 |---|---|
-| 0. Discovery | Project brief, tech stack terkonfirmasi, constraint, compliance, intake aset yang sudah ada (desain, dokumen, kode) |
+| 0. Discovery | Mode proyek (Full, Lean, atau Custom subset), project brief, tech stack terkonfirmasi, constraint, compliance, intake aset yang sudah ada (desain, dokumen, kode) |
 | 1. Scaffold | Kerangka `docs/`, 3 checklist, `docs/design/`, `AGENTS.md`, `.env.example`, `.gitignore` |
 | 2. Documents | 14 dokumen proyek + 21 dokumen vibe coding agent pack, terisi penuh, dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) dan project memory awal |
 | 2.5. Clarify & consistency check | Maks 5 pertanyaan klarifikasi terarah, `validate-docs.sh` deterministik, laporan konsistensi read-only, checklist requirement milik reviewer |
@@ -21,6 +21,22 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 | 4. Execution | Satu fase dalam satu waktu; scope guard dengan change request `CR-xx`; baca/tulis handoff memory per sesi; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir, audit memory (`VR-12`), checklist web launch untuk proyek ber-UI web (`WR-01`) |
 | 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi, cek ulang web live (`PD-09`), hasil deploy dicatat di memory |
+
+## Mode proyek
+
+Discovery Round 0 menanyakan `How much documentation should this project get?` (dalam bahasa user) dengan tiga pilihan. Tiap mode juga bisa dipilih langsung: tulis "mode lean" di prompt untuk melewati pertanyaan mode, atau pakai `--mode lean` di scaffold.
+
+| Mode | Yang didapat | Discovery | Security gate & verifikasi user |
+|---|---|---|---|
+| **Full blueprint** (Recommended, default) | 14 dokumen proyek + index, agent pack 21 dokumen + index, 3 checklist | Semua round (1A–5D + 6) | Wajib |
+| **Lean mode** | Dokumen inti + index: `00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`*, `09-uiux-spec`*, `11-test-plan`, `12-deployment-plan`, `14-drp`; agent pack inti (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`). Dokumen yang dilewati (`05-hld`, `06-lld`, `10-tdd`, `13-operations-runbook`) ditandai `N/A` di `00-index.md`. | Round inti saja; Round 4 dan 5A–5B dilewati dan dicatat dengan default: tanpa skill opsional, solo, monorepo, dev + production, simple recreate | Wajib |
+| **Custom subset** | Hanya dokumen yang dipilih user; sisanya ditandai `N/A` | Sesuai kebutuhan | Wajib — dokumen terkait keamanan dan gate butuh waiver eksplisit di `00-index.md` §2.4 |
+
+\* `08-api-spec` dan `09-uiux-spec` ditandai `N/A` kalau proyek tidak punya API/UI. Lean mode bersifat deterministik: `scripts/scaffold.sh <dir> "<Nama>" --mode lean` menghasilkan set lean, dan `validate-docs.sh` membaca `Project mode` dari `00-index.md` sehingga hanya mewajibkan dokumen yang dihasilkan mode tersebut. Upgrade dari Lean ke Full nanti berupa change request `CR-xx` yang menambahkan dokumen yang dilewati.
+
+## Bahasa
+
+Pertanyaan, label opsi, dokumen yang dihasilkan, laporan, dan ringkasan fase mengikuti bahasa user — permintaan berbahasa Indonesia menghasilkan dokumen berbahasa Indonesia. Heading template tetap canonical English, dan kode dokumen, nama file, serta ID tidak berubah supaya agent, script, dan tool bisa mem-parsing-nya secara konsisten.
 
 ## Desain, dokumen, dan kode yang sudah ada
 
@@ -219,6 +235,7 @@ Tidak ada dependensi runtime selain `bash` dan `perl` untuk script scaffold dan 
 Panggil skill dengan bahasa natural, misalnya:
 
 - "Mulai proyek baru: aplikasi manajemen inventaris untuk UMKM."
+- "Mulai proyek kecil pakai mode lean: aplikasi catatan penjualan."
 - "Desain di Figma sudah ada — buatkan dokumen dan rencana build-nya."
 - "Dokumentasikan repo yang sudah ada ini dan rencanakan fase berikutnya."
 - "Buatkan PRD, ERD, dan arsitektur untuk project ini."
@@ -229,6 +246,7 @@ Atau jalankan scaffold manual:
 
 ```sh
 bash scripts/scaffold.sh /path/to/project "Nama Proyek"
+bash scripts/scaffold.sh /path/to/project "Nama Proyek" --mode lean
 ```
 
 ## Struktur repo
@@ -283,6 +301,7 @@ project-blueprint/
     ├── scaffold/
     │   ├── AGENTS.md
     │   ├── README.md
+    │   ├── agents-readme-lean.md
     │   ├── .env.example
     │   └── gitignore
     └── document-templates/

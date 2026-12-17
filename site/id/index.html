@@ -110,6 +110,22 @@
         },
         {
           "@type": "Question",
+          "name": "Apakah ada mode lean untuk proyek kecil?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint (Recommended), Lean mode, atau Custom subset. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh <dir> \"Nama\" --mode lean."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah dokumennya bisa ditulis dalam bahasa Indonesia atau bahasa lain?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bisa. Pertanyaan, label opsi, dokumen yang dihasilkan, laporan, dan ringkasan fase mengikuti bahasa kamu — permintaan berbahasa Indonesia menghasilkan dokumen berbahasa Indonesia. Heading template tetap canonical English dan kode dokumen, nama file, serta ID tidak berubah supaya agent dan tool bisa mem-parsing-nya secara konsisten."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Apakah langsung menulis kode?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -228,7 +244,7 @@
         <div class="section-head">
           <p class="eyebrow">Cara kerja</p>
           <h2 id="how-title">Dari pertanyaan pertama sampai deploy gate, dalam satu alur terpandu.</h2>
-          <p>Discovery bertanya dalam round berisi maksimal tiga pertanyaan, dengan opsi berbahasa jelas dan shortcut default untuk pilihan rekomendasi. Desain, dokumen arsitektur, dan kode yang sudah ada ditanyakan eksplisit di Round 1C; jawaban kritis — data sensitif, compliance, timeline, target deploy — tidak pernah ditebak.</p>
+          <p>Discovery bertanya dalam round berisi maksimal tiga pertanyaan, dengan opsi berbahasa jelas dan shortcut default untuk pilihan rekomendasi. Round 0 memilih mode proyek — Full blueprint, Lean mode, atau Custom subset. Desain, dokumen arsitektur, dan kode yang sudah ada ditanyakan eksplisit di Round 1C; jawaban kritis — data sensitif, compliance, timeline, target deploy — tidak pernah ditebak.</p>
         </div>
         <div class="phase-grid">
         <article class="phase-card">
@@ -500,6 +516,14 @@
         <details>
           <summary>Tool AI coding apa saja yang didukung?</summary>
           <p>OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, dan harness lain yang mendukung SKILL.md dengan YAML frontmatter. Kalau harness tidak punya tool pertanyaan terstruktur, discovery dan clarify memakai daftar bernomor teks sebagai fallback.</p>
+        </details>
+        <details>
+          <summary>Apakah ada mode lean untuk proyek kecil?</summary>
+          <p>Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint (Recommended), Lean mode, atau Custom subset. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh &lt;dir&gt; &quot;Nama&quot; --mode lean.</p>
+        </details>
+        <details>
+          <summary>Apakah dokumennya bisa ditulis dalam bahasa Indonesia atau bahasa lain?</summary>
+          <p>Bisa. Pertanyaan, label opsi, dokumen yang dihasilkan, laporan, dan ringkasan fase mengikuti bahasa kamu — permintaan berbahasa Indonesia menghasilkan dokumen berbahasa Indonesia. Heading template tetap canonical English dan kode dokumen, nama file, serta ID tidak berubah supaya agent dan tool bisa mem-parsing-nya secara konsisten.</p>
         </details>
         <details>
           <summary>Apakah langsung menulis kode?</summary>

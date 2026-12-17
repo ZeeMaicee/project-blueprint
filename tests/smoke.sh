@@ -64,6 +64,10 @@ grep -q "Q1.7 — Existing documents and architecture" "$ROOT/references/discove
 grep -q "Q1.8 — Existing code or repository" "$ROOT/references/discovery.md" || fail "discovery should ask about existing code or a repository"
 pass "discovery Round 1C covers existing design, documents, and code"
 
+grep -q "Round 0 — Project mode" "$ROOT/references/discovery.md" || fail "discovery should include Round 0 for the project mode"
+grep -q "Q0.1 — Project documentation mode" "$ROOT/references/discovery.md" || fail "discovery should ask for the project mode"
+pass "discovery Round 0 asks for the project mode"
+
 # ---------------------------------------------------------------------------
 echo "== Landing site: SEO and static assets =="
 if ! perl "$ROOT/tests/check-site.pl" "$ROOT/site" >"$TMP/site.txt" 2>&1; then
@@ -218,6 +222,56 @@ bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" >"$TMP/validate-clean.txt" 2>&1
 grep -q "Result: PASS" "$TMP/validate-clean.txt" || fail "expected PASS result"
 pass "filled scaffold passes validate-docs"
 
+assert_contains "$PROJECT/docs/00-index.md" "| Project mode | Full blueprint |"
+
+# ---------------------------------------------------------------------------
+echo "== Scaffold: lean mode =="
+LEAN="$TMP/lean-app"
+bash "$ROOT/scripts/scaffold.sh" "$LEAN" "Lean App" --mode lean >/dev/null
+
+assert_file "$LEAN/README.md"
+assert_file "$LEAN/docs/00-index.md"
+assert_file "$LEAN/docs/01-brd.md"
+assert_file "$LEAN/docs/04-sad.md"
+assert_file "$LEAN/docs/07-ddd.md"
+assert_file "$LEAN/docs/14-drp.md"
+assert_file "$LEAN/docs/checklists/pre-execution.md"
+assert_file "$LEAN/docs/agents/README.md"
+assert_file "$LEAN/docs/agents/03-orchestrator.md"
+assert_file "$LEAN/docs/agents/20-roadmap.md"
+for skipped in 05-hld.md 06-lld.md 10-tdd.md 13-operations-runbook.md; do
+  [[ ! -e "$LEAN/docs/$skipped" ]] || fail "lean mode should not generate docs/$skipped"
+done
+for skipped_agent in 01-system-overview.md 05-architect-agent.md 16-repository-structure.md; do
+  [[ ! -e "$LEAN/docs/agents/$skipped_agent" ]] || fail "lean mode should not generate docs/agents/$skipped_agent"
+done
+assert_contains "$LEAN/docs/00-index.md" "| Project mode | Lean mode |"
+assert_contains "$LEAN/docs/00-index.md" "| 05-hld.md | N/A |"
+assert_contains "$LEAN/docs/00-index.md" "| 13-operations-runbook.md | N/A |"
+assert_contains "$LEAN/docs/agents/README.md" "Lean mode"
+assert_not_contains "$LEAN/docs/agents/README.md" "01-system-overview.md"
+pass "scaffold --mode lean generates the core set and marks skipped documents N/A"
+
+if bash "$ROOT/scripts/scaffold.sh" "$TMP/bad-mode" "Bad" --mode bogus >"$TMP/bad-mode.txt" 2>&1; then
+  fail "scaffold should reject an unknown mode"
+fi
+pass "scaffold rejects unknown modes"
+
+fill_placeholders "$LEAN"
+bash "$ROOT/scripts/validate-docs.sh" "$LEAN" >"$TMP/validate-lean.txt" 2>&1 || {
+  cat "$TMP/validate-lean.txt" >&2
+  fail "validate-docs should pass on a filled lean scaffold"
+}
+grep -q "project mode: lean" "$TMP/validate-lean.txt" || fail "expected lean mode detection"
+grep -q "Result: PASS" "$TMP/validate-lean.txt" || fail "expected PASS result for lean mode"
+pass "filled lean scaffold passes validate-docs in lean mode"
+
+cp "$LEAN/docs/02-prd.md" "$TMP/lean-prd.bak"
+rm "$LEAN/docs/02-prd.md"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$LEAN" --quiet
+cp "$TMP/lean-prd.bak" "$LEAN/docs/02-prd.md"
+pass "lean mode still requires core documents"
+
 # ---------------------------------------------------------------------------
 echo "== Validate: error detection =="
 SRS="$PROJECT/docs/03-srs.md"
@@ -340,6 +394,15 @@ bash "$PREFLIGHT" "$PROJECT" >"$TMP/preflight-pass.txt" 2>&1 || {
 }
 grep -q "Result: READY" "$TMP/preflight-pass.txt" || fail "expected READY result"
 pass "ready project passes preflight"
+
+cp "$PHASE" "$LEAN/docs/phases/phase-01-setup.md"
+perl -pi -e 's/^- \[ \]/- [x]/' "$LEAN/docs/checklists/pre-execution.md"
+bash "$PREFLIGHT" "$LEAN" >"$TMP/preflight-lean.txt" 2>&1 || {
+  cat "$TMP/preflight-lean.txt" >&2
+  fail "preflight should pass on a ready lean project"
+}
+grep -q "Result: READY" "$TMP/preflight-lean.txt" || fail "expected READY result for lean project"
+pass "ready lean project passes preflight"
 
 # Unchecked checklist item blocks readiness.
 cp "$PROJECT/docs/checklists/pre-execution.md" "$TMP/pre-execution-ready.bak"

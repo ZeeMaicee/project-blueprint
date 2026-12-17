@@ -15,7 +15,7 @@ Turn a project idea into a documented, secure, sequentially executable plan befo
 - The user asks to break development into phases or to execute a phase plan.
 - The user asks to verify deploy readiness or the security posture of a project.
 
-Full mode is the default. If the user explicitly asks for a subset, generate only those documents and mark the rest as N/A in `docs/00-index.md`.
+Project modes: **Full blueprint** is the default (14 project documents + index, 21-document agent pack + index, full discovery). **Lean mode** is the preset for small or solo projects (core documents + core agent pack, skipped documents tracked as `N/A`, skipped optional rounds recorded with defaults, all security gates and user verification still mandatory). **Custom subset** generates only the documents the user explicitly asks for and marks the rest `N/A` in `docs/00-index.md` (security-relevant documents and all gates stay mandatory unless the user explicitly accepts the risk in `00-index.md` §2.4). The mode is chosen in discovery Round 0.
 
 ## Hard rules (never bypass)
 
@@ -25,7 +25,7 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 4. **Accounts**: service accounts are non-human, least-privilege, and rotatable. User accounts are separate. No shared logins.
 5. **Secrets**: `.env` and secrets never enter git. Use a secret manager, keep `.env.example`, and run secret scanning in CI.
 6. **Database**: normalize to 3NF minimum (BCNF where practical). Any denormalization must be documented with a reason.
-7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes.
+7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes. These gates apply in every project mode (Full, Lean, and Custom subset).
 8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
 9. **Optional integrations are opt-in**: ask via the interactive question tool (or its plain-text fallback) in discovery Round 4, following `references/question-tools.md`, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files. When screen designs or a design system/brand already exist, recommend `No, skip` for `ui-ux-pro-max`; if installed anyway, use it only for UX, accessibility, and stack guidance — never to replace the existing visual design.
 10. **User verifies before coding**: after the documents are filled (and the phase plan is ready), present the mandatory verification list in `docs/00-index.md` §2 and wait for the user's explicit sign-off. Never start Phase 4 without it.
@@ -44,11 +44,13 @@ Ask, do not assume. Use the question bank and option lists in `references/discov
 
 **How to ask**: use the harness's structured question tool when available (OpenCode `question`, Claude Code `AskUserQuestion`, Codex `request_user_input`, Antigravity `ask_question`, Gemini CLI `ask_user`, GitHub Copilot `askQuestions`, Cursor `AskQuestion`, or another multiple-choice prompt) so questions appear as selectable options with a free-text answer always available. Follow the portable contract in `references/question-tools.md`: at most 3 questions per call, header ≤12 characters, 2–3 options (2–4 for multi-select), recommended option first. `references/discovery.md` already splits the rounds into batches of at most 3 questions (Rounds 1A–5D; Rounds 5C–5D cover web visibility, conversion, contact, and analytics and are asked only for projects with a web UI), translated into the user's language; wait for each batch before sending the next. If the tool is missing, disabled, fails, or returns an auto-skipped answer, ask the same batch as a plain-text numbered list. Tell the user once at the start, in their language, that they can reply `default` for the recommended options in the current round or `default for the rest` for all remaining rounds (for Indonesian: `default` / `default untuk sisanya`; `rekomendasi` is also accepted); questions without a recommended option (for example existing design/docs/code, sensitive data, compliance, timeline, or deploy target) still need an explicit answer.
 
+Round 0 asks for the **project mode** first (1 question, header `Mode`): `Full blueprint (Recommended)`, `Lean mode`, or `Custom subset`. If the user already wrote "lean mode" / "mode lean" or asked for specific documents in their first message, skip Q0.1 and use that mode; confirm it in the summary. Record the mode in the Project brief (`Project mode`). `default` selects Full blueprint. See `references/discovery.md` Round 0 for what Lean mode skips and which defaults it records; never let a mode weaken a security gate or skip user verification.
+
 Round 1C asks what already exists — design or brand assets, documents or architecture, and code or repository. None of those questions has a recommended option, so ask them explicitly. When assets exist, ask the user for links, exports, or file paths before Round 2; record the sources in the Project brief (`Design source`, `Existing docs & code`) and in `09-uiux-spec.md` §9. Treat them as source of truth: read them before asking questions they already answer, confirm the summary with the user, copy shared local design references into `docs/design/` only with consent, and never commit secrets, customer data, or PII.
 
 In Round 4 (after the tech stack rounds, before delivery), ask in one call (2 questions) whether to install and use the optional `ui-ux-pro-max` (only if the project has a UI) and `security-audit` skills — see `references/integrations.md`. If screen designs or a design system/brand already exist, present Q4.1 with the existing-design variant from `references/discovery.md` (`No, skip` recommended; `ui-ux-pro-max` must never replace the existing visual design). Install only when the user agrees, then record the choices in the "Integrations" table of `docs/00-index.md`.
 
-Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, integrations, **existing assets** (design, documents/architecture, code/repository — or none), **tech stack** (frontend, backend, database, hosting, CI/CD, auth), and for web UIs the web visibility, primary conversion goal, contact channel, and analytics choice.
+Confirm: project mode, business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, integrations, **existing assets** (design, documents/architecture, code/repository — or none), **tech stack** (frontend, backend, database, hosting, CI/CD, auth), and for web UIs the web visibility, primary conversion goal, contact channel, and analytics choice.
 
 Do not scaffold until the user answers or explicitly accepts proposed defaults. Record the answers in the "Project brief" section of `docs/00-index.md` and the as-is baseline sections (`04-sad.md` §1.1, `09-uiux-spec.md` §9, `11-test-plan.md` §1.1).
 
@@ -58,9 +60,15 @@ Run the scaffold script from the skill base directory (the base directory is pro
 
 ```sh
 bash <skill-base-dir>/scripts/scaffold.sh <project-dir> "<Project Name>"
+# Lean mode:
+bash <skill-base-dir>/scripts/scaffold.sh <project-dir> "<Project Name>" --mode lean
 ```
 
 This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack, `docs/checklists/requirements.md`, `docs/checklists/pre-execution.md`, `docs/checklists/web-launch.md`, `docs/design/` (optional existing-design references), `README.md`, `AGENTS.md`, `.env.example`, and `.gitignore`.
+
+**Lean mode (`--mode lean`)**: creates only the core documents (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`, `09-uiux-spec`, `11-test-plan`, `12-deployment-plan`, `14-drp`; the API/UI specs stay conditional) and the core agent pack (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`). It sets `Project mode` to `Lean mode` in `00-index.md` and marks `05-hld`, `06-lld`, `10-tdd`, and `13-operations-runbook` `N/A` in the tracker. `validate-docs.sh` reads the mode from `00-index.md` and requires only the documents the mode generates. Security gates, checklists, and user verification are unchanged. Upgrading later to the Full blueprint is a `CR-xx` change request that adds the skipped documents.
+
+**Custom subset**: ask which documents the user wants, run the default scaffold, delete the unfilled template files the user excluded, and mark their tracker rows `N/A` in `docs/00-index.md`. Security-relevant documents and all gates stay mandatory unless the user explicitly accepts the risk in `docs/00-index.md` §2.4.
 
 **Existing repository (brownfield)**: run the scaffold from the existing repository root. Existing files are skipped by default and never overwritten; `FORCE=1` overwrites them, so use it only with the user's explicit approval. Map existing documents into the blueprint structure instead of duplicating them, keep existing design references in `docs/design/` or link them from `09-uiux-spec.md` §9, and preserve the project's existing README and agent instructions.
 
@@ -68,7 +76,7 @@ This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack
 
 ### Phase 2 — Fill documents
 
-Complete every template in `references/document-templates/` inside the project's `docs/` folder, in order: `00-index` → `01-brd` → ... → `14-drp`.
+Complete every generated template in `references/document-templates/` inside the project's `docs/` folder, in order: `00-index` → `01-brd` → ... → `14-drp` (Lean mode and Custom subset: only the generated documents; documents marked `N/A` in the tracker are skipped).
 
 Then complete the vibe coding pack in `docs/agents/` using `references/vibe-coding/`, in reading order: `00-project-rules` → `15-workflow` → `01-system-overview` → `20-roadmap` → role docs `03`–`12` → standards `16`–`18` → `14-project-memory`.
 
@@ -198,6 +206,8 @@ Record the evidence in the runbook and DRP.
         └── ...
 ```
 
+Full blueprint layout is shown. Lean mode omits `05-hld.md`, `06-lld.md`, `10-tdd.md`, `13-operations-runbook.md` and the non-core agent files, and uses the lean agent index (`references/scaffold/agents-readme-lean.md`).
+
 ## References
 
 | File | Use |
@@ -224,4 +234,4 @@ Record the evidence in the runbook and DRP.
 
 ## Portability
 
-This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`, `scripts/preflight.sh`) with no harness-specific tools. Interactive questions use whichever structured question tool the harness exposes, mapped to one portable contract (`references/question-tools.md`), with a numbered plain-text fallback, so it works in any harness that supports Agent Skills (`SKILL.md`).
+This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`, `scripts/preflight.sh`) with no harness-specific tools. Interactive questions use whichever structured question tool the harness exposes, mapped to one portable contract (`references/question-tools.md`), with a numbered plain-text fallback, so it works in any harness that supports Agent Skills (`SKILL.md`). Questions, option labels, generated documents, reports, and phase summaries follow the user's language — for example an Indonesian request produces Indonesian documents — while template headings stay canonical English and document codes, filenames, and IDs stay unchanged so agents and tools can parse them consistently.

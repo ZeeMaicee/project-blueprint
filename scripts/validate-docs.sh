@@ -11,6 +11,8 @@
 #   2  usage error or missing prerequisite
 #
 # Deterministic checks:
+#   - determine the project mode (Full blueprint vs Lean mode) from 00-index.md;
+#     Lean mode requires only the core agent pack and skips docs marked N/A
 #   - required project files exist (docs marked N/A in 00-index.md tracker are skipped)
 #   - no unresolved placeholders ([Fill], [Fill: ...], {{NAME}}, TODO, TBD, [NEEDS CLARIFICATION])
 #     outside fenced code blocks and inline code
@@ -82,6 +84,14 @@ fi
 TARGET="$(cd "$TARGET" && pwd)"
 DOCS="$TARGET/docs"
 
+# Project mode: Lean mode projects mark skipped documents N/A in 00-index.md and
+# ship only the core agent pack. Anything else is treated as Full blueprint.
+MODE="full"
+if [[ -f "$DOCS/00-index.md" ]] && grep -Eq '^\|[[:space:]]*Project mode[[:space:]]*\|[[:space:]]*Lean mode[[:space:]]*\|' "$DOCS/00-index.md"; then
+  MODE="lean"
+fi
+LEAN_AGENT_DOCS=" README.md 00-project-rules.md 03-orchestrator.md 04-planner-agent.md 12-reporter-agent.md 14-project-memory.md 15-workflow.md 20-roadmap.md "
+
 error() {
   ERRORS=$((ERRORS + 1))
   printf 'ERROR: %s\n' "$*"
@@ -142,6 +152,7 @@ check_contains() {
 }
 
 echo "== Required files =="
+ok "project mode: $MODE"
 
 check_required "README.md" 0
 check_required "AGENTS.md" 0
@@ -153,7 +164,11 @@ for tpl in "$TPL_DIR"/*.md; do
 done
 
 for tpl in "$VIBE_DIR"/*.md; do
-  check_required "docs/agents/$(basename "$tpl")" 0
+  base="$(basename "$tpl")"
+  if [[ "$MODE" == "lean" && "$LEAN_AGENT_DOCS" != *" $base "* ]]; then
+    continue
+  fi
+  check_required "docs/agents/$base" 0
 done
 
 check_required "docs/checklists/requirements.md" 0
@@ -173,6 +188,7 @@ check_contains "docs/07-ddd.md" "3NF" "DDD addresses 3NF/BCNF normalization" 1
 check_contains "docs/07-ddd.md" "erDiagram" "DDD contains an ERD (Mermaid erDiagram)" 1
 check_contains "docs/agents/15-workflow.md" '```mermaid' "Workflow contains Mermaid diagrams" 0
 check_contains "docs/00-index.md" "1.1 Scope boundaries" "Index defines the agent-facing scope contract (§1.1)" 0
+check_contains "docs/00-index.md" "Project mode" "Index records the project mode" 0
 check_contains "docs/00-index.md" "Design source" "Index records the design source row in the project brief" 0
 check_contains "docs/00-index.md" "Existing docs & code" "Index records the existing docs and code row in the project brief" 0
 check_contains "docs/00-index.md" "2.5 Execution readiness" "Index records execution readiness (§2.5)" 0

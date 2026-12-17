@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-17
+
+### Added
+
+- **Lean mode.** Discovery Round 0 (`Q0.1`, header `Mode`) asks how much documentation the project gets: `Full blueprint (Recommended)`, `Lean mode`, or `Custom subset`. Saying "lean mode" / "mode lean" in the initial request skips the question.
+- `scripts/scaffold.sh --mode lean` (or `MODE=lean`) generates the core documents (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`, `09-uiux-spec`, `11-test-plan`, `12-deployment-plan`, `14-drp`) and core agent pack (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`). Skipped docs `05-hld`, `06-lld`, `10-tdd`, and `13-operations-runbook` are marked `N/A` in the tracker and omitted from the lean agent index (`references/scaffold/agents-readme-lean.md`). Lean discovery skips Round 4 and 5A–5B and records their defaults. All checklists, user verification, and security gates stay mandatory.
+- `scripts/validate-docs.sh` detects the project mode from `Project mode` in `00-index.md`, requires only the lean agent pack in Lean mode, and checks the `Project mode` record. `tests/smoke.sh` covers Round 0, lean scaffold output, invalid modes, lean validation and preflight, and lean core-document enforcement.
+- README EN/ID sections "Project modes" / "Mode proyek" and "Language" / "Bahasa"; discovery notes that questions and documents follow the user's language.
+- Landing site FAQ entries for lean mode and output language (EN + ID); `site/llms.txt` updated.
+
+### Changed
+
+- `SKILL.md`: mode selection in Phase 0, `--mode lean` in Phase 1, mode-aware Phase 2, and an explicit language/portability note.
+- Scaffold templates (`00-index.md`, README, AGENTS.md) record the project mode, describe lean-mode omissions, and link the lean agent index in Lean mode.
+
 ## [1.5.0] - 2026-12-17
 
 ### Added

@@ -13,6 +13,7 @@
 | Item | Value |
 |---|---|
 | Problem | [Fill: what problem are we solving?] |
+| Project mode | [Fill: Full blueprint / Lean mode / Custom subset] |
 | Target users | [Fill: roles/personas] |
 | Core value | [Fill: one sentence] |
 | Tech stack | [Fill: FE / BE / DB / hosting / CI/CD / auth] |
@@ -147,7 +148,7 @@ Complete `docs/checklists/pre-execution.md` and confirm it before the first line
 | 13 | Operations Runbook | 13-operations-runbook.md | Draft | | |
 | 14 | Disaster Recovery Plan | 14-drp.md | Draft | | |
 
-Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`.
+Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`. `N/A` in Lean mode marks documents that were not generated; upgrade to the Full blueprint through a `CR-xx` change request when they are needed.
 
 Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md` (status: `Draft` → `Reviewed`; see §2). Execution-readiness checklist: `docs/checklists/pre-execution.md` (see §2.5). Web launch checklist: `docs/checklists/web-launch.md` (Gate 2 `WR-01`, Gate 3 `PD-09`; mark `N/A` for projects with no web UI).
 
@@ -177,7 +178,7 @@ Full decision records live in `docs/agents/14-project-memory.md` (context, optio
 
 ## 7. Vibe coding pack
 
-Agent orchestration documents live in `docs/agents/`. Start with `00-project-rules.md` and `15-workflow.md`; the pack index and status tracker are in `docs/agents/README.md`.
+Agent orchestration documents live in `docs/agents/`. Start with `00-project-rules.md` and `15-workflow.md`; the pack index and status tracker are in `docs/agents/README.md` (Lean mode ships the core pack listed there).
 
 | Item | Value |
 |---|---|

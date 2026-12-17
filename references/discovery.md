@@ -17,6 +17,27 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
 9. **Never invent answers** for data sensitivity, compliance, budget, timeline, or deploy target. If the user skips a question, re-ask it or mark it open in `docs/00-index.md`.
 10. **Free-text questions** (problem statement, custom features) still get preset options, but invite the user to type their own answer.
 
+## Round 0 — Project mode
+
+Ask this first, before any business or technical question: the answer decides which documents are generated and which rounds are skipped. If the user already wrote "lean mode" / "mode lean" or asked for specific documents in their first message, skip this question and set the matching mode; confirm the choice in the summary.
+
+### Q0.1 — Project documentation mode
+
+- header: `Mode`
+- question: `How much documentation should this project get?`
+- options:
+  - `Full blueprint (Recommended)` — All 14 project documents, the 21-doc agent pack, full discovery, and all gates.
+  - `Lean mode` — Core documents only for small or solo projects; security gates stay mandatory.
+  - `Custom subset` — Pick exactly which documents to generate; the rest are marked N/A.
+
+Mode behavior:
+
+- **Full blueprint** — Every round below (1A–5D, Round 6), all 14 project documents + index, the 21-document agent pack + index. The `default` fast path picks this option because it is recommended.
+- **Lean mode** — Keep Rounds 1A–1C, 2A–2B, 3A–3C, 5C–5D (only for web UIs), and Round 6. Skip Round 4 and record both optional skills as `No — lean mode` in the Integrations table. Skip Rounds 5A–5B and record the defaults in the Project brief: Team size `Solo`, Repo layout `Monorepo (one repo)`, Environments `Dev + production`, Release strategy `Simple recreate`. Generate only the core documents + index (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`*, `09-uiux-spec`*, `11-test-plan`, `12-deployment-plan`, `14-drp`) and the core agent pack (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`); `05-hld`, `06-lld`, `10-tdd`, and `13-operations-runbook` are marked `N/A`. All three checklists, user verification, and every security gate stay mandatory. (* `08-api-spec` and `09-uiux-spec` are `N/A` only when the project has no API or UI.)
+- **Custom subset** — Ask which documents the user wants (plain text is fine) and mark the rest `N/A` in the tracker; the security-relevant documents (`03-srs`, `04-sad`, `07-ddd`, `14-drp` when applicable) and all gates stay mandatory unless the user explicitly accepts the risk in `docs/00-index.md` §2.4.
+
+Record the chosen mode in the Project brief row `Project mode` of `docs/00-index.md`.
+
 ## Round 1A — Business and users
 
 ### Q1.1 — Project type
@@ -236,7 +257,7 @@ If the project is mobile, ask `Which mobile framework do you want?` with `React 
 
 ## Round 4 — Optional skill integrations
 
-Ask after the tech stack rounds and before delivery. See `references/integrations.md` for install steps, prerequisites, and how each skill is used in the workflow. Ask both questions in one call (2 questions). Skip Q4.1 for API-only/CLI projects and record "Not relevant" in `docs/00-index.md`.
+Ask after the tech stack rounds and before delivery. See `references/integrations.md` for install steps, prerequisites, and how each skill is used in the workflow. Ask both questions in one call (2 questions). Skip Q4.1 for API-only/CLI projects and record "Not relevant" in `docs/00-index.md`. In Lean mode, skip this round and record both integrations as `No — lean mode` in `docs/00-index.md`.
 
 ### Q4.1 — UI/UX Pro Max (only if the project has a UI)
 
@@ -259,6 +280,8 @@ Ask after the tech stack rounds and before delivery. See `references/integration
   - `No, skip` — Use the built-in Gate 2 checklist only.
 
 ## Round 5A — Team and environments
+
+In Lean mode, skip Rounds 5A–5B and record these defaults in the Project brief: Team size `Solo`, Repo layout `Monorepo (one repo)`, Environments `Dev + production`, Release strategy `Simple recreate`.
 
 ### Q5.1 — Team size
 
@@ -349,7 +372,7 @@ Ask in normal chat (free-form):
 
 ## Output
 
-Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table and the Integrations table (status of `ui-ux-pro-max` and `security-audit`). Record the Round 1C answers in the brief's `Design source` and `Existing docs & code` rows and in the scope boundaries (§1.1), and use them to fill the as-is baseline sections (`04-sad.md` §1.1, `09-uiux-spec.md` §9–§14, `11-test-plan.md` §1.1) — or write `None — new design` / `None — new project`. Record the Round 5C–5D answers in the brief's Web presence, Primary conversion goal, Contact channel, and Analytics rows (or "N/A — no web UI") and use them to fill `09-uiux-spec.md` §4–§6 and §14–§15, `03-srs.md` NFR-13–NFR-16, and `11-test-plan.md` §9, then confirm the summary with the user before scaffolding.
+Record all answers in the "Project brief" section of `docs/00-index.md`, including the `Project mode` row, the tech stack decision table, and the Integrations table (status of `ui-ux-pro-max` and `security-audit`, or `No — lean mode`). Record the Round 1C answers in the brief's `Design source` and `Existing docs & code` rows and in the scope boundaries (§1.1), and use them to fill the as-is baseline sections (`04-sad.md` §1.1, `09-uiux-spec.md` §9–§14, `11-test-plan.md` §1.1) — or write `None — new design` / `None — new project`. In Lean mode, also record the defaulted Team size, Repo layout, Environments, and Release strategy answers from Round 5A–5B. Record the Round 5C–5D answers in the brief's Web presence, Primary conversion goal, Contact channel, and Analytics rows (or "N/A — no web UI") and use them to fill `09-uiux-spec.md` §4–§6 and §14–§15, `03-srs.md` NFR-13–NFR-16, and `11-test-plan.md` §9, then confirm the summary with the user before scaffolding. Questions, option labels, and documents are written in the user's language (for example Indonesian input produces Indonesian documents); keep template headings in canonical English and filenames unchanged.
 
 ## Tech stack decision table
 

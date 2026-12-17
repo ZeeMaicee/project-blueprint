@@ -19,8 +19,8 @@
 
 | Document | Purpose |
 |---|---|
-| `docs/00-index.md` | Brief, scope boundaries (§1.1), trackers, gates |
-| `docs/01-brd.md` → `docs/14-drp.md` | Full project documentation |
+| `docs/00-index.md` | Brief, project mode, scope boundaries (§1.1), trackers, gates |
+| `docs/01-brd.md` … `docs/14-drp.md` | Project documents (Lean mode skips some; documents marked `N/A` were not generated) |
 | `docs/checklists/requirements.md` | Reviewer-owned requirements-quality checklist |
 | `docs/checklists/pre-execution.md` | Execution-readiness checklist before the first line of code (`G1-14`) |
 | `docs/checklists/web-launch.md` | Web launch checklist for projects with a web UI (`WR-01`; mark `N/A` otherwise) |
@@ -28,7 +28,7 @@
 | `docs/agents/` | Vibe coding pack: agent roles, workflow, standards, project memory |
 | `docs/phases/` | Phase plan and progress |
 
-Start with `docs/00-index.md`, then `docs/agents/00-project-rules.md` and `docs/agents/15-workflow.md`.
+Start with `docs/00-index.md`, then `docs/agents/00-project-rules.md` and `docs/agents/15-workflow.md`. The project mode (Full blueprint, Lean mode, or Custom subset) is recorded in `docs/00-index.md`; Lean mode ships the core agent pack and marks skipped documents `N/A` in the tracker.
 
 ## Review before implementation
 
