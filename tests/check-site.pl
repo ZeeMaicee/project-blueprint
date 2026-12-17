@@ -152,6 +152,12 @@ if (-f "$dir/404.html") {
     err("404.html: missing noindex") unless $nf =~ /<meta name="robots" content="noindex">/;
 }
 
+for my $verify (glob("$dir/googled*.html")) {
+    (my $name = $verify) =~ s{.*/}{};
+    my $content = slurp($verify);
+    err("$name: Google verification file content mismatch") unless $content =~ /^\Qgoogle-site-verification: $name\E\s*$/;
+}
+
 if (@errors) {
     print STDERR "FAIL: $_\n" for @errors;
     exit 1;
