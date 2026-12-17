@@ -51,6 +51,11 @@ if ! perl "$ROOT/tests/check-question-bank.pl" "$ROOT/references/discovery.md" >
 fi
 pass "discovery question bank fits the portable limits (<=3 per round, header <=12, 2-3 / 2-4 multi-select options)"
 
+grep -q "default for the rest" "$ROOT/references/discovery.md" || fail "discovery should document the per-round/remaining-round default fast path"
+grep -q "default for the rest" "$ROOT/references/question-tools.md" || fail "question-tools should document the per-round/remaining-round default fast path"
+grep -q "default for the rest" "$ROOT/SKILL.md" || fail "SKILL.md should mention the default fast path hint"
+pass "fast path supports per-round and remaining-round defaults (no extra options)"
+
 BADBANK="$TMP/bad-bank.md"
 cat >"$BADBANK" <<'EOF'
 ## Round 1A — Too many

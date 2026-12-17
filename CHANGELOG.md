@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.2] - 2026-12-17
+
+### Changed
+
+- `references/discovery.md`: documented the "default" fast path hint and behavior — `default` applies the `(Recommended)` option to questions in the current round; `default for the rest` applies it to all remaining rounds; questions with no recommended option are never guessed (asked explicitly or recorded open).
+- `references/question-tools.md`: plain-text fallback and recovery rules updated with the per-round/remaining-round default behavior and matching plain-language frontend option example.
+- `SKILL.md`: Phase 0 tells the user once about the `default` / `default for the rest` shortcut.
+- `tests/smoke.sh`: added checks that the fast-path hint is documented in discovery, question-tools, and SKILL.md.
+
 ## [1.4.1] - 2026-12-17
 
 ### Changed
