@@ -108,14 +108,14 @@ For each one you can choose **Yes — install & use**, **Yes — already install
 Global (available in every project):
 
 ```sh
-git clone https://github.com/<your-username>/project-blueprint.git \
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
   ~/.config/opencode/skills/project-blueprint
 ```
 
 Project-local:
 
 ```sh
-git clone https://github.com/<your-username>/project-blueprint.git \
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
   .opencode/skills/project-blueprint
 ```
 
@@ -130,7 +130,7 @@ You can also keep the repo anywhere and register it in `opencode.jsonc`:
 ### Claude Code
 
 ```sh
-git clone https://github.com/<your-username>/project-blueprint.git \
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
   ~/.claude/skills/project-blueprint
 ```
 
