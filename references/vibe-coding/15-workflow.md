@@ -51,9 +51,9 @@ flowchart LR
 
 | Gate | When | Owner | Evidence |
 |---|---|---|---|
-| Gate 1 — Design | Before coding | Architect + Security + User | `docs/00-index.md` (incl. §2 sign-off), consistency report, `docs/checklists/requirements.md`, `docs/checklists/pre-execution.md` (`G1-14`) |
-| Gate 2 — Pre-deploy | Before deploy | Security + DevOps + User | `docs/12-deployment-plan.md`, per-phase `Converged` verdicts, memory audit (`VR-12`) |
-| Gate 3 — Post-deploy | Before done | DevOps + Security | Runbook + DRP |
+| Gate 1 — Design | Before coding | Architect + Security + User | `docs/00-index.md` (incl. §2 sign-off), consistency report, `docs/checklists/requirements.md`, `docs/checklists/pre-execution.md` (`G1-14`), web launch requirements (`G1-15`) |
+| Gate 2 — Pre-deploy | Before deploy | Security + DevOps + User | `docs/12-deployment-plan.md`, per-phase `Converged` verdicts, memory audit (`VR-12`), `docs/checklists/web-launch.md` (`WR-01`) for web UIs |
+| Gate 3 — Post-deploy | Before done | DevOps + Security | Runbook + DRP, live web re-check (`PD-09`) |
 
 ## 4. User verification gate
 
@@ -95,6 +95,7 @@ Stop and ask the user when:
 - [ ] Implementation complete
 - [ ] Tests pass
 - [ ] Security checks pass
+- [ ] For web UIs: touched pages pass web launch checks (`docs/checklists/web-launch.md`) with evidence, or `N/A — no web UI` is recorded
 - [ ] Converge check verdict is `Converged` (gaps fixed or explicitly accepted in writing)
 - [ ] Evidence recorded
 - [ ] Memory updated with a current session handoff (`SH-xx`)

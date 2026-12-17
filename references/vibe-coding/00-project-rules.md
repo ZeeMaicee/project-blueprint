@@ -75,6 +75,8 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - No debug code, commented-out blocks, or secrets in logs.
 - Parameterized queries only. Validate input server-side.
 - Keep commits small and focused; use the commit convention.
+- For web UIs, follow `docs/09-uiux-spec.md`: one primary goal per page, specific CTA copy, visible labels, contrast-checked colors, functional alt text, real trust proof, helpful 404, privacy policy links, and metadata/analytics per spec.
+- Before deploying a web UI, complete `docs/checklists/web-launch.md` with evidence (`WR-01`); never hardcode generic CTAs, fake proof, light-gray-on-white text, or undisclosed trackers.
 
 ## 7. Communication rules
 
@@ -97,6 +99,7 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - [ ] Acceptance criteria pass
 - [ ] Tests pass and new tests added
 - [ ] Security checks for the phase pass
+- [ ] For web UIs: touched pages pass web launch checks (`docs/checklists/web-launch.md`) with evidence, or `N/A — no web UI` is recorded
 - [ ] Converge verdict is `Converged` (no open CRITICAL/HIGH/MEDIUM gaps) or remaining items are explicitly accepted by the user in writing
 - [ ] Memory updated with decisions, lessons, and a current session handoff
 - [ ] Docs and trackers updated
@@ -113,6 +116,6 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - A destructive or irreversible action is required
 - Production access or credentials are needed
 - A requirement is ambiguous or missing
-- A gate fails
+- A gate fails (including failing applicable web launch items `WR-01`)
 - A third-party tool or skill must be installed
 - Cost, time, or scope exceeds the agreed plan

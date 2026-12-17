@@ -25,6 +25,7 @@
 - [ ] PRE-012 The requirements-quality checklist `docs/checklists/requirements.md` is reviewed and signed off (`G1-13`).
 - [ ] PRE-013 Security requirements are present in SRS/SAD, not only in the gate checklist.
 - [ ] PRE-014 Gate 1 items that apply to this project have evidence; `N/A` items are recorded.
+- [ ] PRE-015 If the project has a web UI, the web launch requirements are defined in `docs/09-uiux-spec.md`, `docs/03-srs.md`, and `docs/11-test-plan.md` — page goals/CTAs, contact, forms, privacy policy, SEO/share metadata, analytics, robots/sitemap, compatibility matrix (`G1-15`); otherwise recorded as `N/A — no web UI`.
 
 ## C. Phase readiness
 

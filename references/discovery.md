@@ -253,6 +253,48 @@ Ask after the tech stack rounds and before delivery. See `references/integration
   - `Rolling` — Replace instances gradually with no downtime.
   - `Blue-green / canary` — Two environments or gradual traffic shifts.
 
+## Round 5C — Web visibility and conversion (only if the project has a web UI)
+
+Ask only when the project has a web UI (for example Q1.1 is `Web app` or a public-facing site). For API/CLI/mobile-only/desktop-only projects, skip Rounds 5C and 5D and record "N/A — no web UI" for the web launch fields. If the project has a UI but is private/internal, still ask Q5.6 and Q5.7.
+
+### Q5.5 — Search visibility
+
+- header: `Search`
+- question: `Should search engines index the public pages?`
+- options:
+  - `Public and indexed (Recommended)` — Public pages meant to rank on Google.
+  - `Private / internal` — Login-only or internal tool; use noindex.
+  - `Mixed (public + app)` — Public marketing pages plus a private app.
+
+### Q5.6 — Conversion goal
+
+- header: `Goal`
+- question: `What is the primary action visitors should take?`
+- options:
+  - `Contact or lead` — WhatsApp, email, or contact form inquiries.
+  - `Purchase or order` — Checkout, cart, or order form.
+  - `Sign up or book` — Account registration, booking, or demo request.
+
+### Q5.7 — Contact channel
+
+- header: `Contact`
+- question: `Which contact channel should be easy to find?`
+- options:
+  - `WhatsApp` — Tap-to-chat link with a monitored number.
+  - `Email or form` — Contact form and/or email address.
+  - `No contact channel` — Product has no visitor contact path.
+
+## Round 5D — Web measurement (only if the project has a web UI)
+
+### Q5.8 — Analytics
+
+- header: `Analytics`
+- question: `Which analytics setup do you want from launch?`
+- options:
+  - `Privacy-friendly (Recommended)` — Cookieless tool such as Plausible or Umami.
+  - `Google Analytics 4` — GA4 with a consent banner when required.
+  - `None for now` — No analytics at launch; record the gap.
+
 ## Round 6 — Project identity (plain text)
 
 Ask in normal chat (free-form):
@@ -262,7 +304,7 @@ Ask in normal chat (free-form):
 
 ## Output
 
-Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table and the Integrations table (status of `ui-ux-pro-max` and `security-audit`), then confirm the summary with the user before scaffolding.
+Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table and the Integrations table (status of `ui-ux-pro-max` and `security-audit`). Record the Round 5C–5D answers in the brief's Web presence, Primary conversion goal, Contact channel, and Analytics rows (or "N/A — no web UI") and use them to fill `09-uiux-spec.md` §4–§6 and §14–§15, `03-srs.md` NFR-13–NFR-16, and `11-test-plan.md` §9, then confirm the summary with the user before scaffolding.
 
 ## Tech stack decision table
 

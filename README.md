@@ -14,13 +14,13 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, a sco
 | Phase | Output |
 |---|---|
 | 0. Discovery | Project brief, confirmed tech stack, constraints, compliance |
-| 1. Scaffold | `docs/` skeleton, 2 checklists, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 1. Scaffold | `docs/` skeleton, 3 checklists, `AGENTS.md`, `.env.example`, `.gitignore` |
 | 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with marker discipline (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) and initial project memory |
 | 2.5. Clarify & consistency check | Up to 5 targeted clarify questions, deterministic `validate-docs.sh`, read-only consistency report, reviewer requirements checklist |
 | 3. Phase plan | Numbered phase files with traceable tasks (`T-001 [P] [FR-xx] [path]`), tests-first order, checkpoints, MVP-first slices; Definition of Ready, pre-execution checklist (`G1-14`), `preflight.sh` |
 | 4. Execution | One phase at a time; scope guard with `CR-xx` change requests; memory read/handoff per session; converge check appends remaining gaps as `CT-xx` tasks before a phase is Done |
-| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict, memory audit (`VR-12`) |
-| 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified, deploy recorded in memory |
+| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict, memory audit (`VR-12`), web launch checklist for web UIs (`WR-01`) |
+| 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified, live web re-check (`PD-09`), deploy recorded in memory |
 
 ## Generated documents
 
@@ -42,7 +42,7 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, a sco
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
 
-Scaffold also creates the reviewer-owned requirements-quality checklist at `docs/checklists/requirements.md` and the agent-owned, user-confirmed execution-readiness checklist at `docs/checklists/pre-execution.md`.
+Scaffold also creates the reviewer-owned requirements-quality checklist at `docs/checklists/requirements.md`, the agent-owned, user-confirmed execution-readiness checklist at `docs/checklists/pre-execution.md`, and the web launch checklist at `docs/checklists/web-launch.md` (for projects with a web UI; mark `N/A` otherwise).
 
 ## Vibe coding pack
 
@@ -95,7 +95,7 @@ bash scripts/validate-docs.sh /path/to/project
 bash scripts/preflight.sh /path/to/project
 ```
 
-See [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), and [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md).
+See [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md), and [`references/checklists/web-launch.md`](references/checklists/web-launch.md).
 
 ## User verification before coding
 
@@ -106,14 +106,15 @@ The generated project includes a verification checklist in `docs/00-index.md` §
 | Before coding (mandatory) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, and the checklist `docs/checklists/requirements.md` |
 | Before UI phases | `09-uiux-spec.md` |
 | Before QA | `11-test-plan.md` |
-| Before deploy (Gate 2) | `12-deployment-plan.md` |
+| Before deploy (Gate 2) | `12-deployment-plan.md` and, for projects with a web UI, `docs/checklists/web-launch.md` (`WR-01`) |
 
-Sign-off is recorded in `docs/00-index.md` §2.3; waivers are recorded in §2.4. If the user requests changes, the documents are updated, re-checked, and re-confirmed. Gate 1 checks this sign-off (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), and execution readiness (`G1-14`, recorded in §2.5 after the pre-execution checklist is complete and confirmed). Gate 2 checks the deployment sign-off (`VR-10`), the converge verdict (`VR-11`), and the memory audit (`VR-12`).
+Sign-off is recorded in `docs/00-index.md` §2.3; waivers are recorded in §2.4. If the user requests changes, the documents are updated, re-checked, and re-confirmed. Gate 1 checks this sign-off (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), execution readiness (`G1-14`, recorded in §2.5 after the pre-execution checklist is complete and confirmed), and web launch requirements (`G1-15`, or `N/A — no web UI`). Gate 2 checks the deployment sign-off (`VR-10`), the converge verdict (`VR-11`), the memory audit (`VR-12`), and for web UIs the web launch checklist (`WR-01`).
 
 ## Scope guard and project memory
 
 - **Scope guard** (`references/scope-guard.md`): the agent-facing contract in `docs/00-index.md` §1.1 lists in/out scope, non-goals, allowed paths, read-only areas, forbidden actions, approved dependencies, and data boundaries. Out-of-scope work stops the phase and becomes a `CR-xx` change request that needs user approval before documents, phase file, and memory are updated.
 - **Execution readiness** (`references/checklists/pre-execution.md`): 20 agent-owned, user-confirmed checks across scope, documents/gates, phase readiness, environment/secrets, and evidence/stop conditions — the blocking checklist behind `G1-14`.
+- **Web launch readiness** (`references/checklists/web-launch.md`): 20 evidence-based checks (`WL-01`–`WL-20`) across real-device UX, page goals/specific CTAs, contact placement, working links, helpful 404, contrast, real social proof, forms and confirmation, privacy policy page, titles/meta descriptions/Open Graph/favicon/alt text, `robots.txt`/noindex, sitemap submission, analytics events, and cross-device/cross-browser testing — the conditional gate behind `WR-01` (Gate 2) and `PD-09` (Gate 3).
 - **Project memory** (`references/memory-protocol.md`): `docs/agents/14-project-memory.md` is layered into invariants, ADRs, lessons learned, glossary, constraints/assumptions with expiry, open questions/risks, known issues, session handoffs, environment notes, archive, and a health check. Append-only, evidence-linked, no secrets or PII.
 
 ## Security built in
@@ -251,7 +252,8 @@ project-blueprint/
     ├── integrations.md
     ├── checklists/
     │   ├── requirements.md
-    │   └── pre-execution.md
+    │   ├── pre-execution.md
+    │   └── web-launch.md
     ├── vibe-coding/
     │   ├── README.md
     │   └── 00-project-rules.md ... 20-roadmap.md

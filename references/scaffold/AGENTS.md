@@ -17,6 +17,7 @@ All planning and design documents live in `docs/`. Read them in order before cod
 5. `docs/agents/15-workflow.md` — the execution loop and gates
 6. `docs/agents/20-roadmap.md` — milestones and phase mapping
 7. `docs/phases/` — the active phase and its acceptance criteria
+8. `docs/checklists/` — requirements quality, pre-execution readiness, and (for web UIs) web launch checks
 
 If code and docs disagree, stop and ask the user which one is correct. Do not silently pick one.
 
@@ -51,7 +52,7 @@ Before ending any session, append a session handoff to `docs/agents/14-project-m
 Before coding starts, the user must read and verify the mandatory documents listed in `docs/00-index.md` §2.1: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`). The user also reviews the reviewer-owned checklist `docs/checklists/requirements.md`.
 
 - Do not start coding (Phase 4) until those documents are marked verified in the sign-off table, the checklist is reviewed, the consistency check is clean (zero open CRITICAL/HIGH findings), and execution readiness is confirmed (`docs/00-index.md` §2.5, `G1-14`).
-- Before UI phases, confirm `docs/09-uiux-spec.md`; before QA, confirm `docs/11-test-plan.md`; before deploy, confirm `docs/12-deployment-plan.md`.
+- Before UI phases, confirm `docs/09-uiux-spec.md`; before QA, confirm `docs/11-test-plan.md`; before deploy, confirm `docs/12-deployment-plan.md` and (for web UIs) complete `docs/checklists/web-launch.md` (`WR-01`).
 - If the user requests changes, update the documents, re-run clarify and the consistency check, and re-confirm.
 - Never assume approval; wait for the user's explicit confirmation.
 
@@ -66,11 +67,23 @@ Before coding starts, the user must read and verify the mandatory documents list
 
 - Execute **one phase at a time**, in order. Start only when the previous phase is Done.
 - Before coding: run the preflight, read the active phase file and its acceptance criteria, and read the last memory handoff. Tasks use the traceable format `T-001 [P] [FR-xx] [path] ...`; tests first; P1/MVP slices first.
-- After coding: run tests, record evidence, update the phase file and `docs/00-index.md`.
+- After coding: run tests, record evidence (including `docs/checklists/web-launch.md` rows for web UI changes), update the phase file and `docs/00-index.md`.
 - Before marking a phase Done, run the converge check: append remaining gaps as `CT-xx` tasks (append-only) until the verdict is `Converged` or the user accepts the remaining items in writing.
 - Before ending a session: append a session handoff (`SH-xx`) and update decisions, lessons, issues, and open questions in project memory.
-- Do not mark work done without passing acceptance criteria, security checks, the converge check, and a current memory handoff.
+- Do not mark work done without passing acceptance criteria, security checks, the converge check (web launch checks for web UIs), and a current memory handoff.
 - Ask before expanding scope.
+
+## Web UI launch rules (when this project has a web UI)
+
+- One primary goal and one specific primary CTA per page (`docs/09-uiux-spec.md` §4); no generic "Mulai" / "Pelajari Lagi" labels.
+- Test mobile on a real phone: menus not clipped, touch targets ≥ 44×44 px, no horizontal scroll, text readable; record device and browser versions.
+- Keep contrast WCAG 2.2 AA (no light-gray text on white), give informative images functional alt text, and make the 404 page helpful (home, search if available, contact/CTA).
+- Contact channel in header, footer, and near the primary CTA; use only real social proof with recorded sources.
+- Forms: minimal fields, required markers, visible labels, specific error messages, and a confirmation with response time + next step; link the privacy policy near forms.
+- Every page has a unique `<Page> | <Brand>` title, meta description, Open Graph image where public, and favicon.
+- Staging sends `noindex`; production does not block important pages; sitemap lists only indexable URLs and is submitted to Search Console.
+- Analytics live before launch, tracking CTA/form conversion events, consistent with the privacy policy and consent.
+- Before deploy, complete `docs/checklists/web-launch.md` with evidence (`WL-01`–`WL-20`, `WR-01`); failing applicable items block deployment. Mark `N/A — no web UI` only for projects without a browser UI.
 
 ## Security rules (non-negotiable)
 
@@ -107,4 +120,5 @@ Before coding starts, the user must read and verify the mandatory documents list
 - Do not delete documentation to "clean up".
 - Do not run destructive database commands without a verified backup.
 - Do not write code outside the scope contract or start Phase 4 without `G1-14`.
+- Do not deploy a web UI while applicable `docs/checklists/web-launch.md` items fail (`WR-01`).
 - Do not store secrets, tokens, credentials, PII, or customer data in project memory.

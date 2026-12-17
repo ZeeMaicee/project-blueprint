@@ -26,6 +26,7 @@ A phase may start only when every item is true. The planner prepares it; the orc
 - [ ] Previous phase is `Done` (or this is Phase 01 and no dependency exists).
 - [ ] `docs/00-index.md` §1.1 scope boundaries are current, and the phase is inside them.
 - [ ] Mandatory documents are marked `Verified` in `docs/00-index.md` §2.3; `G1-11`–`G1-13` pass.
+- [ ] For projects with a web UI, the web launch requirements are documented (`G1-15`); otherwise `N/A — no web UI` is recorded.
 - [ ] `docs/checklists/pre-execution.md` is complete, evidence recorded, and confirmed by the user (`G1-14`).
 - [ ] Phase file has goal, scope, traceable tasks, measurable acceptance criteria, and security checks.
 - [ ] Tests-first plan and the current test baseline are recorded, so regressions are detectable.
@@ -157,6 +158,7 @@ Checkpoint: all security checks below pass.
 - [ ] Acceptance criteria pass
 - [ ] Security checks pass
 - [ ] Tests run and pass
+- [ ] For web UIs: touched pages pass web launch checks (`docs/checklists/web-launch.md`) with evidence, or `N/A — no web UI` is recorded
 - [ ] Converge verdict is `Converged`, or remaining items are explicitly accepted by the user in writing (owner + expiry, recorded in `docs/00-index.md` §2.4)
 - [ ] Documentation updated (docs that the phase affects)
 - [ ] Memory updated: decisions, lessons, open questions, and a current session handoff (`SH-xx`)

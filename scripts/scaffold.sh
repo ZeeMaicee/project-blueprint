@@ -11,6 +11,7 @@
 #   docs/agents/00-project-rules.md ... docs/agents/20-roadmap.md
 #   docs/checklists/requirements.md
 #   docs/checklists/pre-execution.md
+#   docs/checklists/web-launch.md
 #   docs/phases/
 #   AGENTS.md
 #   .env.example
@@ -129,4 +130,6 @@ Next steps:
   5. Create docs/phases/phase-NN-*.md and update the trackers.
   6. Complete docs/checklists/pre-execution.md, get the user to confirm G1-14,
      and run scripts/preflight.sh <project-dir> before the first line of code.
+  7. For projects with a web UI, complete docs/checklists/web-launch.md (WR-01)
+     before deploy (Gate 2); mark it N/A for projects with no web UI.
 EOF

@@ -63,11 +63,17 @@
 - [ ] CHK-052 Acceptance criteria are independently testable and have an obvious verification method.
 - [ ] CHK-053 Open questions (`Q-xx`) have an owner and due date; none block the start of coding.
 
-## G. UI/UX (mark N/A if the project has no UI)
+## G. UI/UX and web launch (mark N/A if the project has no UI)
 
-- [ ] CHK-060 Every screen and state (loading, empty, error, success) is specified.
-- [ ] CHK-061 Accessibility target (WCAG 2.2 AA) and responsive breakpoints are defined.
+- [ ] CHK-060 Every screen and state (loading, empty, error, success, 404) is specified.
+- [ ] CHK-061 Accessibility target (WCAG 2.2 AA), contrast rules, alt-text rules, and responsive breakpoints are defined.
 - [ ] CHK-062 Design tokens (color, typography, spacing) and the component inventory are defined.
+- [ ] CHK-063 Every web page has one primary goal and specific primary CTA copy; contact channel placement and real social proof (source + permission) are defined, or marked N/A.
+- [ ] CHK-064 Form fields (necessary only), required markers, validation/error messages, and submission confirmation content are specified.
+- [ ] CHK-065 Privacy policy scope (forms, analytics, newsletter data; purpose; retention; contact) and links are defined for every data-collecting page.
+- [ ] CHK-066 Unique page titles, meta descriptions, Open Graph images, favicon, and image alt-text rules are defined, or marked N/A for internal-only UIs.
+- [ ] CHK-067 Analytics tool, traffic-source/exit-page reporting, conversion events, consent approach, and privacy disclosure are defined, or the gap is explicitly accepted.
+- [ ] CHK-068 Mobile real-device checks, cross-browser/device compatibility matrix, robots.txt/noindex rules, and sitemap submission are defined (or N/A for non-web projects).
 
 ## Findings
 

@@ -51,6 +51,11 @@
 - [ ] Rollback plan tested
 - [ ] On-call and stakeholders notified
 - [ ] Monitoring and alerts active
+- [ ] Web launch checklist `docs/checklists/web-launch.md` complete with evidence (`WR-01`) when the project has a web UI; N/A recorded otherwise
+- [ ] `robots.txt` and `noindex` checked: staging/preview blocked from indexing, production important pages not blocked (or N/A)
+- [ ] Sitemap contains only indexable URLs and is submitted to Google Search Console or equivalent (or N/A)
+- [ ] Analytics installed, consent/privacy disclosure matches SRS, CTA/form events verified (or N/A)
+- [ ] Page titles, meta descriptions, Open Graph images, favicon, and privacy policy links verified (or N/A)
 
 ## 5. Deployment steps
 
@@ -95,14 +100,30 @@ Destructive migrations require a backup and explicit approval.
 - [ ] Logs flowing with request IDs
 - [ ] No unexpected error spike for 30 minutes
 - [ ] Runbook and DRP updated with this release
+- [ ] Production `robots.txt` and sitemap reachable; Search Console accepted the sitemap (or N/A)
+- [ ] Analytics receiving traffic and CTA/form conversion events on production (or N/A)
+- [ ] Shared-link preview (Open Graph), favicon, and privacy policy verified live (or N/A)
+- [ ] Real-device mobile smoke check passed on production key pages (or N/A)
 
-## 10. Communication
+## 10. Web launch record (if the project has a web UI)
+
+The detailed evidence lives in `docs/checklists/web-launch.md` (`WR-01`). Summarize the outcome here for Gate 2 and Gate 3 (`PD-09`).
+
+| Item | Value |
+|---|---|
+| Applicability | [Fill: Web UI (public / internal / indexed) or N/A — no web UI] |
+| `WL-01`–`WL-20` result | [Fill: all applicable items pass, or list open/N/A items with reasons] |
+| Waivers (ID, owner, expiry) | [Fill: link to `docs/00-index.md` §2.4] |
+| Evidence summary | [Fill: link to the checklist evidence table or folder] |
+| Post-deploy re-check (`PD-09`) | [Fill: date + result for live metadata, robots/sitemap, and analytics] |
+
+## 11. Communication
 
 | Audience | Channel | When | Owner |
 |---|---|---|---|
 | [Fill] | [Fill] | [Fill] | [Fill] |
 
-## 11. Approval
+## 12. Approval
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
@@ -113,4 +134,5 @@ Destructive migrations require a backup and explicit approval.
 - [ ] Gate 2 evidence attached
 - [ ] Rollback tested
 - [ ] Post-deploy checks defined
+- [ ] Web launch checklist passed or N/A recorded (`WR-01`)
 - [ ] Status updated in `00-index.md`

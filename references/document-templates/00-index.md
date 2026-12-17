@@ -17,6 +17,10 @@
 | Core value | [Fill: one sentence] |
 | Tech stack | [Fill: FE / BE / DB / hosting / CI/CD / auth] |
 | Deploy target | [Fill: cloud/provider/region] |
+| Web presence | [Fill: public/indexed, private/noindex, mixed, N/A — no web UI] |
+| Primary conversion goal | [Fill: contact/lead, purchase, sign-up/booking, N/A] |
+| Contact channel | [Fill: WhatsApp/email/form, N/A] |
+| Analytics | [Fill: tool and consent approach, or none] |
 | Compliance | [Fill: e.g. UU PDP, GDPR, PCI-DSS, none] |
 | Timeline | [Fill: milestones/dates] |
 
@@ -80,9 +84,10 @@ Before asking for sign-off, run the clarify pass (`references/clarify.md`) and t
 
 | Document | Required before | Why |
 |---|---|---|
-| `09-uiux-spec.md` | UI phases (if the project has a UI) | Screen flows, design system, accessibility |
-| `11-test-plan.md` | QA / phase testing | Test expectations and exit criteria |
+| `09-uiux-spec.md` | UI phases (if the project has a UI) | Screen flows, page goals/CTAs, forms, design system, accessibility, SEO metadata, analytics |
+| `11-test-plan.md` | QA / phase testing | Test expectations, compatibility matrix, and exit criteria |
 | `12-deployment-plan.md` | Deployment (Gate 2) | Release steps, rollback, pre-deploy checklist |
+| `docs/checklists/web-launch.md` | Deployment (Gate 2, projects with a web UI) | Mobile, link, 404, contrast, form, privacy, SEO, analytics, and cross-browser checks (`WR-01`) |
 
 ### 2.3 Sign-off
 
@@ -142,7 +147,7 @@ Complete `docs/checklists/pre-execution.md` and confirm it before the first line
 
 Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`.
 
-Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md` (status: `Draft` → `Reviewed`; see §2). Execution-readiness checklist: `docs/checklists/pre-execution.md` (see §2.5).
+Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md` (status: `Draft` → `Reviewed`; see §2). Execution-readiness checklist: `docs/checklists/pre-execution.md` (see §2.5). Web launch checklist: `docs/checklists/web-launch.md` (Gate 2 `WR-01`, Gate 3 `PD-09`; mark `N/A` for projects with no web UI).
 
 ## 4. Phase tracker
 
@@ -157,8 +162,8 @@ Status values: `Not started`, `In progress`, `Blocked`, `Done`. Phase 01 stays `
 | Gate | Required before | Status | Evidence | Date |
 |---|---|---|---|---|
 | Gate 1 — Design | Coding starts | Not started | | |
-| Gate 2 — Pre-deploy | Deployment | Not started | | |
-| Gate 3 — Post-deploy | Done | Not started | | |
+| Gate 2 — Pre-deploy (incl. web launch `WR-01` when a web UI exists) | Deployment | Not started | | |
+| Gate 3 — Post-deploy (incl. live web re-check `PD-09`) | Done | Not started | | |
 
 ## 6. Decision log (ADR summary)
 

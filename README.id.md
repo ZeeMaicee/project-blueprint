@@ -14,13 +14,13 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 | Fase | Output |
 |---|---|
 | 0. Discovery | Project brief, tech stack terkonfirmasi, constraint, compliance |
-| 1. Scaffold | Kerangka `docs/`, 2 checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 1. Scaffold | Kerangka `docs/`, 3 checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
 | 2. Documents | 14 dokumen proyek + 21 dokumen vibe coding agent pack, terisi penuh, dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) dan project memory awal |
 | 2.5. Clarify & consistency check | Maks 5 pertanyaan klarifikasi terarah, `validate-docs.sh` deterministik, laporan konsistensi read-only, checklist requirement milik reviewer |
 | 3. Phase plan | File fase bernomor dengan task yang bisa dilacak (`T-001 [P] [FR-xx] [path]`), urutan tests-first, checkpoint, slice MVP-first; Definition of Ready, checklist pre-execution (`G1-14`), `preflight.sh` |
 | 4. Execution | Satu fase dalam satu waktu; scope guard dengan change request `CR-xx`; baca/tulis handoff memory per sesi; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
-| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir, audit memory (`VR-12`) |
-| 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi, hasil deploy dicatat di memory |
+| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir, audit memory (`VR-12`), checklist web launch untuk proyek ber-UI web (`WR-01`) |
+| 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi, cek ulang web live (`PD-09`), hasil deploy dicatat di memory |
 
 ## Dokumen yang dihasilkan
 
@@ -42,7 +42,7 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
 
-Scaffold juga membuat checklist kualitas requirement milik reviewer di `docs/checklists/requirements.md` dan checklist kesiapan eksekusi milik agent (dikonfirmasi user) di `docs/checklists/pre-execution.md`.
+Scaffold juga membuat checklist kualitas requirement milik reviewer di `docs/checklists/requirements.md`, checklist kesiapan eksekusi milik agent (dikonfirmasi user) di `docs/checklists/pre-execution.md`, dan checklist web launch di `docs/checklists/web-launch.md` (untuk proyek dengan UI web; tandai `N/A` bila tidak relevan).
 
 ## Vibe coding pack
 
@@ -95,7 +95,7 @@ bash scripts/validate-docs.sh /path/to/project
 bash scripts/preflight.sh /path/to/project
 ```
 
-Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), dan [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md).
+Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md), dan [`references/checklists/web-launch.md`](references/checklists/web-launch.md).
 
 ## Verifikasi user sebelum coding
 
@@ -106,14 +106,15 @@ Proyek hasil generate menyertakan checklist verifikasi di `docs/00-index.md` §2
 | Sebelum coding (wajib) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, dan checklist `docs/checklists/requirements.md` |
 | Sebelum fase UI | `09-uiux-spec.md` |
 | Sebelum QA | `11-test-plan.md` |
-| Sebelum deploy (Gate 2) | `12-deployment-plan.md` |
+| Sebelum deploy (Gate 2) | `12-deployment-plan.md` dan, untuk proyek dengan UI web, `docs/checklists/web-launch.md` (`WR-01`) |
 
-Sign-off dicatat di `docs/00-index.md` §2.3; waiver di §2.4. Kalau user minta perubahan, dokumen diperbarui, dicek ulang, lalu dikonfirmasi ulang. Gate 1 memeriksa sign-off ini (`G1-11`), consistency check (`G1-12`), checklist requirement (`G1-13`), dan kesiapan eksekusi (`G1-14`, dicatat di §2.5 setelah checklist pre-execution lengkap dan dikonfirmasi). Gate 2 memeriksa sign-off deployment (`VR-10`), verdict converge (`VR-11`), dan audit memory (`VR-12`).
+Sign-off dicatat di `docs/00-index.md` §2.3; waiver di §2.4. Kalau user minta perubahan, dokumen diperbarui, dicek ulang, lalu dikonfirmasi ulang. Gate 1 memeriksa sign-off ini (`G1-11`), consistency check (`G1-12`), checklist requirement (`G1-13`), kesiapan eksekusi (`G1-14`, dicatat di §2.5 setelah checklist pre-execution lengkap dan dikonfirmasi), dan requirement web launch (`G1-15`, atau `N/A — no web UI`). Gate 2 memeriksa sign-off deployment (`VR-10`), verdict converge (`VR-11`), audit memory (`VR-12`), dan untuk proyek ber-UI web checklist web launch (`WR-01`).
 
 ## Scope guard dan project memory
 
 - **Scope guard** (`references/scope-guard.md`): kontrak untuk agent di `docs/00-index.md` §1.1 memuat in/out scope, non-goal, path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui, dan batas data. Pekerjaan di luar scope menghentikan fase dan menjadi change request `CR-xx` yang butuh persetujuan user sebelum dokumen, file fase, dan memory diperbarui.
 - **Kesiapan eksekusi** (`references/checklists/pre-execution.md`): 20 item milik agent yang dikonfirmasi user, mencakup scope, dokumen/gate, kesiapan fase, environment/secret, serta bukti/kondisi berhenti — checklist yang menjadi syarat `G1-14`.
+- **Kesiapan web launch** (`references/checklists/web-launch.md`): 20 item berbasis bukti (`WL-01`–`WL-20`) mencakup UX di HP asli, tujuan halaman/CTA spesifik, penempatan kontak, tautan berfungsi, halaman 404 membantu, kontras, social proof asli, formulir dan pesan konfirmasi, halaman kebijakan privasi, judul/meta description/Open Graph/favicon/alt text, `robots.txt`/noindex, submit sitemap, event analytics, serta uji lintas perangkat/browser — gate kondisional di balik `WR-01` (Gate 2) dan `PD-09` (Gate 3).
 - **Project memory** (`references/memory-protocol.md`): `docs/agents/14-project-memory.md` berlapis: invariant, ADR, pelajaran, glossary, constraint/asumsi dengan kedaluwarsa, pertanyaan/risiko terbuka, known issues, handoff sesi, catatan environment, arsip, dan health check. Append-only, terhubung bukti, tanpa secret atau PII.
 
 ## Keamanan bawaan
@@ -251,7 +252,8 @@ project-blueprint/
     ├── integrations.md
     ├── checklists/
     │   ├── requirements.md
-    │   └── pre-execution.md
+    │   ├── pre-execution.md
+    │   └── web-launch.md
     ├── vibe-coding/
     │   ├── README.md
     │   └── 00-project-rules.md ... 20-roadmap.md

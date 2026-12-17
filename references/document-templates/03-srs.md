@@ -72,6 +72,12 @@ Repeat this block for each FR from the PRD.
 | NFR-10 | Usability | [Fill] | [Fill] | UAT |
 | NFR-11 | Maintainability | [Fill] | [Fill] | Review |
 | NFR-12 | Compliance | [Fill: e.g. UU PDP] | [Fill] | Audit |
+| NFR-13 | Accessibility | WCAG 2.2 AA: body text contrast ≥ 4.5:1, UI/large text ≥ 3:1, keyboard reachable, informative images have alt text | Verified by audit (axe/Lighthouse + manual) | Web launch `WL-07`, `WL-16` |
+| NFR-14 | Privacy (web analytics and forms) | Privacy policy lists data collected (forms, analytics, newsletter), purpose, retention, sharing, contact; consent approach matches the analytics tool; form fields limited to what is necessary | Policy page linked from footer and forms; no undisclosed trackers | Review + web launch `WL-09`–`WL-11`, `WL-19` |
+| NFR-15 | SEO and sharing | Every page has a unique title `<Page> \| <Brand>`, unique natural-language meta description, favicon; important pages have an Open Graph image; public pages indexable, staging noindex | Spot-check of page source + shared-link preview | Web launch `WL-12`–`WL-15`, `WL-17`–`WL-18` |
+| NFR-16 | Compatibility | Works on current Chrome, Safari, Firefox, Edge and on a real phone (viewport ≥ 360 px) with no horizontal scroll or clipped menus | Compatibility matrix in `docs/11-test-plan.md` | Web launch `WL-01`, `WL-20` |
+
+Web quality NFRs (NFR-13–NFR-16) apply to projects with a web UI; mark them `N/A` with a reason otherwise.
 
 ## 6. External interfaces
 
@@ -84,6 +90,8 @@ Repeat this block for each FR from the PRD.
 | Data entity | Classification | Source | Retention | Notes |
 |---|---|---|---|---|
 | [Fill] | Public / Internal / Confidential / Restricted | [Fill] | [Fill] | [Fill] |
+
+Include form submissions, newsletter contacts, analytics identifiers, and consent records here when the project has a web UI.
 
 ## 8. Constraints and assumptions
 
@@ -110,5 +118,6 @@ Repeat this block for each FR from the PRD.
 - [ ] All `[Fill: ...]` placeholders replaced
 - [ ] Every FR has a detailed block with flows and errors
 - [ ] Security and privacy NFRs are explicit and measurable
+- [ ] Web quality NFRs (accessibility, privacy/analytics, SEO/sharing, compatibility) are filled or marked N/A
 - [ ] Traceability matrix complete
 - [ ] Status updated in `00-index.md`

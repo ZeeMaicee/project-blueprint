@@ -66,6 +66,9 @@
 | Security | MFA, least privilege, 3-2-1-1-0 backups (see SRS/SAD) |
 | Scalability | [Fill] |
 | Compliance | [Fill] |
+| Accessibility | WCAG 2.2 AA (see UI/UX spec §11) |
+| SEO and sharing | Unique titles, meta descriptions, Open Graph images, favicon (see UI/UX spec §14) |
+| Analytics and privacy | Analytics live at launch; privacy policy and consent documented (see SRS) |
 
 ## 8. Release scope
 
@@ -80,17 +83,37 @@
 |---|---|---|---|
 | [Fill] | [Fill] | [Fill] | [Fill] |
 
-## 10. Dependencies and assumptions
+## 10. Web conversion and trust (only if the project has a web UI)
+
+Fill this section for any browser-accessible UI; otherwise write "N/A — no web UI" and mark the related web launch checks `N/A`. Page-level copy and placement live in `docs/09-uiux-spec.md` §4–§6 and §14–§15.
+
+| Item | Value |
+|---|---|
+| Primary conversion goal | [Fill: contact/lead, purchase, or sign-up/booking] |
+| Contact channels | [Fill: WhatsApp / email / form, or N/A] |
+| Response time promise | [Fill: e.g. replies within 1 business day] |
+| Analytics tool and owner | [Fill: e.g. Plausible, GA4, none for now] |
+| Privacy policy route and owner | [Fill: /privacy, owner] |
+
+### 10.1 Trust and social proof inventory
+
+Use only real, verifiable proof; remove empty claims ("terbaik", "terpercaya", "nomor 1"). Tracked by `docs/checklists/web-launch.md` WL-08.
+
+| Claim | Proof type (review / portfolio / product photo / number / case study) | Source | Permission recorded (Y/N) | Shown on |
+|---|---|---|---|---|
+| [Fill] | [Fill] | [Fill] | [Fill] | [Fill] |
+
+## 11. Dependencies and assumptions
 
 - [Fill]
 
-## 11. Open questions
+## 12. Open questions
 
 | ID | Question | Owner | Due |
 |---|---|---|---|
 | Q-01 | [Fill] | [Fill] | [Fill] |
 
-## 12. Approval
+## 13. Approval
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
@@ -101,4 +124,5 @@
 - [ ] All `[Fill: ...]` placeholders replaced
 - [ ] Every user story has acceptance criteria
 - [ ] Functional requirements map to BRD IDs
+- [ ] Web conversion, trust proof, contact channels, analytics, and privacy policy defined (or N/A)
 - [ ] Status updated in `00-index.md`

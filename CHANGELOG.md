@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-17
+
+### Added
+
+- **Web launch checklist** (`references/checklists/web-launch.md`), scaffolded to `docs/checklists/web-launch.md`: 20 evidence-based items (`WL-01`–`WL-20`) in four sections — appearance/navigation/UX (real-phone check, one goal per page, specific CTA copy, contact placement, working links, helpful 404, text contrast); conversion/forms/trust (real social proof, easy forms, confirmation message, privacy policy page); SEO/branding/sharing (unique titles, meta description, Open Graph image, favicon, alt text); technical/data/testing (`robots.txt` + `noindex`, sitemap + Search Console, analytics from day one, cross-device/cross-browser matrix). Includes an applicability table and `N/A` rules for projects without a web UI.
+- **Conditional web gates**: Gate 1 `G1-15` (web launch requirements defined or `N/A — no web UI`), Gate 2 `WR-01` (web launch checklist complete with evidence; failing applicable items block deployment), Gate 3 `PD-09` (live re-check of metadata, robots/sitemap, analytics, and real-device smoke).
+- **Discovery Rounds 5C–5D** (`references/discovery.md`): conditional web questions (search visibility, conversion goal, contact channel, analytics), asked only for projects with a web UI and within the portable question-bank limits.
+- **Requirements checklist items** `CHK-063`–`CHK-068` and pre-execution item `PRE-015` for web launch requirements.
+
+### Changed
+
+- `references/document-templates/09-uiux-spec.md`: added page inventory/goals/CTAs, navigation and contact channels, trust/social proof table, forms and confirmation copy, helpful 404 state, color contrast pairs, real-device mobile rules, SEO/share metadata table (titles, meta descriptions, Open Graph, favicon), image alt-text rules, measurement/analytics plan (events, traffic sources, exit pages, consent).
+- `references/document-templates/02-prd.md`: NFR rows for SEO/sharing and analytics/privacy; §10 web conversion and trust (conversion goal, contact channels, response time, analytics owner, privacy route, social proof inventory).
+- `references/document-templates/03-srs.md`: NFR-13–NFR-16 (accessibility, web analytics/form privacy, SEO/sharing, compatibility) and privacy data classification note for form/analytics/newsletter data.
+- `references/document-templates/11-test-plan.md`: §9 web quality and compatibility tests — compatibility matrix (real phones, laptop, older device; Chrome, Safari, Firefox, Edge) and test cases `TC-W01`–`TC-W12` mapped to `WL-01`–`WL-20`.
+- `references/document-templates/12-deployment-plan.md`: pre-deploy and post-deploy web checks (robots/sitemap/Search Console, analytics, Open Graph/favicon/privacy links, real-device smoke) and §10 web launch record.
+- `references/document-templates/00-index.md`: brief fields for web presence, conversion goal, contact channel, analytics; web launch checklist in the document map; gates `WR-01`/`PD-09`.
+- `references/security-gates.md`, `references/phase-planning.md`, `references/vibe-coding/00-project-rules.md`, `07-frontend-agent.md`, `08-qa-agent.md`, `15-workflow.md`, `18-testing-standard.md`, `references/scaffold/AGENTS.md`, `references/scaffold/README.md`: web launch rules, Definition of Done, gate evidence, and test standards integrated (with `N/A — no web UI` for non-web projects).
+- `scripts/scaffold.sh`, `scripts/validate-docs.sh`, `tests/smoke.sh`: scaffold the web launch checklist, validate required anchors (SRS NFR-16, UI/UX §4/§14/§15, test plan compatibility matrix, deployment web launch record), and smoke-test the new checklist and anchors.
+- `README.md`, `README.id.md`, `SKILL.md`: documented the web launch checklist, `G1-15`/`WR-01`/`PD-09`, and the third checklist.
+
 ## [1.3.0] - 2026-12-17
 
 ### Added

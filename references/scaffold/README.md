@@ -23,6 +23,7 @@
 | `docs/01-brd.md` → `docs/14-drp.md` | Full project documentation |
 | `docs/checklists/requirements.md` | Reviewer-owned requirements-quality checklist |
 | `docs/checklists/pre-execution.md` | Execution-readiness checklist before the first line of code (`G1-14`) |
+| `docs/checklists/web-launch.md` | Web launch checklist for projects with a web UI (`WR-01`; mark `N/A` otherwise) |
 | `docs/agents/` | Vibe coding pack: agent roles, workflow, standards, project memory |
 | `docs/phases/` | Phase plan and progress |
 
@@ -43,7 +44,7 @@ The user must read and verify these documents before the AI starts coding (see `
 | `docs/14-drp.md` | RTO/RPO, backup, restore procedure |
 | `docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md` | Agent rules, workflow, phase order |
 
-Before UI phases: `docs/09-uiux-spec.md`. Before QA: `docs/11-test-plan.md`. Before deploy: `docs/12-deployment-plan.md`.
+Before UI phases: `docs/09-uiux-spec.md`. Before QA: `docs/11-test-plan.md`. Before deploy: `docs/12-deployment-plan.md`, plus the web launch checklist `docs/checklists/web-launch.md` for projects with a web UI (it covers real-phone mobile checks, links, 404, contrast, forms, privacy policy, titles/meta/OG/favicon, robots.txt/sitemap, analytics, and cross-browser testing).
 
 Before sign-off, clarify and consistency checks must be clean (no unresolved critical markers, no open CRITICAL/HIGH findings), and you review the requirements-quality checklist `docs/checklists/requirements.md`. Record decisions and waivers in `docs/00-index.md` §2.3–§2.4.
 

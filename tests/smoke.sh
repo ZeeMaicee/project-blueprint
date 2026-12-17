@@ -103,6 +103,7 @@ assert_file "$PROJECT/.env.example"
 assert_file "$PROJECT/.gitignore"
 assert_file "$PROJECT/docs/checklists/requirements.md"
 assert_file "$PROJECT/docs/checklists/pre-execution.md"
+assert_file "$PROJECT/docs/checklists/web-launch.md"
 assert_file "$PROJECT/docs/phases/.gitkeep"
 
 doc_count="$(find "$PROJECT/docs" -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')"
@@ -118,13 +119,18 @@ assert_contains "$PROJECT/docs/00-index.md" "Scope boundaries"
 assert_contains "$PROJECT/docs/00-index.md" "Execution readiness"
 assert_contains "$PROJECT/docs/agents/14-project-memory.md" "Session handoff log"
 assert_contains "$PROJECT/docs/checklists/pre-execution.md" "G1-14"
+assert_contains "$PROJECT/docs/checklists/web-launch.md" "WR-01"
+assert_contains "$PROJECT/docs/checklists/web-launch.md" "WL-20"
+assert_contains "$PROJECT/docs/09-uiux-spec.md" "Page inventory, goals and CTAs"
+assert_contains "$PROJECT/docs/09-uiux-spec.md" "SEO, share metadata and branding"
+assert_contains "$PROJECT/docs/12-deployment-plan.md" "Web launch record"
 assert_not_contains "$PROJECT/README.md" "{{PROJECT_NAME}}"
 assert_not_contains "$PROJECT/docs/00-index.md" "{{DATE}}"
 
 if grep -rqF '{{' "$PROJECT" --include='*.md'; then
   fail "unsubstituted {{...}} placeholder left after scaffold"
 fi
-pass "scaffold renders 15 docs + 22 agent docs + 2 checklists"
+pass "scaffold renders 15 docs + 22 agent docs + 3 checklists"
 
 # ---------------------------------------------------------------------------
 echo "== Scaffold: skip existing and FORCE=1 =="
@@ -197,6 +203,18 @@ mv "$PROJECT/docs/checklists/pre-execution.md" "$TMP/pre-execution.bak"
 expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
 mv "$TMP/pre-execution.bak" "$PROJECT/docs/checklists/pre-execution.md"
 pass "missing pre-execution checklist is caught"
+
+mv "$PROJECT/docs/checklists/web-launch.md" "$TMP/web-launch.bak"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+mv "$TMP/web-launch.bak" "$PROJECT/docs/checklists/web-launch.md"
+pass "missing web launch checklist is caught"
+
+UIUX="$PROJECT/docs/09-uiux-spec.md"
+cp "$UIUX" "$TMP/uiux.bak"
+perl -ni -e 'print unless /^## 14\. SEO, share metadata and branding/' "$UIUX"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+cp "$TMP/uiux.bak" "$UIUX"
+pass "missing web launch anchor in the UI/UX spec is caught"
 
 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validate-docs should pass again after restoring"
 pass "restored project passes again"

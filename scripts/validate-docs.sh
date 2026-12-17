@@ -17,6 +17,7 @@
 #   - balanced Markdown code fences
 #   - required Mermaid diagrams and hard-rule anchors (3-2-1-1-0, MFA, RTO/RPO, 3NF, erDiagram)
 #   - scope contract (§1.1), execution readiness (§2.5), pre-execution checklist, memory handoff
+#   - web launch checklist (WR-01) and web launch anchors in 09-uiux-spec, 11-test-plan, 12-deployment-plan
 #   - relative Markdown links to other .md files resolve
 #   - .env is git-ignored, .env.example exists, no .env-like file is tracked
 #
@@ -157,6 +158,7 @@ done
 
 check_required "docs/checklists/requirements.md" 0
 check_required "docs/checklists/pre-execution.md" 0
+check_required "docs/checklists/web-launch.md" 0
 
 echo "== Required content =="
 
@@ -172,7 +174,15 @@ check_contains "docs/agents/15-workflow.md" '```mermaid' "Workflow contains Merm
 check_contains "docs/00-index.md" "1.1 Scope boundaries" "Index defines the agent-facing scope contract (§1.1)" 0
 check_contains "docs/00-index.md" "2.5 Execution readiness" "Index records execution readiness (§2.5)" 0
 check_contains "docs/checklists/pre-execution.md" "G1-14" "Pre-execution checklist is linked to G1-14" 0
+check_contains "docs/checklists/web-launch.md" "WR-01" "Web launch checklist is linked to WR-01" 0
+check_contains "docs/checklists/web-launch.md" "WL-20" "Web launch checklist covers WL-01–WL-20" 0
 check_contains "docs/agents/14-project-memory.md" "Session handoff" "Project memory has a session handoff log" 0
+check_contains "docs/03-srs.md" "NFR-16" "SRS defines web quality NFRs (NFR-13–NFR-16)" 1
+check_contains "docs/09-uiux-spec.md" "Page inventory, goals and CTAs" "UI/UX spec defines page goals and CTAs (§4)" 1
+check_contains "docs/09-uiux-spec.md" "SEO, share metadata and branding" "UI/UX spec defines SEO and share metadata (§14)" 1
+check_contains "docs/09-uiux-spec.md" "Measurement and analytics" "UI/UX spec defines measurement and analytics (§15)" 1
+check_contains "docs/11-test-plan.md" "Compatibility matrix" "Test plan defines the compatibility matrix (§9)" 1
+check_contains "docs/12-deployment-plan.md" "Web launch record" "Deployment plan has a web launch record (§10)" 1
 
 echo "== Markdown files =="
 
