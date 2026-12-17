@@ -10,7 +10,7 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, and a
 |---|---|
 | 0. Discovery | Project brief, confirmed tech stack, constraints, compliance |
 | 1. Scaffold | `docs/` skeleton, `AGENTS.md`, `.env.example`, `.gitignore` |
-| 2. Documents | 14 project documents, fully filled |
+| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled |
 | 3. Phase plan | Numbered phase files with tasks, acceptance criteria, security checks |
 | 4. Execution | One phase at a time, verified before the next |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery |
@@ -35,6 +35,37 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, and a
 | 12 | Deployment Plan | `12-deployment-plan.md` |
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
+
+## Vibe coding pack
+
+Generated into `docs/agents/` alongside the project documents. It keeps multi-agent/vibe coding directed: each agent has a role, a handoff contract, and evidence requirements.
+
+| # | Document | File |
+|---|---|---|
+| 0 | Pack index | `agents/README.md` |
+| 1 | Project rules | `agents/00-project-rules.md` |
+| 2 | System overview | `agents/01-system-overview.md` |
+| 3 | Architecture index | `agents/02-architecture.md` |
+| 4 | Orchestrator | `agents/03-orchestrator.md` |
+| 5 | Planner agent | `agents/04-planner-agent.md` |
+| 6 | Architect agent | `agents/05-architect-agent.md` |
+| 7 | Backend agent | `agents/06-backend-agent.md` |
+| 8 | Frontend agent | `agents/07-frontend-agent.md` |
+| 9 | QA agent | `agents/08-qa-agent.md` |
+| 10 | Debug agent | `agents/09-debug-agent.md` |
+| 11 | Security agent | `agents/10-security-agent.md` |
+| 12 | DevOps agent | `agents/11-devops-agent.md` |
+| 13 | Reporter agent | `agents/12-reporter-agent.md` |
+| 14 | Agent communication | `agents/13-agent-communication.md` |
+| 15 | Project memory | `agents/14-project-memory.md` |
+| 16 | Workflow | `agents/15-workflow.md` |
+| 17 | Repository structure | `agents/16-repository-structure.md` |
+| 18 | Coding standard | `agents/17-coding-standard.md` |
+| 19 | Testing standard | `agents/18-testing-standard.md` |
+| 20 | Deployment index | `agents/19-deployment.md` |
+| 21 | Roadmap | `agents/20-roadmap.md` |
+
+`agents/02-architecture.md` and `agents/19-deployment.md` are indexes that point to the canonical `04-sad.md`/`05-hld.md` and `12-deployment-plan.md`, so content is not duplicated.
 
 ## Security built in
 
@@ -123,8 +154,13 @@ project-blueprint/
     ├── security-baseline.md
     ├── security-gates.md
     ├── phase-planning.md
+    ├── integrations.md
+    ├── vibe-coding/
+    │   ├── README.md
+    │   └── 00-project-rules.md ... 20-roadmap.md
     ├── scaffold/
     │   ├── AGENTS.md
+    │   ├── README.md
     │   ├── .env.example
     │   └── gitignore
     └── document-templates/

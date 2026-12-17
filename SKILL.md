@@ -1,6 +1,6 @@
 ---
 name: Project Blueprint
-description: Bootstrap a new software project with a complete documentation suite (BRD, PRD, SRS, SAD, HLD, LLD, DDD/ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, DRP), an AGENTS.md, and a sequential phase plan with mandatory security gates (3-2-1-1-0 backups, MFA, separated service/user accounts, secrets hygiene, reduce attack surface, harden access, visibility & recovery). Use when starting a new project or repository, generating project documentation, planning development phases, or verifying deploy readiness. Gunakan juga saat memulai proyek baru, membuat PRD/ERD/arsitektur, atau menyiapkan inisialisasi proyek.
+description: Bootstrap a new software project with a complete documentation suite (BRD, PRD, SRS, SAD, HLD, LLD, DDD/ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, DRP), an AGENTS.md, a vibe-coding agent pack (orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter, workflow, standards, roadmap), and a sequential phase plan with mandatory security gates (3-2-1-1-0 backups, MFA, separated service/user accounts, secrets hygiene, reduce attack surface, harden access, visibility & recovery). Use when starting a new project or repository, generating project documentation, planning development phases, setting up agent workflows for vibe coding, or verifying deploy readiness. Gunakan juga saat memulai proyek baru, membuat PRD/ERD/arsitektur, atau menyiapkan inisialisasi proyek.
 ---
 
 # Project Blueprint
@@ -50,13 +50,15 @@ Run the scaffold script from the skill base directory (the base directory is pro
 bash <skill-base-dir>/scripts/scaffold.sh <project-dir> "<Project Name>"
 ```
 
-This creates `docs/` with 15 templates, `docs/phases/`, `AGENTS.md`, `.env.example`, and `.gitignore`.
+This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack, `README.md`, `AGENTS.md`, `.env.example`, and `.gitignore`.
 
 **Language**: write documents in the user's working language. Template headings are canonical English; translate headings when writing in another language. Keep document codes (BRD, PRD, ...) and filenames unchanged.
 
 ### Phase 2 — Fill documents
 
 Complete every template in `references/document-templates/` inside the project's `docs/` folder, in order: `00-index` → `01-brd` → ... → `14-drp`.
+
+Then complete the vibe coding pack in `docs/agents/` using `references/vibe-coding/`, in reading order: `00-project-rules` → `15-workflow` → `01-system-overview` → `20-roadmap` → role docs `03`–`12` → standards `16`–`18` → `14-project-memory`.
 
 Rules:
 
@@ -66,18 +68,20 @@ Rules:
 - SAD must map the 3-2-1-1-0 backup architecture.
 - DRP must include a step-by-step restore procedure and a test schedule.
 - Security requirements belong in SRS and SAD, not only in the gate checklist.
+- The 14 project documents remain the canonical source. `docs/agents/02-architecture.md` and `docs/agents/19-deployment.md` are indexes/pointers to the canonical docs — do not duplicate their content.
+- Keep `docs/agents/` consistent with the project docs and fill its status tracker.
 - If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If it is not enabled, fill the template from the project brief only.
 
 ### Phase 3 — Phase plan
 
-Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Fill the trackers in `docs/00-index.md`.
+Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Fill the trackers in `docs/00-index.md` and `docs/agents/20-roadmap.md`; the roadmap and phase files must agree.
 
 ### Phase 4 — Sequential execution
 
-- Execute exactly one phase per iteration.
+- Execute exactly one phase per iteration, following the agent roles in `docs/agents/03-orchestrator.md` and the loop in `docs/agents/15-workflow.md`.
 - Start only when the previous phase's acceptance criteria pass.
 - If `ui-ux-pro-max` is enabled, load it for UI phases. If `security-audit` is enabled, use its diff review mode for changes when practical.
-- After each phase: run tests, record evidence, update `docs/00-index.md`, summarize the result, and ask to proceed.
+- After each phase: run tests, record evidence, update `docs/00-index.md` and `docs/agents/14-project-memory.md`, summarize the result, and ask to proceed.
 
 ### Phase 5 — Pre-deploy gate
 
@@ -97,6 +101,7 @@ Record the evidence in the runbook and DRP.
 
 ```text
 <project>/
+├── README.md
 ├── AGENTS.md
 ├── .env.example
 ├── .gitignore
@@ -116,6 +121,20 @@ Record the evidence in the runbook and DRP.
     ├── 12-deployment-plan.md
     ├── 13-operations-runbook.md
     ├── 14-drp.md
+    ├── agents/
+    │   ├── README.md
+    │   ├── 00-project-rules.md
+    │   ├── 01-system-overview.md
+    │   ├── 02-architecture.md
+    │   ├── 03-orchestrator.md ... 12-reporter-agent.md
+    │   ├── 13-agent-communication.md
+    │   ├── 14-project-memory.md
+    │   ├── 15-workflow.md
+    │   ├── 16-repository-structure.md
+    │   ├── 17-coding-standard.md
+    │   ├── 18-testing-standard.md
+    │   ├── 19-deployment.md
+    │   └── 20-roadmap.md
     └── phases/
         ├── phase-01-....md
         └── ...
@@ -130,6 +149,7 @@ Record the evidence in the runbook and DRP.
 | `references/security-gates.md` | Gate 1–3 checklists and evidence |
 | `references/phase-planning.md` | Phase file format and tracker rules |
 | `references/integrations.md` | Optional `ui-ux-pro-max` and `security-audit` integrations: consent, install, usage |
+| `references/vibe-coding/` | 21 ready-to-fill agent/workflow templates for `docs/agents/` |
 | `references/document-templates/` | 15 ready-to-fill document templates |
 
 ## Portability

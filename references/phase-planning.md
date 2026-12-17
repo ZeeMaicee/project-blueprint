@@ -2,6 +2,8 @@
 
 How to split a project into phases that an AI agent can execute sequentially without losing context or skipping verification.
 
+Align every phase with `docs/agents/20-roadmap.md` and follow the agent loop in `docs/agents/15-workflow.md`.
+
 ## Rules
 
 1. **One phase = one shippable slice.** A phase should be completable in roughly 1–3 working days and end in a state that can be tested.

@@ -12,9 +12,16 @@ All planning and design documents live in `docs/`. Read them in order before cod
 
 1. `docs/00-index.md` — brief, trackers, gates
 2. `docs/01-brd.md` → `docs/14-drp.md` — full documentation suite
-3. `docs/phases/` — the active phase and its acceptance criteria
+3. `docs/agents/00-project-rules.md` — rules for every agent
+4. `docs/agents/15-workflow.md` — the execution loop and gates
+5. `docs/agents/20-roadmap.md` — milestones and phase mapping
+6. `docs/phases/` — the active phase and its acceptance criteria
 
 If code and docs disagree, stop and ask the user which one is correct. Do not silently pick one.
+
+## Vibe coding pack
+
+`docs/agents/` defines the agent roles (orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter), communication rules, project memory, workflow, repository structure, coding/testing standards, deployment index, and roadmap. Read `00-project-rules.md` first and follow the loop in `15-workflow.md`.
 
 ## Workflow rules
 

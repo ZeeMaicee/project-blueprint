@@ -83,7 +83,18 @@ Status values: `Not started`, `In progress`, `Blocked`, `Done`.
 |---|---|---|---|---|
 | ADR-01 | [Fill] | [Fill] | [Fill] | {{DATE}} |
 
-## 6. Change log
+## 6. Vibe coding pack
+
+Agent orchestration documents live in `docs/agents/`. Start with `00-project-rules.md` and `15-workflow.md`; the pack index and status tracker are in `docs/agents/README.md`.
+
+| Item | Value |
+|---|---|
+| Pack index | `docs/agents/README.md` |
+| Rules | `docs/agents/00-project-rules.md` |
+| Workflow | `docs/agents/15-workflow.md` |
+| Roadmap | `docs/agents/20-roadmap.md` |
+
+## 7. Change log
 
 | Date | Change | By |
 |---|---|---|

@@ -6,7 +6,9 @@
 #   scaffold.sh <target-dir> [project-name]
 #
 # Creates:
+#   README.md
 #   docs/00-index.md ... docs/14-drp.md
+#   docs/agents/00-project-rules.md ... docs/agents/20-roadmap.md
 #   docs/phases/
 #   AGENTS.md
 #   .env.example
@@ -41,6 +43,7 @@ PROJECT_NAME="${2:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 TPL_DIR="$SKILL_DIR/references/document-templates"
+VIBE_DIR="$SKILL_DIR/references/vibe-coding"
 SCAFFOLD_DIR="$SKILL_DIR/references/scaffold"
 
 if [[ ! -d "$TPL_DIR" ]]; then
@@ -80,15 +83,23 @@ render() {
 }
 
 mkdir -p "$TARGET/docs/phases"
+mkdir -p "$TARGET/docs/agents"
 
 for tpl in "$TPL_DIR"/*.md; do
   render "$tpl" "$TARGET/docs/$(basename "$tpl")"
 done
 
+if [[ -d "$VIBE_DIR" ]]; then
+  for tpl in "$VIBE_DIR"/*.md; do
+    render "$tpl" "$TARGET/docs/agents/$(basename "$tpl")"
+  done
+fi
+
 if [[ ! -e "$TARGET/docs/phases/.gitkeep" ]]; then
   : > "$TARGET/docs/phases/.gitkeep"
 fi
 
+render "$SCAFFOLD_DIR/README.md" "$TARGET/README.md"
 render "$SCAFFOLD_DIR/AGENTS.md" "$TARGET/AGENTS.md"
 render "$SCAFFOLD_DIR/.env.example" "$TARGET/.env.example"
 render "$SCAFFOLD_DIR/gitignore" "$TARGET/.gitignore"
@@ -102,5 +113,6 @@ Date         : $DOC_DATE
 Next steps:
   1. Fill the "Project brief" section in docs/00-index.md.
   2. Complete the documents in order (01-brd -> 14-drp).
-  3. Create docs/phases/phase-NN-*.md and update the trackers.
+  3. Complete the vibe coding pack in docs/agents/ (start with 00-project-rules.md).
+  4. Create docs/phases/phase-NN-*.md and update the trackers.
 EOF
