@@ -1,0 +1,127 @@
+---
+name: Project Blueprint
+description: Bootstrap a new software project with a complete documentation suite (BRD, PRD, SRS, SAD, HLD, LLD, DDD/ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, DRP), an AGENTS.md, and a sequential phase plan with mandatory security gates (3-2-1-1-0 backups, MFA, separated service/user accounts, secrets hygiene, reduce attack surface, harden access, visibility & recovery). Use when starting a new project or repository, generating project documentation, planning development phases, or verifying deploy readiness. Gunakan juga saat memulai proyek baru, membuat PRD/ERD/arsitektur, atau menyiapkan inisialisasi proyek.
+---
+
+# Project Blueprint
+
+Turn a project idea into a documented, secure, sequentially executable plan before code is written.
+
+## When to use
+
+- Starting a new project or repository (web app, API, mobile, CLI, data).
+- The user asks for BRD, PRD, SRS, SAD, HLD, LLD, DDD, ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, or DRP.
+- The user asks to break development into phases or to execute a phase plan.
+- The user asks to verify deploy readiness or the security posture of a project.
+
+Full mode is the default. If the user explicitly asks for a subset, generate only those documents and mark the rest as N/A in `docs/00-index.md`.
+
+## Hard rules (never bypass)
+
+1. **Backup 3-2-1-1-0**: at least 3 copies of data, 2 different media types, 1 offsite, 1 immutable or offline, and **0 errors** in the latest restore test.
+2. **Separate access**: production and backup must use different credentials, roles, and accounts. One key must never control both.
+3. **MFA everywhere**: privileged accounts, cloud consoles, repository hosting, and backup systems require MFA/2FA.
+4. **Accounts**: service accounts are non-human, least-privilege, and rotatable. User accounts are separate. No shared logins.
+5. **Secrets**: `.env` and secrets never enter git. Use a secret manager, keep `.env.example`, and run secret scanning in CI.
+6. **Database**: normalize to 3NF minimum (BCNF where practical). Any denormalization must be documented with a reason.
+7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes.
+8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
+
+## Workflow
+
+### Phase 0 — Discovery
+
+Ask, do not assume. Use the question bank in `references/discovery.md`.
+
+Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, and **tech stack** (frontend, backend, database, hosting, CI/CD, auth).
+
+Do not scaffold until the user answers or explicitly accepts proposed defaults. Record the answers in the "Project brief" section of `docs/00-index.md`.
+
+### Phase 1 — Scaffold
+
+Run the scaffold script from the skill base directory (the base directory is provided when this skill loads):
+
+```sh
+bash <skill-base-dir>/scripts/scaffold.sh <project-dir> "<Project Name>"
+```
+
+This creates `docs/` with 15 templates, `docs/phases/`, `AGENTS.md`, `.env.example`, and `.gitignore`.
+
+**Language**: write documents in the user's working language. Template headings are canonical English; translate headings when writing in another language. Keep document codes (BRD, PRD, ...) and filenames unchanged.
+
+### Phase 2 — Fill documents
+
+Complete every template in `references/document-templates/` inside the project's `docs/` folder, in order: `00-index` → `01-brd` → ... → `14-drp`.
+
+Rules:
+
+- No `[Fill: ...]` placeholders left behind.
+- Cross-reference related documents and keep IDs consistent (`BR-01`, `FR-01`, `TC-01`, ...).
+- DDD must include the ERD (Mermaid) and the normalization rationale.
+- SAD must map the 3-2-1-1-0 backup architecture.
+- DRP must include a step-by-step restore procedure and a test schedule.
+- Security requirements belong in SRS and SAD, not only in the gate checklist.
+
+### Phase 3 — Phase plan
+
+Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Fill the trackers in `docs/00-index.md`.
+
+### Phase 4 — Sequential execution
+
+- Execute exactly one phase per iteration.
+- Start only when the previous phase's acceptance criteria pass.
+- After each phase: run tests, record evidence, update `docs/00-index.md`, summarize the result, and ask to proceed.
+
+### Phase 5 — Pre-deploy gate
+
+Run Gate 2 in `references/security-gates.md`: reduce attack surface, harden access, visibility & recovery, plus the 3-2-1-1-0 backup design, MFA, account separation, and secret scanning.
+
+Any failing item blocks deployment.
+
+### Phase 6 — Post-deploy gate
+
+Run Gate 3: restore drill with 0 errors, monitoring and alerting verified, runbook and DRP updated with real values, backup access confirmed separate.
+
+Record the evidence in the runbook and DRP.
+
+## Output layout
+
+```text
+<project>/
+├── AGENTS.md
+├── .env.example
+├── .gitignore
+└── docs/
+    ├── 00-index.md
+    ├── 01-brd.md
+    ├── 02-prd.md
+    ├── 03-srs.md
+    ├── 04-sad.md
+    ├── 05-hld.md
+    ├── 06-lld.md
+    ├── 07-ddd.md
+    ├── 08-api-spec.md
+    ├── 09-uiux-spec.md
+    ├── 10-tdd.md
+    ├── 11-test-plan.md
+    ├── 12-deployment-plan.md
+    ├── 13-operations-runbook.md
+    ├── 14-drp.md
+    └── phases/
+        ├── phase-01-....md
+        └── ...
+```
+
+## References
+
+| File | Use |
+|---|---|
+| `references/discovery.md` | Question bank for Phase 0 |
+| `references/security-baseline.md` | Security rules and architecture requirements |
+| `references/security-gates.md` | Gate 1–3 checklists and evidence |
+| `references/phase-planning.md` | Phase file format and tracker rules |
+| `references/document-templates/` | 15 ready-to-fill document templates |
+
+## Portability
+
+This skill uses only Markdown instructions and a POSIX shell script. It does not depend on harness-specific tools, so it works in any harness that supports Agent Skills (`SKILL.md`).

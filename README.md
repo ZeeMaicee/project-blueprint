@@ -1,0 +1,131 @@
+# Project Blueprint
+
+A portable Agent Skill that turns a project idea into a documented, secure, sequentially executable plan — **before** code is written.
+
+It generates a complete documentation suite, an `AGENTS.md` for AI agents, and a phased execution plan with mandatory security gates. Works with OpenCode, Claude Code, and any harness that supports the `SKILL.md` format.
+
+## What it does
+
+| Phase | Output |
+|---|---|
+| 0. Discovery | Project brief, confirmed tech stack, constraints, compliance |
+| 1. Scaffold | `docs/` skeleton, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 2. Documents | 14 project documents, fully filled |
+| 3. Phase plan | Numbered phase files with tasks, acceptance criteria, security checks |
+| 4. Execution | One phase at a time, verified before the next |
+| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery |
+| 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified |
+
+## Generated documents
+
+| # | Document | File |
+|---|---|---|
+| 0 | Project Index & Trackers | `00-index.md` |
+| 1 | Business Requirement Document | `01-brd.md` |
+| 2 | Product Requirement Document | `02-prd.md` |
+| 3 | Software Requirement Specification | `03-srs.md` |
+| 4 | Software Architecture Document | `04-sad.md` |
+| 5 | High-Level Design | `05-hld.md` |
+| 6 | Low-Level Design | `06-lld.md` |
+| 7 | Database Design Document (with ERD) | `07-ddd.md` |
+| 8 | API Specification | `08-api-spec.md` |
+| 9 | UI/UX Specification | `09-uiux-spec.md` |
+| 10 | Technical Design Document | `10-tdd.md` |
+| 11 | Test Plan | `11-test-plan.md` |
+| 12 | Deployment Plan | `12-deployment-plan.md` |
+| 13 | Operations Runbook | `13-operations-runbook.md` |
+| 14 | Disaster Recovery Plan | `14-drp.md` |
+
+## Security built in
+
+- **Backup 3-2-1-1-0**: 3 copies, 2 media types, 1 offsite, 1 immutable/offline, **0 restore errors**
+- Production and backup access separated (different credentials, roles, accounts)
+- MFA/2FA enforced for privileged accounts, cloud, repos, and backups
+- Service accounts separated from user accounts, least privilege, rotatable
+- `.env` never committed; secret manager + `.env.example` + secret scanning in CI
+- Database normalized to 3NF/BCNF with documented exceptions
+- Pre-deploy gate: **reduce attack surface**, **harden access**, **visibility & recovery**
+
+## Install
+
+### OpenCode
+
+Global (available in every project):
+
+```sh
+git clone https://github.com/<your-username>/project-blueprint.git \
+  ~/.config/opencode/skills/project-blueprint
+```
+
+Project-local:
+
+```sh
+git clone https://github.com/<your-username>/project-blueprint.git \
+  .opencode/skills/project-blueprint
+```
+
+You can also keep the repo anywhere and register it in `opencode.jsonc`:
+
+```jsonc
+{
+  "skills": ["~/path/to/project-blueprint"]
+}
+```
+
+### Claude Code
+
+```sh
+git clone https://github.com/<your-username>/project-blueprint.git \
+  ~/.claude/skills/project-blueprint
+```
+
+### Other harnesses
+
+Copy this folder into the harness skills directory (any harness that supports `SKILL.md` with YAML frontmatter). No runtime dependencies beyond `bash` and `perl` for the scaffold script.
+
+## Usage
+
+Trigger the skill in natural language, for example:
+
+- "Mulai proyek baru: aplikasi manajemen inventaris untuk UMKM."
+- "Buatkan PRD, ERD, dan arsitektur untuk project ini."
+- "Pecah development jadi fase dan mulai fase 1."
+- "Verifikasi kesiapan deploy aplikasi ini."
+
+Or run the scaffold manually:
+
+```sh
+bash scripts/scaffold.sh /path/to/project "My Project"
+```
+
+## Repo structure
+
+```text
+project-blueprint/
+├── SKILL.md
+├── README.md
+├── LICENSE
+├── scripts/
+│   └── scaffold.sh
+└── references/
+    ├── discovery.md
+    ├── security-baseline.md
+    ├── security-gates.md
+    ├── phase-planning.md
+    ├── scaffold/
+    │   ├── AGENTS.md
+    │   ├── .env.example
+    │   └── gitignore
+    └── document-templates/
+        ├── 00-index.md
+        └── 01-brd.md ... 14-drp.md
+```
+
+## Requirements
+
+- `bash`
+- `perl` (preinstalled on macOS and most Linux distributions)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
