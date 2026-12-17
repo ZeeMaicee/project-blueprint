@@ -1,49 +1,238 @@
 # Discovery Question Bank
 
-Use this in Phase 0. Ask in the user's language, in small rounds (max ~8 questions per round). Offer a recommended default for every technical question and let the user accept it.
+Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
 
-Never invent answers for: data sensitivity, compliance, budget, timeline, or deploy target.
+## How to ask
+
+1. **Use the harness's structured question tool when available.** Questions then appear as selectable options in the user's input box.
+   - OpenCode: the `question` tool.
+   - Claude Code: the `AskUserQuestion` tool.
+   - Other harnesses: any multiple-choice prompt tool.
+2. **Translate** every header, question, and option label/description into the user's language before asking.
+3. **Options rules**
+   - Keep the `header` short (2–4 words) and the `question` to one sentence.
+   - Give 2–5 concise options with a one-line `description` each.
+   - Mark your suggested default with `(Recommended)` in the label when you have a sensible one.
+   - The user must always be able to answer freely. OpenCode adds a free-text option automatically; add an explicit `Other` option only if the tool has no free-text path.
+   - Use multi-select (`multiple: true`) for questions where more than one answer applies (compliance, features).
+4. **One round per tool call.** Wait for the answers, then run the next round.
+5. **No structured tool available?** Ask the same questions as a numbered plain-text list and accept free-form answers.
+6. **Never invent answers** for data sensitivity, compliance, budget, timeline, or deploy target. If the user skips a question, re-ask it or mark it open in `docs/00-index.md`.
+7. **Free-text questions** (problem statement, custom features) still get preset options, but invite the user to type their own answer.
 
 ## Round 1 — Business and users
 
-1. What problem does this project solve, and for whom?
-2. What are the top 3 business outcomes or success metrics?
-3. Who are the users (roles/personas), and roughly how many?
-4. What is the deadline or key milestone?
-5. Any team or budget constraints?
+### Q1.1 — Project type
+- header: `Project type`
+- question: `What kind of project are we building?`
+- options:
+  - Web app — Web application with frontend and backend
+  - API / backend service — API for web, mobile, or partners
+  - Mobile app — Android/iOS application
+  - Desktop / CLI — Desktop or command-line tool
 
-## Round 2 — Scope and data
+### Q1.2 — Primary users
+- header: `Main users`
+- question: `Who are the primary users?`
+- options:
+  - Internal team — Employees or internal team members
+  - Small business / SMB — Small business owners and staff
+  - General consumers (B2C) — Public users
+  - Developers / technical — Technical users via API or SDK
 
-6. Which features are must-have for v1, and which can wait?
-7. What data will be stored? Any personal, financial, health, or regulated data?
-8. Any compliance requirements (UU PDP, GDPR, PCI-DSS, HIPAA, ISO 27001)?
-9. Expected scale: users, requests per day, data volume, growth?
-10. Availability target (e.g., 99.9%) and acceptable downtime?
+### Q1.3 — Main problem
+- header: `Main goal`
+- question: `What problem should this project solve?`
+- options:
+  - Operational efficiency — Reduce manual work and record keeping
+  - Sales & marketing — Reach customers or increase sales
+  - Data management — Store and manage data cleanly
+  - Team collaboration — Coordinate team work and workflows
+
+### Q1.4 — Target release
+- header: `Release target`
+- question: `When is the target for v1?`
+- options:
+  - Under 1 month
+  - 1–3 months
+  - 3–6 months
+  - Over 6 months
+
+### Q1.5 — Initial scale
+- header: `Initial scale`
+- question: `What is the expected initial scale?`
+- options:
+  - Small (< 100 users)
+  - Medium (100–10,000 users)
+  - Large (10,000–100,000 users)
+  - Very large (> 100,000 users)
+
+## Round 2 — Scope, data, and compliance
+
+### Q2.1 — Core features (multi-select)
+- header: `v1 features`
+- question: `Which features are must-have for v1?`
+- options:
+  - Login & user management
+  - Core data CRUD
+  - Dashboard & reports
+  - Notifications (email/WA)
+  - Import/export data
+  - External integrations (payments, etc.)
+
+### Q2.2 — Sensitive data (multi-select)
+- header: `Sensitive data`
+- question: `What sensitive data will be stored?`
+- options:
+  - None — Public or internal data only
+  - Personal data — Names, emails, phones, addresses (UU PDP applies)
+  - Payment data — Cards or transactions (PCI-DSS)
+  - Health data — Medical records (special-category data)
+
+### Q2.3 — Compliance (multi-select)
+- header: `Compliance`
+- question: `Which compliance requirements apply?`
+- options:
+  - None
+  - UU PDP (Indonesia)
+  - GDPR
+  - PCI-DSS
+  - HIPAA
+
+### Q2.4 — Availability target
+- header: `Availability`
+- question: `What uptime target is needed?`
+- options:
+  - 99% — Best effort
+  - 99.9% — Standard production (Recommended)
+  - 99.99% — Mission critical
+  - Not sure — propose a default
 
 ## Round 3 — Tech stack (must be explicit)
 
-11. Frontend: framework, styling, state management?
-12. Backend: language/framework, API style (REST, GraphQL, tRPC)?
-13. Database: engine, hosting, ORM? (3NF/BCNF normalization is required)
-14. Auth: provider (self-hosted, Auth0, Clerk, Supabase Auth, ...)? Is MFA required?
-15. Hosting: cloud/provider, region, containers, serverless, or VPS?
-16. CI/CD: GitHub Actions, GitLab CI, or other?
-17. Observability: logging, metrics, alerting, error tracking?
-18. Backup and DR: storage targets, offsite location, immutable/offline option?
+If the user has no preference, propose one stack based on the project type with a one-line reason per choice and ask for approval via the same question tool.
 
-If the user has no preference, propose one stack with a one-line reason per choice and ask for approval before scaffolding.
+### Q3.1 — Frontend
+- header: `Frontend`
+- question: `Which frontend stack do you want?`
+- options:
+  - Next.js (React) (Recommended)
+  - React (Vite SPA)
+  - Vue / Nuxt
+  - SvelteKit
+  - None — API/backend only
+
+### Q3.2 — Backend
+- header: `Backend`
+- question: `Which backend stack do you want?`
+- options:
+  - Node.js (NestJS / Express)
+  - Go (Chi / Gin)
+  - Python (FastAPI / Django)
+  - PHP (Laravel)
+  - Bun (Hono)
+
+### Q3.3 — Database
+- header: `Database`
+- question: `Which database engine do you want?`
+- options:
+  - PostgreSQL (Recommended)
+  - MySQL / MariaDB
+  - SQLite
+  - MongoDB
+
+### Q3.4 — Authentication
+- header: `Auth`
+- question: `Which auth approach do you want?`
+- options:
+  - Auth.js / NextAuth (self-hosted)
+  - Clerk / Auth0 (managed)
+  - Supabase Auth
+  - Keycloak (self-hosted)
+  - Custom JWT with MFA
+
+### Q3.5 — Hosting
+- header: `Hosting`
+- question: `Where will the app be hosted?`
+- options:
+  - Vercel / Netlify
+  - VPS (Hetzner / DigitalOcean)
+  - AWS / GCP / Azure
+  - Fly.io / Railway / Render
+  - Supabase / Cloudflare
+
+### Q3.6 — CI/CD
+- header: `CI/CD`
+- question: `Which CI/CD platform do you want?`
+- options:
+  - GitHub Actions (Recommended)
+  - GitLab CI
+  - Other / not sure
+
+### Q3.7 — Observability
+- header: `Observability`
+- question: `Which observability setup do you want?`
+- options:
+  - Sentry + Grafana Cloud
+  - Sentry + self-hosted Prometheus/Grafana
+  - Cloud-native (CloudWatch / Cloud Monitoring)
+  - Not sure — propose a default
+
+### Q3.8 — Backup and DR
+- header: `Backup & DR`
+- question: `Which backup and DR setup do you want?`
+- options:
+  - Cloud snapshots + S3 with object lock (3-2-1-1-0)
+  - Managed DB backups + immutable bucket
+  - Self-hosted + offline drive
+  - Not sure — propose a default
 
 ## Round 4 — Delivery
 
-19. Team size and roles?
-20. Repository structure: monorepo or separate repos?
-21. Environments: dev, staging, production?
-22. Release strategy preference (rolling, blue-green, canary)?
-23. Any existing systems or third parties to integrate with?
+### Q4.1 — Team size
+- header: `Team size`
+- question: `How big is the team?`
+- options:
+  - Solo (Recommended for a new project)
+  - 2–5 people
+  - 6–10 people
+  - More than 10 people
+
+### Q4.2 — Repository layout
+- header: `Repo layout`
+- question: `Monorepo or separate repositories?`
+- options:
+  - Monorepo (Recommended for solo/small teams)
+  - Separate repositories
+  - Not sure — propose a default
+
+### Q4.3 — Environments
+- header: `Environments`
+- question: `Which environments do you need?`
+- options:
+  - Dev + staging + production (Recommended)
+  - Dev + production only
+  - Dev only for now
+
+### Q4.4 — Release strategy
+- header: `Release`
+- question: `Which release strategy do you prefer?`
+- options:
+  - Simple recreate (Recommended for small apps)
+  - Rolling
+  - Blue-green
+  - Canary
+
+## Round 5 — Project identity (plain text if no option tool fits)
+
+Ask in normal chat (free-form):
+
+1. Project name (display name and folder slug)?
+2. Where should the project folder be created?
 
 ## Output
 
-Record the answers in the "Project brief" section of `docs/00-index.md`, then confirm the summary with the user before scaffolding.
+Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table, then confirm the summary with the user before scaffolding.
 
 ## Tech stack decision table
 

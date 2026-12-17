@@ -31,7 +31,9 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 
 ### Phase 0 — Discovery
 
-Ask, do not assume. Use the question bank in `references/discovery.md`.
+Ask, do not assume. Use the question bank and option lists in `references/discovery.md`.
+
+**How to ask**: if the harness has a structured multiple-choice question tool (OpenCode: `question`; Claude Code: `AskUserQuestion`), use it so the questions appear as selectable options in the user's input box, with a free-text/`Other` answer always available. Ask 2–5 questions per call, one round at a time, translated into the user's language. If no such tool exists, ask the same questions as a plain-text numbered list.
 
 Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, and **tech stack** (frontend, backend, database, hosting, CI/CD, auth).
 
