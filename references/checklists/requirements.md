@@ -32,7 +32,8 @@
 - [ ] CHK-010 Requirements contain no vague adjectives ("fast", "secure", "scalable", "intuitive", "robust") without numeric or observable criteria.
 - [ ] CHK-011 Numbers have units and thresholds (e.g. "p95 < 300 ms", "RPO ≤ 15 minutes", "retention 90 days").
 - [ ] CHK-012 No template placeholders, clarification markers, or `TODO` / `TBD` items remain unresolved.
-- [ ] CHK-013 Every assumption is written as an assumption marker or in the assumptions section and was reviewed.
+- [ ] CHK-013 Every `[ASSUMPTION]` marker and key decision is listed in `docs/00-index.md` §2.4 Decisions to confirm and initialed by the user.
+- [ ] CHK-014 The verification coverage map in `docs/00-index.md` §2.6 has no unexplained `Pending` rows before coding, and documents required before later stages are identified there.
 
 ## C. Consistency
 

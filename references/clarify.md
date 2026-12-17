@@ -10,14 +10,14 @@ Use three distinct markers while filling documents:
 |---|---|---|
 | `[Fill: ...]` | Template placeholder — the agent must replace it while writing the document | Agent |
 | `[NEEDS CLARIFICATION: <question>]` | A critical requirement is unknown, missing, or contradictory; the agent must **not** guess | User (via clarify questions) |
-| `[ASSUMPTION: <statement>]` | A non-critical default the agent chose; the user should confirm or change it | User (during verification) |
+| `[ASSUMPTION: <statement>]` | A non-critical default the agent chose; the user must confirm or change it | User (initialed in `docs/00-index.md` §2.4 Decisions to confirm) |
 
 **Critical** means it affects auth, authorization, sensitive data, money/payments, compliance, retention/deletion, backup/DR (RTO/RPO), external integrations, anything a security gate depends on, or a conflict between an existing design, architecture document, or codebase and the new requirements.
 
 Rules:
 
 - Never silently guess a critical item — write `[NEEDS CLARIFICATION: ...]` instead.
-- For non-critical gaps, choose the most reasonable default and mark it `[ASSUMPTION: ...]`.
+- For non-critical gaps, choose the most reasonable default and mark it `[ASSUMPTION: ...]`. Copy every assumption and key decision into the table in `docs/00-index.md` §2.4 Decisions to confirm so the user can initial it; run `bash <skill-base-dir>/scripts/review-digest.sh <project-dir>` to list every assumption, open clarification, and unresolved placeholder across the documents.
 - When a marker is resolved, replace it with the answer. Record architectural answers in the `docs/00-index.md` decision log and `docs/agents/14-project-memory.md`.
 - Before user sign-off, unresolved `[NEEDS CLARIFICATION]` markers must be zero, or the user explicitly waives each one and it is rewritten as `[WAIVED: <reason> — approved by <name> on <date>]` and recorded in `docs/00-index.md` §2.4.
 
@@ -55,6 +55,7 @@ Load the filled documents (progressive disclosure: `00-index`, `02-prd`, `03-srs
 ## Output
 
 - Documents updated; no unresolved `[NEEDS CLARIFICATION]` on critical items.
+- `docs/00-index.md` §2.4 Decisions to confirm lists every `[ASSUMPTION]` and key decision for the user to initial; the §2.6 verification coverage map reflects who verified each generated file.
 - Decisions recorded in `docs/00-index.md` (decision log) and `docs/agents/14-project-memory.md` when architectural.
 - If nothing critical is ambiguous, report "No critical ambiguities found" and continue to the consistency check.
 

@@ -190,6 +190,10 @@ if [[ "$INDEX_CREATED" == "1" ]]; then
   if [[ "$MODE" == "lean" ]]; then
     perl -pi -e 's/\| Project mode \| \[Fill: Full blueprint \/ Lean mode \/ Custom subset\] \|/| Project mode | Lean mode |/' "$INDEX_FILE"
     perl -pi -e 's/\| (05-hld|06-lld|10-tdd|13-operations-runbook)\.md \| Draft \|/| $1.md | N\/A |/' "$INDEX_FILE"
+    perl -pi -e '
+      if (/`docs\/(?:05-hld|06-lld|10-tdd|13-operations-runbook)\.md`/) { s/\| Pending \|$/| N\/A — lean mode |/; }
+      if (/`docs\/agents\/(?!README\.md`|00-project-rules\.md`|03-orchestrator\.md`|04-planner-agent\.md`|12-reporter-agent\.md`|14-project-memory\.md`|15-workflow\.md`|20-roadmap\.md`)[^`]+\.md`/) { s/\| Pending \|$/| N\/A — lean mode |/; }
+    ' "$INDEX_FILE"
   else
     perl -pi -e 's/\| Project mode \| \[Fill: Full blueprint \/ Lean mode \/ Custom subset\] \|/| Project mode | Full blueprint |/' "$INDEX_FILE"
   fi

@@ -40,6 +40,7 @@ expect_fail() {
 echo "== CLI help =="
 bash "$ROOT/scripts/scaffold.sh" --help >/dev/null
 bash "$ROOT/scripts/validate-docs.sh" --help >/dev/null
+bash "$ROOT/scripts/review-digest.sh" --help >/dev/null
 bash "$ROOT/scripts/preflight.sh" --help >/dev/null
 pass "help flags exit 0"
 
@@ -225,6 +226,24 @@ pass "filled scaffold passes validate-docs"
 assert_contains "$PROJECT/docs/00-index.md" "| Project mode | Full blueprint |"
 
 # ---------------------------------------------------------------------------
+echo "== Review digest: assumptions and open questions =="
+DIGEST="$ROOT/scripts/review-digest.sh"
+bash "$DIGEST" "$PROJECT" >"$TMP/digest-clean.txt" 2>&1 || fail "review-digest should succeed on a clean project"
+grep -qF "Summary: 0 assumption(s), 0 open clarification(s), 0 unresolved placeholder(s)." "$TMP/digest-clean.txt" || {
+  cat "$TMP/digest-clean.txt" >&2
+  fail "clean project should have an empty review digest"
+}
+cp "$PROJECT/docs/03-srs.md" "$TMP/srs-digest.bak"
+printf '\n[ASSUMPTION: default session timeout is 30 minutes]\n[NEEDS CLARIFICATION: who owns backup restore drills?]\n' >>"$PROJECT/docs/03-srs.md"
+bash "$DIGEST" "$PROJECT" >"$TMP/digest-markers.txt" 2>&1 || fail "review-digest should succeed with markers"
+grep -qF "Assumptions to confirm (1):" "$TMP/digest-markers.txt" || fail "digest should count 1 assumption"
+grep -qE 'docs/03-srs\.md:[0-9]+: \[ASSUMPTION: default session timeout is 30 minutes\]' "$TMP/digest-markers.txt" || fail "digest should print assumption with file and line"
+grep -qF "Open clarifications (1):" "$TMP/digest-markers.txt" || fail "digest should count 1 open clarification"
+grep -qE 'docs/03-srs\.md:[0-9]+: \[NEEDS CLARIFICATION: who owns backup restore drills\?\]' "$TMP/digest-markers.txt" || fail "digest should print open clarification with file and line"
+cp "$TMP/srs-digest.bak" "$PROJECT/docs/03-srs.md"
+pass "review-digest lists assumptions, open clarifications, and placeholders"
+
+# ---------------------------------------------------------------------------
 echo "== Scaffold: lean mode =="
 LEAN="$TMP/lean-app"
 bash "$ROOT/scripts/scaffold.sh" "$LEAN" "Lean App" --mode lean >/dev/null
@@ -248,6 +267,10 @@ done
 assert_contains "$LEAN/docs/00-index.md" "| Project mode | Lean mode |"
 assert_contains "$LEAN/docs/00-index.md" "| 05-hld.md | N/A |"
 assert_contains "$LEAN/docs/00-index.md" "| 13-operations-runbook.md | N/A |"
+assert_contains "$LEAN/docs/00-index.md" "2.6 Verification coverage map"
+assert_contains "$LEAN/docs/00-index.md" "| \`docs/05-hld.md\` | User | Before implementation phases | N/A — lean mode |"
+assert_contains "$LEAN/docs/00-index.md" "| \`docs/agents/01-system-overview.md\` | Agent + Validator | Before coding | N/A — lean mode |"
+assert_contains "$LEAN/docs/00-index.md" "| \`docs/agents/00-project-rules.md\` | User + Validator | Before coding | Pending |"
 assert_contains "$LEAN/docs/agents/README.md" "Lean mode"
 assert_not_contains "$LEAN/docs/agents/README.md" "01-system-overview.md"
 pass "scaffold --mode lean generates the core set and marks skipped documents N/A"
@@ -320,6 +343,12 @@ perl -ni -e 'print unless /^### 1\.1 Current state \(as-is baseline\)/' "$SAD"
 expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
 cp "$TMP/sad.bak" "$SAD"
 pass "missing as-is baseline anchor in the SAD is caught"
+
+cp "$PROJECT/docs/00-index.md" "$TMP/index-anchor.bak"
+perl -ni -e 'print unless /^### 2\.6 Verification coverage map/' "$PROJECT/docs/00-index.md"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+cp "$TMP/index-anchor.bak" "$PROJECT/docs/00-index.md"
+pass "missing verification coverage map anchor is caught"
 
 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validate-docs should pass again after restoring"
 pass "restored project passes again"

@@ -12,7 +12,7 @@ Align every phase with `docs/agents/20-roadmap.md` and follow the agent loop in 
 4. **Every phase has acceptance criteria and security checks.** No phase is "just code".
 5. **Dependencies are explicit.** A phase starts only when its dependencies are Done.
 6. **Order**: foundation → auth → core features → integrations → hardening → deployment → operations.
-7. **User sign-off first.** Phase 01 cannot start until the user has verified the mandatory documents and recorded the sign-off in `docs/00-index.md` §2.3, and execution readiness is confirmed in §2.5 (`G1-14`).
+7. **User sign-off first.** Phase 01 cannot start until the documents required for coding (§2.1) are verified and recorded in `docs/00-index.md` §2.3, Decisions to confirm (§2.4) are initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows for the active stage, and execution readiness is confirmed in §2.5 (`G1-14`). Documents required before later stages (§2.2: `05-hld`, `06-lld`, `09-uiux-spec`, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`) must be verified before their stage starts.
 8. **Definition of Ready before dispatch.** No phase starts until it passes the Definition of Ready below: dependencies Done, scope contract current, phase file complete, test baseline recorded, rollback known, checklist complete, memory read.
 9. **Every task is traceable and executable.** A task names its requirement (or acceptance criterion / security check) and the exact file path(s) it touches.
 10. **Tests first.** The first task of each story slice writes failing tests; implementation follows. Tests are never optional unless the user explicitly waives them in `docs/00-index.md` §2.4.

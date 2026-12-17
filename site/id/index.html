@@ -113,7 +113,15 @@
           "name": "Apakah ada mode lean untuk proyek kecil?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint (Recommended), Lean mode, atau Custom subset. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh <dir> \"Nama\" --mode lean."
+            "text": "Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint, Lean mode, atau Custom subset. Untuk proyek kecil atau solo, Round 0 merekomendasikan Lean mode supaya dokumen yang dihasilkan realistis dibaca habis. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh <dir> \"Nama\" --mode lean."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah semua file yang dihasilkan dibaca dan diverifikasi user?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Verifikasi dibuat eksplisit, bukan diasumsikan. docs/00-index.md §2.6 mencantumkan semua file yang dihasilkan dan siapa yang memverifikasi: User (sign-off di §2.3), Agent (diisi dan dicek sendiri), Validator (validate-docs.sh, preflight.sh, consistency check), atau N/A — lean mode. Sign-off wajib user mencakup dokumen paling berisiko plus 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook sebelum tahapnya. Setiap [ASSUMPTION] dan keputusan kunci harus diparaf di §2.4 Decisions to confirm; scripts/review-digest.sh mencetak semuanya supaya tidak ada yang ditebak diam-diam."
           }
         },
         {
@@ -519,7 +527,11 @@
         </details>
         <details>
           <summary>Apakah ada mode lean untuk proyek kecil?</summary>
-          <p>Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint (Recommended), Lean mode, atau Custom subset. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh &lt;dir&gt; &quot;Nama&quot; --mode lean.</p>
+          <p>Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint, Lean mode, atau Custom subset. Untuk proyek kecil atau solo, Round 0 merekomendasikan Lean mode supaya dokumen yang dihasilkan realistis dibaca habis. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh &lt;dir&gt; &quot;Nama&quot; --mode lean.</p>
+        </details>
+        <details>
+          <summary>Apakah semua file yang dihasilkan dibaca dan diverifikasi user?</summary>
+          <p>Verifikasi dibuat eksplisit, bukan diasumsikan. docs/00-index.md §2.6 mencantumkan semua file yang dihasilkan dan siapa yang memverifikasi: User (sign-off di §2.3), Agent (diisi dan dicek sendiri), Validator (validate-docs.sh, preflight.sh, consistency check), atau N/A — lean mode. Sign-off wajib user mencakup dokumen paling berisiko plus 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook sebelum tahapnya. Setiap [ASSUMPTION] dan keputusan kunci harus diparaf di §2.4 Decisions to confirm; scripts/review-digest.sh mencetak semuanya supaya tidak ada yang ditebak diam-diam.</p>
         </details>
         <details>
           <summary>Apakah dokumennya bisa ditulis dalam bahasa Indonesia atau bahasa lain?</summary>

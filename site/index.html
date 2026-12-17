@@ -113,7 +113,15 @@
           "name": "Is there a lean mode for small projects?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Round 0 asks how much documentation the project needs: Full blueprint (Recommended), Lean mode, or Custom subset. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh <dir> \"Name\" --mode lean."
+            "text": "Yes. Round 0 asks how much documentation the project needs: Full blueprint, Lean mode, or Custom subset. For small or solo projects, Round 0 recommends Lean mode so the generated documents are realistically read in full. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh <dir> \"Name\" --mode lean."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is every generated file read and verified by the user?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Verification is explicit, not assumed. docs/00-index.md §2.6 lists every generated file and who verifies it: User (signed off in §2.3), Agent (filled and self-checked), Validator (validate-docs.sh, preflight.sh, consistency check), or N/A — lean mode. Mandatory user sign-off covers the highest-risk documents plus 05-hld, 06-lld, 10-tdd, and 13-operations-runbook before their stages. Every [ASSUMPTION] and key decision must be initialed in §2.4 Decisions to confirm; scripts/review-digest.sh prints them all so nothing is silently guessed."
           }
         },
         {
@@ -395,7 +403,7 @@
         </article>
         <article class="quality-card">
           <h3>User verification</h3>
-          <p>After documents and phase plan are ready, the AI stops and presents the mandatory verification list in <code>docs/00-index.md</code> §2. Coding starts only after explicit user sign-off.</p>
+          <p>After documents and phase plan are ready, the AI stops and presents the verification list, the verification coverage map (every generated file, who verifies it, and when), and Decisions to confirm (every assumption and key decision initialed by the user). Coding starts only after explicit user sign-off.</p>
         </article>
         </div>
       </div>
@@ -519,7 +527,11 @@
         </details>
         <details>
           <summary>Is there a lean mode for small projects?</summary>
-          <p>Yes. Round 0 asks how much documentation the project needs: Full blueprint (Recommended), Lean mode, or Custom subset. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh &lt;dir&gt; &quot;Name&quot; --mode lean.</p>
+          <p>Yes. Round 0 asks how much documentation the project needs: Full blueprint, Lean mode, or Custom subset. For small or solo projects, Round 0 recommends Lean mode so the generated documents are realistically read in full. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh &lt;dir&gt; &quot;Name&quot; --mode lean.</p>
+        </details>
+        <details>
+          <summary>Is every generated file read and verified by the user?</summary>
+          <p>Verification is explicit, not assumed. docs/00-index.md §2.6 lists every generated file and who verifies it: User (signed off in §2.3), Agent (filled and self-checked), Validator (validate-docs.sh, preflight.sh, consistency check), or N/A — lean mode. Mandatory user sign-off covers the highest-risk documents plus 05-hld, 06-lld, 10-tdd, and 13-operations-runbook before their stages. Every [ASSUMPTION] and key decision must be initialed in §2.4 Decisions to confirm; scripts/review-digest.sh prints them all so nothing is silently guessed.</p>
         </details>
         <details>
           <summary>Can it write documents in Indonesian or another language?</summary>

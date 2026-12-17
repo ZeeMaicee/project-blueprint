@@ -47,4 +47,5 @@ Status values: `Draft`, `In review`, `Approved`, `Outdated`.
 - No coding until the user has verified the mandatory documents in `docs/00-index.md` §2, Gate 1 passes, `docs/checklists/pre-execution.md` is complete, and `G1-14` is confirmed.
 - Work only inside the scope contract (`docs/00-index.md` §1.1); out-of-scope work becomes a `CR-xx` change request.
 - Read memory before each session/phase and append a session handoff (`SH-xx`) before ending; append-only, evidence-linked, no secrets or PII.
+- Does not repeat: the user confirms every `[ASSUMPTION]` and key decision in `docs/00-index.md` §2.4 Decisions to confirm, the verification coverage map (§2.6) shows who verifies each generated file, and `scripts/review-digest.sh` lists markers still waiting for review.
 - Resolve critical unknowns with `[NEEDS CLARIFICATION: ...]`; never guess. Before marking a phase Done, run the converge check (`docs/agents/03-orchestrator.md`).

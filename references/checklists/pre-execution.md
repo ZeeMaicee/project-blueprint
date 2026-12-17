@@ -20,7 +20,7 @@
 
 ## B. Documents and gates
 
-- [ ] PRE-010 The mandatory pre-coding documents are marked `Verified` in `docs/00-index.md` §2.3 (`G1-11`).
+- [ ] PRE-010 The mandatory pre-coding documents are marked `Verified` in `docs/00-index.md` §2.3 (`G1-11`), `docs/00-index.md` §2.4 Decisions to confirm are initialed by the user, and the verification coverage map (§2.6) has no unexplained `Pending` rows for the active stage.
 - [ ] PRE-011 `validate-docs.sh` reports no `ERROR` and the consistency report has zero open CRITICAL/HIGH findings (`G1-12`).
 - [ ] PRE-012 The requirements-quality checklist `docs/checklists/requirements.md` is reviewed and signed off (`G1-13`).
 - [ ] PRE-013 Security requirements are present in SRS/SAD, not only in the gate checklist.

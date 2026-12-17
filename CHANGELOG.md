@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-18
+
+### Added
+
+- **Verification coverage map** (`docs/00-index.md` §2.6): lists every generated file, who verifies it (`User`, `Agent`, `Validator`, or `N/A — lean mode`), and when. Lean scaffolds mark skipped documents/agent files `N/A — lean mode`.
+- **Sign-off coverage expanded**: `00-index.md` (project brief + scope contract) and the phase plan now have sign-off rows; `05-hld.md` and `06-lld.md` are mandatory before implementation phases, `10-tdd.md` before coding / technical phases, and `13-operations-runbook.md` before deploy alongside `12-deployment-plan.md` (§2.2–§2.3, SKILL Phase 3, AGENTS.md, README, checklists).
+- **Decisions to confirm** (`docs/00-index.md` §2.4): collects every `[ASSUMPTION]` and key decision in one table for explicit user initials; unconfirmed assumptions block sign-off. `[ASSUMPTION]` markers are removed from the "never checked" gap.
+- **`scripts/review-digest.sh`**: prints every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder (`[Fill]`, `{{...}}`, `TODO`, `TBD`) across the project's Markdown files with file:line references. Wired into CI syntax checks, smoke tests, README, and SKILL.
+- **Small-project Lean recommendation**: Round 0 now moves `Lean mode` first and marks it `(Recommended)` for clearly small or solo projects, so the documents generated are realistically read in full; Full blueprint stays recommended otherwise.
+- `tests/smoke.sh` covers the review digest (clean project + injected markers), lean coverage-map rows, and the coverage-map validator anchor. README EN/ID, landing-site FAQ (EN/ID), and `site/llms.txt` updated.
+
+### Changed
+
+- `references/clarify.md`, `references/consistency-check.md`, `references/phase-planning.md`, `references/checklists/requirements.md` (`CHK-013`, `CHK-014`), `references/checklists/pre-execution.md` (`PRE-010`), and scaffold `AGENTS.md`/`README.md`/`agents-readme-lean.md` now require the coverage map, initialed decisions, and review digest before sign-off.
+- `scripts/validate-docs.sh` checks the new `Decisions to confirm` and `2.6 Verification coverage map` anchors in `00-index.md`.
+
 ## [1.6.0] - 2026-12-17
 
 ### Added

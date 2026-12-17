@@ -30,9 +30,11 @@ Ask this first, before any business or technical question: the answer decides wh
   - `Lean mode` — Core documents only for small or solo projects; security gates stay mandatory.
   - `Custom subset` — Pick exactly which documents to generate; the rest are marked N/A.
 
+**Small-project recommendation:** when the project is clearly small or solo (one developer, single app, no compliance regime, tight timeline), move `Lean mode` first and mark it `(Recommended)` instead of `Full blueprint`, so the fewer generated documents are realistically read in full; explain the trade-off (core set only, skipped docs marked `N/A`, upgrade later via `CR-xx`). Otherwise keep `Full blueprint (Recommended)`. Record the chosen mode and reason in the summary. All security gates and user verification stay mandatory in every mode.
+
 Mode behavior:
 
-- **Full blueprint** — Every round below (1A–5D, Round 6), all 14 project documents + index, the 21-document agent pack + index. The `default` fast path picks this option because it is recommended.
+- **Full blueprint** — Every round below (1A–5D, Round 6), all 14 project documents + index, the 21-document agent pack + index. The `default` fast path picks this option when it is the recommended one.
 - **Lean mode** — Keep Rounds 1A–1C, 2A–2B, 3A–3C, 5C–5D (only for web UIs), and Round 6. Skip Round 4 and record both optional skills as `No — lean mode` in the Integrations table. Skip Rounds 5A–5B and record the defaults in the Project brief: Team size `Solo`, Repo layout `Monorepo (one repo)`, Environments `Dev + production`, Release strategy `Simple recreate`. Generate only the core documents + index (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`*, `09-uiux-spec`*, `11-test-plan`, `12-deployment-plan`, `14-drp`) and the core agent pack (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`); `05-hld`, `06-lld`, `10-tdd`, and `13-operations-runbook` are marked `N/A`. All three checklists, user verification, and every security gate stay mandatory. (* `08-api-spec` and `09-uiux-spec` are `N/A` only when the project has no API or UI.)
 - **Custom subset** — Ask which documents the user wants (plain text is fine) and mark the rest `N/A` in the tracker; the security-relevant documents (`03-srs`, `04-sad`, `07-ddd`, `14-drp` when applicable) and all gates stay mandatory unless the user explicitly accepts the risk in `docs/00-index.md` §2.4.
 

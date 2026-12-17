@@ -40,9 +40,10 @@ The agent-facing scope contract is `docs/00-index.md` §1.1. Read it before edit
 No Phase 4 work starts until:
 
 1. `docs/checklists/pre-execution.md` is complete with evidence and confirmed by the user (`docs/00-index.md` §2.5, `G1-14`).
-2. The active phase passes the Definition of Ready in `docs/agents/04-planner-agent.md` / `references/phase-planning.md`.
-3. `bash scripts/preflight.sh .` passes (or the skill's `scripts/preflight.sh <project-dir>`).
-4. You have read the last session handoff in `docs/agents/14-project-memory.md`.
+2. The verification coverage map (`docs/00-index.md` §2.6) has no unexplained `Pending` rows for the active stage, and `docs/00-index.md` §2.4 Decisions to confirm are initialed by the user.
+3. The active phase passes the Definition of Ready in `docs/agents/04-planner-agent.md` / `references/phase-planning.md`.
+4. `bash scripts/preflight.sh .` passes (or the skill's `scripts/preflight.sh <project-dir>`).
+5. You have read the last session handoff in `docs/agents/14-project-memory.md`.
 
 Before ending any session, append a session handoff to `docs/agents/14-project-memory.md`, even if the phase is unfinished.
 
@@ -52,18 +53,18 @@ Before ending any session, append a session handoff to `docs/agents/14-project-m
 
 ## User verification
 
-Before coding starts, the user must read and verify the mandatory documents listed in `docs/00-index.md` §2.1: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`). The user also reviews the reviewer-owned checklist `docs/checklists/requirements.md`.
+Before coding starts, the user must read and verify the mandatory documents listed in `docs/00-index.md` §2.1: `docs/00-index.md` (project brief and scope contract §1.1), `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `10-tdd.md`, `14-drp.md`, the phase plan (`docs/phases/phase-*.md`), and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`). The user also reviews the reviewer-owned checklist `docs/checklists/requirements.md`.
 
-- Do not start coding (Phase 4) until those documents are marked verified in the sign-off table, the checklist is reviewed, the consistency check is clean (zero open CRITICAL/HIGH findings), and execution readiness is confirmed (`docs/00-index.md` §2.5, `G1-14`).
-- Before UI phases, confirm `docs/09-uiux-spec.md`; before QA, confirm `docs/11-test-plan.md`; before deploy, confirm `docs/12-deployment-plan.md` and (for web UIs) complete `docs/checklists/web-launch.md` (`WR-01`).
-- If the user requests changes, update the documents, re-run clarify and the consistency check, and re-confirm.
+- Do not start coding (Phase 4) until those documents are marked verified in the sign-off table, every assumption/key decision in `docs/00-index.md` §2.4 Decisions to confirm is initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows, the consistency check is clean (zero open CRITICAL/HIGH findings), and execution readiness is confirmed (`docs/00-index.md` §2.5, `G1-14`).
+- Before implementation phases, confirm `docs/05-hld.md` and `docs/06-lld.md`; before UI phases, confirm `docs/09-uiux-spec.md`; before QA, confirm `docs/11-test-plan.md`; before deploy, confirm `docs/12-deployment-plan.md` and `docs/13-operations-runbook.md`, and (for web UIs) complete `docs/checklists/web-launch.md` (`WR-01`).
+- If the user requests changes, update the documents, re-run clarify and the consistency check, update the coverage map and Decisions to confirm, and re-confirm.
 - Never assume approval; wait for the user's explicit confirmation.
 
 ## Document markers
 
 - Replace every `[Fill: ...]` template placeholder while filling the documents.
 - Never guess a critical requirement (auth, sensitive data, money, compliance, retention, backup/DR): write `[NEEDS CLARIFICATION: <question>]` and ask the user.
-- Mark non-critical defaults as `[ASSUMPTION: <statement>]` so the user can confirm or change them.
+- Mark non-critical defaults as `[ASSUMPTION: <statement>]`, list every one in `docs/00-index.md` §2.4 Decisions to confirm, and get the user's initials before sign-off. Use `scripts/review-digest.sh <project-dir>` (when available) to list them all.
 - Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
 
 ## Workflow rules

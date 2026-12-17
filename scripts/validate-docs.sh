@@ -18,7 +18,8 @@
 #     outside fenced code blocks and inline code
 #   - balanced Markdown code fences
 #   - required Mermaid diagrams and hard-rule anchors (3-2-1-1-0, MFA, RTO/RPO, 3NF, erDiagram)
-#   - scope contract (§1.1), existing-asset records (Design source, as-is baseline, design sources, test baseline), execution readiness (§2.5), pre-execution checklist, memory handoff
+#   - scope contract (§1.1), verification assets (Decisions to confirm §2.4, coverage map §2.6),
+#     existing-asset records (Design source, as-is baseline, design sources, test baseline), execution readiness (§2.5), pre-execution checklist, memory handoff
 #   - web launch checklist (WR-01) and web launch anchors in 09-uiux-spec, 11-test-plan, 12-deployment-plan
 #   - relative Markdown links to other .md files resolve
 #   - .env is git-ignored, .env.example exists, no .env-like file is tracked
@@ -189,6 +190,8 @@ check_contains "docs/07-ddd.md" "erDiagram" "DDD contains an ERD (Mermaid erDiag
 check_contains "docs/agents/15-workflow.md" '```mermaid' "Workflow contains Mermaid diagrams" 0
 check_contains "docs/00-index.md" "1.1 Scope boundaries" "Index defines the agent-facing scope contract (§1.1)" 0
 check_contains "docs/00-index.md" "Project mode" "Index records the project mode" 0
+check_contains "docs/00-index.md" "Decisions to confirm" "Index has the Decisions to confirm table (§2.4)" 0
+check_contains "docs/00-index.md" "2.6 Verification coverage map" "Index has the verification coverage map (§2.6)" 0
 check_contains "docs/00-index.md" "Design source" "Index records the design source row in the project brief" 0
 check_contains "docs/00-index.md" "Existing docs & code" "Index records the existing docs and code row in the project brief" 0
 check_contains "docs/00-index.md" "2.5 Execution readiness" "Index records execution readiness (§2.5)" 0
