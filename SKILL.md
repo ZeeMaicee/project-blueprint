@@ -26,6 +26,7 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 6. **Database**: normalize to 3NF minimum (BCNF where practical). Any denormalization must be documented with a reason.
 7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes.
 8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
+9. **Optional integrations are opt-in**: ask via the interactive question tool in discovery Round 4, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files.
 
 ## Workflow
 
@@ -35,7 +36,9 @@ Ask, do not assume. Use the question bank and option lists in `references/discov
 
 **How to ask**: if the harness has a structured multiple-choice question tool (OpenCode: `question`; Claude Code: `AskUserQuestion`), use it so the questions appear as selectable options in the user's input box, with a free-text/`Other` answer always available. Ask 2–5 questions per call, one round at a time, translated into the user's language. If no such tool exists, ask the same questions as a plain-text numbered list.
 
-Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, and **tech stack** (frontend, backend, database, hosting, CI/CD, auth).
+In Round 4 (after the tech stack round, before delivery), ask via the interactive question tool whether to install and use the optional `ui-ux-pro-max` (only if the project has a UI) and `security-audit` skills — see `references/integrations.md`. Install only when the user agrees, then record the choices in the "Integrations" table of `docs/00-index.md`.
+
+Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, integrations, and **tech stack** (frontend, backend, database, hosting, CI/CD, auth).
 
 Do not scaffold until the user answers or explicitly accepts proposed defaults. Record the answers in the "Project brief" section of `docs/00-index.md`.
 
@@ -63,6 +66,7 @@ Rules:
 - SAD must map the 3-2-1-1-0 backup architecture.
 - DRP must include a step-by-step restore procedure and a test schedule.
 - Security requirements belong in SRS and SAD, not only in the gate checklist.
+- If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If it is not enabled, fill the template from the project brief only.
 
 ### Phase 3 — Phase plan
 
@@ -72,11 +76,14 @@ Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` f
 
 - Execute exactly one phase per iteration.
 - Start only when the previous phase's acceptance criteria pass.
+- If `ui-ux-pro-max` is enabled, load it for UI phases. If `security-audit` is enabled, use its diff review mode for changes when practical.
 - After each phase: run tests, record evidence, update `docs/00-index.md`, summarize the result, and ask to proceed.
 
 ### Phase 5 — Pre-deploy gate
 
 Run Gate 2 in `references/security-gates.md`: reduce attack surface, harden access, visibility & recovery, plus the 3-2-1-1-0 backup design, MFA, account separation, and secret scanning.
+
+If `security-audit` is enabled, run its audit workflow and attach the report as Gate 2 evidence (fix or explicitly accept critical/high findings). If it cannot run, say so and fall back to the built-in checklist.
 
 Any failing item blocks deployment.
 
@@ -122,6 +129,7 @@ Record the evidence in the runbook and DRP.
 | `references/security-baseline.md` | Security rules and architecture requirements |
 | `references/security-gates.md` | Gate 1–3 checklists and evidence |
 | `references/phase-planning.md` | Phase file format and tracker rules |
+| `references/integrations.md` | Optional `ui-ux-pro-max` and `security-audit` integrations: consent, install, usage |
 | `references/document-templates/` | 15 ready-to-fill document templates |
 
 ## Portability

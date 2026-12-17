@@ -33,6 +33,13 @@
 | Observability | [Fill] | [Fill] |
 | Backup/DR | [Fill] | [Fill] |
 
+### Integrations
+
+| Skill | Status | Used in | Notes |
+|---|---|---|---|
+| ui-ux-pro-max | Not asked | 09-uiux-spec.md, UI phases | Yes / Already installed / No / Not relevant |
+| security-audit | Not asked | Gate 1 threat model, Gate 2 audit | Yes / Already installed / No |
+
 ## 2. Document tracker
 
 | # | Document | File | Status | Owner | Updated |

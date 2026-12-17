@@ -187,9 +187,31 @@ If the user has no preference, propose one stack based on the project type with 
   - Self-hosted + offline drive
   - Not sure — propose a default
 
-## Round 4 — Delivery
+## Round 4 — Optional skill integrations
 
-### Q4.1 — Team size
+Ask after Round 3 (tech stack) and before Round 5 (delivery). See `references/integrations.md` for install steps, prerequisites, and how each skill is used in the workflow.
+
+### Q4.1 — UI/UX Pro Max (only if the project has a UI)
+Ask only when the project type is web, mobile, or desktop with a UI. For API-only or CLI projects, record "Not relevant" in `docs/00-index.md` and skip.
+
+- header: `UI/UX skill`
+- question: `Install and use the ui-ux-pro-max skill for UI/UX design?`
+- options:
+  - Yes — install & use (Recommended) — Install into the harness skills directory, then use it for 09-uiux-spec.md and UI phases
+  - Yes — already installed — Use the existing installation without installing
+  - No — use blueprint templates — Build 09-uiux-spec.md from the built-in template only
+
+### Q4.2 — Security Audit (always)
+- header: `Security audit`
+- question: `Install and use the Cloudflare security-audit skill for security reviews?`
+- options:
+  - Yes — install & use (Recommended) — Install into the harness skills directory; use it for the threat model and Gate 2 audit evidence
+  - Yes — already installed — Use the existing installation without installing
+  - No — built-in checklist only — Skip the external audit; use the built-in Gate 2 checklist
+
+## Round 5 — Delivery
+
+### Q5.1 — Team size
 - header: `Team size`
 - question: `How big is the team?`
 - options:
@@ -198,7 +220,7 @@ If the user has no preference, propose one stack based on the project type with 
   - 6–10 people
   - More than 10 people
 
-### Q4.2 — Repository layout
+### Q5.2 — Repository layout
 - header: `Repo layout`
 - question: `Monorepo or separate repositories?`
 - options:
@@ -206,7 +228,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Separate repositories
   - Not sure — propose a default
 
-### Q4.3 — Environments
+### Q5.3 — Environments
 - header: `Environments`
 - question: `Which environments do you need?`
 - options:
@@ -214,7 +236,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Dev + production only
   - Dev only for now
 
-### Q4.4 — Release strategy
+### Q5.4 — Release strategy
 - header: `Release`
 - question: `Which release strategy do you prefer?`
 - options:
@@ -223,7 +245,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Blue-green
   - Canary
 
-## Round 5 — Project identity (plain text if no option tool fits)
+## Round 6 — Project identity (plain text if no option tool fits)
 
 Ask in normal chat (free-form):
 
@@ -232,7 +254,7 @@ Ask in normal chat (free-form):
 
 ## Output
 
-Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table, then confirm the summary with the user before scaffolding.
+Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table and the Integrations table (status of `ui-ux-pro-max` and `security-audit`), then confirm the summary with the user before scaffolding.
 
 ## Tech stack decision table
 

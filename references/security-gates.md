@@ -8,7 +8,7 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 |---|---|---|
 | G1-01 | Project brief and tech stack confirmed | `docs/00-index.md` |
 | G1-02 | Data classified (public/internal/confidential/restricted) | `docs/07-ddd.md` |
-| G1-03 | STRIDE threat model completed | `docs/04-sad.md` |
+| G1-03 | STRIDE threat model completed (may use security-audit threat-model draft when enabled) | `docs/04-sad.md` |
 | G1-04 | Authn/authz design defined (MFA, roles, sessions) | `docs/03-srs.md`, `docs/04-sad.md` |
 | G1-05 | Service vs user accounts defined | `docs/04-sad.md` |
 | G1-06 | Secrets strategy defined (manager, rotation, scanning) | `docs/04-sad.md` |
@@ -58,6 +58,7 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 | VR-06 | DRP updated with real RTO/RPO and contacts | `docs/14-drp.md` |
 | VR-07 | Runbook covers deploy, rollback, restore, rotation | `docs/13-operations-runbook.md` |
 | VR-08 | Alert test fired and reached the on-call owner | Alert test log |
+| VR-09 | If `security-audit` integration is enabled: audit report attached; critical/high findings fixed or accepted with owner + expiry | Report path / evidence table |
 
 **Rule**: any failing item blocks deployment. Record the exception, owner, and expiry only if the user explicitly accepts the risk in writing.
 
@@ -72,6 +73,7 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 | PD-05 | Backup access confirmed separate from production | IAM check |
 | PD-06 | Incident contacts and escalation current | Runbook |
 | PD-07 | Post-deploy security scan clean (or accepted) | Scan report |
+| PD-08 | If `security-audit` integration is enabled: findings closed or accepted | Audit report |
 
 ## Evidence table
 

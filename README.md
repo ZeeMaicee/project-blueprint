@@ -46,6 +46,17 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, and a
 - Database normalized to 3NF/BCNF with documented exceptions
 - Pre-deploy gate: **reduce attack surface**, **harden access**, **visibility & recovery**
 
+## Optional skill integrations
+
+During discovery (Round 4, after the tech stack and before delivery), the skill asks with interactive choices whether to install and use two third-party skills:
+
+| Skill | Repository | Used for |
+|---|---|---|
+| UI/UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Design system and UI/UX specification (`09-uiux-spec.md`), UI phases |
+| Security Audit | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Threat model draft, diff review, pre-deploy audit evidence (Gate 2) |
+
+For each one you can choose **Yes — install & use**, **Yes — already installed**, or **No**. Nothing is installed without your explicit "yes". Details and install commands are in [`references/integrations.md`](references/integrations.md).
+
 ## Install
 
 ### OpenCode
