@@ -7,7 +7,7 @@
 
 Agent Skill portabel yang mengubah ide proyek menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
 
-Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, kontrak scope, checklist kesiapan eksekusi, project memory yang terhubung bukti, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Bisa dipakai di OpenCode, Claude Code, dan harness apa pun yang mendukung format `SKILL.md`.
+Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, kontrak scope, checklist kesiapan eksekusi, project memory yang terhubung bukti, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Bisa dipakai di OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, dan harness lain yang mendukung format `SKILL.md`.
 
 ## Yang dilakukan
 
@@ -81,7 +81,7 @@ Tiga pemeriksaan berjalan sebelum kode ditulis dan sebelum sebuah fase dinyataka
 
 - **Scope guard** — `references/scope-guard.md` mendefinisikan scope skill sendiri, kontrak scope untuk agent di `docs/00-index.md` §1.1 (path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui), sinyal scope creep, dan protokol change request `CR-xx`.
 - **Disiplin marker** — `[Fill: ...]` adalah placeholder yang harus diganti, `[NEEDS CLARIFICATION: <question>]` menandai hal kritikal yang tidak boleh ditebak AI, `[ASSUMPTION: <statement>]` menandai default non-kritikal. Item yang di-waive ditulis ulang sebagai `[WAIVED: ...]` dan dicatat di `docs/00-index.md` §2.4.
-- **Clarify** — memindai dokumen terisi dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan, lalu menulis jawabannya kembali ke dokumen.
+- **Clarify** — memindai dokumen terisi dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan (dalam batch maksimal 3 pertanyaan), lalu menulis jawabannya kembali ke dokumen.
 - **Consistency check** — `scripts/validate-docs.sh` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, kontrak scope, catatan kesiapan eksekusi, checklist, handoff memory, link Markdown relatif, dan kebersihan `.env`. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
 - **Preflight** — `scripts/preflight.sh` memeriksa kesiapan eksekusi secara deterministik sebelum baris kode pertama: validator bersih, kontrak scope ada, checklist lengkap dan ditandatangani, fase aktif punya task/AC/SC yang bisa dilacak, handoff memory ada. Script ini tidak pernah menggantikan konfirmasi user.
 - **Converge** — sebelum fase dinyatakan Done (dan sekali lagi sebelum Gate 2), membandingkan kode, test, dan dokumen dengan intent fase lalu menambahkan gap sebagai task `CT-xx`. Task lama tidak pernah ditulis ulang.
@@ -135,7 +135,25 @@ Saat discovery (Round 4, setelah tech stack dan sebelum delivery), skill menanya
 | UI/UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Design system dan spesifikasi UI/UX (`09-uiux-spec.md`), fase UI |
 | Security Audit | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Draft threat model, diff review, bukti audit pra-deploy (Gate 2) |
 
-Untuk masing-masing, pilih **Ya — install & pakai**, **Ya — sudah terpasang**, atau **Tidak**. Tidak ada yang di-install tanpa persetujuan eksplisit. Detail dan perintah install ada di [`references/integrations.md`](references/integrations.md).
+Untuk masing-masing, pilih **Ya, install & pakai (Recommended)**, **Ya, sudah terpasang**, atau **Tidak, lewati**. Tidak ada yang di-install tanpa persetujuan eksplisit. Detail dan perintah install ada di [`references/integrations.md`](references/integrations.md).
+
+## Pertanyaan interaktif yang portabel
+
+Discovery dan clarify memakai tool pertanyaan terstruktur yang disediakan harness, dengan satu kontrak portabel (`references/question-tools.md`) agar bank soal yang sama berfungsi di semua harness:
+
+| Harness | Tool pertanyaan | Flag multi-select |
+|---|---|---|
+| OpenCode | `question` | `multiple` |
+| Claude Code | `AskUserQuestion` | `multiSelect` |
+| Codex CLI / IDE | `request_user_input` | — (checklist teks; tool bisa dibatasi mode plan) |
+| Cursor | `AskQuestion` | `allow_multiple` / `allowMultiple` |
+| GitHub Copilot (VS Code) | `askQuestions` / `ask_user` | `multiSelect` |
+| Gemini CLI | `ask_user` | `multiSelect` |
+| Antigravity | `ask_question` | `is_multi_select` |
+| Cline / Roo / Kilo | `ask_followup_question` | — (satu pertanyaan per call) |
+| Harness tanpa tool pertanyaan | daftar bernomor teks | checklist teks |
+
+Batas kanonik mengikuti harness paling ketat: **maksimal 3 pertanyaan per call**, header ≤12 karakter (bila tool punya field header), 2–3 opsi (2–4 untuk multi-select), label 1–5 kata, opsi rekomendasi di urutan pertama, dan deskripsi satu baris yang terpisah. Pertanyaan selalu diajukan dalam bahasa user. Free text tetap tersedia lewat field "Other" bawaan tool atau fallback; jangan menambah opsi `Other` manual bila UI sudah menyediakannya. Kalau tool tidak ada, nonaktif, gagal validasi, atau auto-skip tanpa jawaban user, batch yang sama ditanyakan ulang sebagai daftar bernomor teks — jawaban hasil auto-generate tidak pernah dicatat. `tests/check-question-bank.pl` menegakkan batas ini pada `references/discovery.md` di CI.
 
 ## Install
 
@@ -172,7 +190,17 @@ git clone https://github.com/ZeeMaicee/project-blueprint.git \
 
 ### Harness lain
 
-Salin folder ini ke direktori skill harness (harness apa pun yang mendukung `SKILL.md` dengan YAML frontmatter). Tidak ada dependensi runtime selain `bash` dan `perl` untuk script scaffold dan validator.
+Salin folder ini ke direktori skill harness (harness apa pun yang mendukung `SKILL.md` dengan YAML frontmatter):
+
+| Harness | Direktori skill global |
+|---|---|
+| Codex | `~/.codex/skills/` |
+| Cursor | `~/.cursor/skills/` atau `~/.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` atau `~/.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` atau `~/.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` (atau `.agents/skills/` di workspace) |
+
+Tidak ada dependensi runtime selain `bash` dan `perl` untuk script scaffold dan validator.
 
 ## Pemakaian
 
@@ -207,9 +235,11 @@ project-blueprint/
 │   ├── validate-docs.sh
 │   └── preflight.sh
 ├── tests/
-│   └── smoke.sh
+│   ├── smoke.sh
+│   └── check-question-bank.pl
 └── references/
     ├── discovery.md
+    ├── question-tools.md
     ├── clarify.md
     ├── consistency-check.md
     ├── converge.md
@@ -241,8 +271,11 @@ project-blueprint/
 # Cek sintaks
 bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
 
-# Smoke test (scaffold + validator + preflight, butuh bash, perl, git)
+# Smoke test (scaffold + validator + preflight + bank soal, butuh bash, perl, git)
 bash tests/smoke.sh
+
+# Cek batas bank soal saja
+perl tests/check-question-bank.pl references/discovery.md
 
 # Lint Markdown (opsional di lokal, dijalankan di CI)
 npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"

@@ -44,6 +44,55 @@ bash "$ROOT/scripts/preflight.sh" --help >/dev/null
 pass "help flags exit 0"
 
 # ---------------------------------------------------------------------------
+echo "== Question bank: portable contract =="
+if ! perl "$ROOT/tests/check-question-bank.pl" "$ROOT/references/discovery.md" >"$TMP/question-bank.txt" 2>&1; then
+  cat "$TMP/question-bank.txt" >&2
+  fail "discovery question bank violates the portable question contract"
+fi
+pass "discovery question bank fits the portable limits (<=3 per round, header <=12, 2-3 / 2-4 multi-select options)"
+
+BADBANK="$TMP/bad-bank.md"
+cat >"$BADBANK" <<'EOF'
+## Round 1A — Too many
+### Q1.1 — Bad header
+- header: `This header is too long`
+- question: `Missing question mark`
+- options:
+  - `One` — First.
+  - `Two` — Second.
+  - `Three` — Third.
+  - `Four` — Fourth.
+### Q1.2 — Missing description
+- header: `Second`
+- question: `Valid?`
+- options:
+  - `One` — First.
+  - `Two`
+### Q1.3 — Third
+- header: `Third`
+- question: `Valid?`
+- options:
+  - `One (Recommended)` — First.
+  - `Two` — Second.
+### Q1.4 — Fourth
+- header: `Fourth`
+- question: `Valid?`
+- options:
+  - `One` — First.
+  - `Two` — Second.
+EOF
+
+if perl "$ROOT/tests/check-question-bank.pl" "$BADBANK" >"$TMP/question-bank-bad.txt" 2>&1; then
+  fail "question bank checker should reject an invalid bank"
+fi
+grep -q "max 12" "$TMP/question-bank-bad.txt" || fail "checker should report oversized header"
+grep -q "must end with '?'" "$TMP/question-bank-bad.txt" || fail "checker should report missing question mark"
+grep -q "options (max 3)" "$TMP/question-bank-bad.txt" || fail "checker should report too many single-select options"
+grep -q "option must use" "$TMP/question-bank-bad.txt" || fail "checker should report malformed option line"
+grep -q "must be 1-3 per call" "$TMP/question-bank-bad.txt" || fail "checker should report too many questions per round"
+pass "question bank checker rejects oversized headers, options, and rounds"
+
+# ---------------------------------------------------------------------------
 echo "== Scaffold: basic render =="
 PROJECT="$TMP/demo-app"
 bash "$ROOT/scripts/scaffold.sh" "$PROJECT" "Demo App" >/dev/null

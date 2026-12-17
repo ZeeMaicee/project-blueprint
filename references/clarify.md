@@ -42,12 +42,12 @@ Load the filled documents (progressive disclosure: `00-index`, `02-prd`, `03-srs
 
 - Maximum **5 questions per clarify run** (impact × uncertainty ranking). Ask only what materially changes architecture, data model, security, test design, UX, or operations.
 - Skip anything already answered in discovery or in the documents; skip wording preferences.
-- Use the harness's interactive question tool when available (OpenCode `question`, Claude Code `AskUserQuestion`) so each question appears with selectable options plus a free-text answer. Ask up to 4–5 in one call; without a tool, use a numbered list in chat (one batch).
+- Use the harness's structured question tool when available, following the portable protocol in `references/question-tools.md`: batches of at most 3 questions per call (for 5 questions, ask 3 then 2), header ≤12 characters, 2–3 options (2–4 for multi-select), recommended option first, free text always allowed. Without a tool, use a numbered list in chat (one message with up to 5 questions).
 - Question quality:
   - Write a real interrogative ending in `?`, in plain language, self-contained — never a topic label or ID as the question.
   - Add a one-line "Why it matters" sentence before the options.
   - Recommend one option with a short reason and mark it "(Recommended)".
-  - Offer 2–5 mutually exclusive options; free text is always allowed.
+  - Offer 2–3 mutually exclusive options (2–4 for multi-select); free text is always allowed.
   - Accept "yes" / "recommended" as taking the recommendation.
 - Stop when all critical ambiguities are resolved, the user says done, or 5 questions have been asked.
 - Write every answer back into the affected documents (replace markers; update the traceability matrix if a requirement was added or changed). If more than 5 items remain, list them in `docs/00-index.md` as open questions and tell the user.

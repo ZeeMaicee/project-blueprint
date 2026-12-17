@@ -9,16 +9,16 @@ Project Blueprint can optionally install and use two third-party skills. They ar
 
 ## When to ask (discovery Round 4)
 
-Ask after the tech stack round (Round 3) and before the delivery round (Round 5), using the harness's interactive question tool. Order:
+Ask after the tech stack rounds (Round 3) and before the delivery rounds (Round 5), using the portable question protocol in `references/question-tools.md`. Order:
 
 1. `ui-ux-pro-max` — only if the project has a UI (web, mobile, or desktop frontend). Skip and record "Not relevant" for API-only/CLI projects.
 2. `security-audit` — always.
 
-Options for each question:
+Ask both questions in one call (2 questions, within the 3-question limit). Options for each question (labels match `references/discovery.md` Round 4):
 
-- **Yes — install & use (Recommended)**: install into the harness skills directory, then load and use the skill.
-- **Yes — already installed**: verify it exists and use it without installing.
-- **No**: skip; fall back to the blueprint's own templates and checklists.
+- **`Yes, install & use (Recommended)`**: install into the harness skills directory, then load and use the skill.
+- **`Yes, already installed`**: verify it exists and use it without installing.
+- **`No, skip`**: skip; fall back to the blueprint's own templates and checklists.
 
 Record the answers in the "Integrations" table of `docs/00-index.md`.
 
@@ -31,7 +31,10 @@ The skills directory is the parent of this skill's base directory (for example `
 | OpenCode | `~/.config/opencode/skills/` |
 | Claude Code | `~/.claude/skills/` |
 | Codex | `~/.codex/skills/` |
-| GitHub Copilot | `~/.copilot/skills/` |
+| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` or `~/.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` (global) or `.agents/skills/` in the workspace; older IDE builds: `~/.gemini/antigravity/skills/` |
 
 Call it `<skills-dir>` below. After installing, verify `<skills-dir>/<skill-id>/SKILL.md` exists. Tell the user that a `/reload` or a new session may be needed before the new skill appears in the skill list; if it is not loadable yet, read `<skills-dir>/<skill-id>/SKILL.md` directly and follow it.
 

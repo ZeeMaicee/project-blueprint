@@ -7,7 +7,7 @@ English | [Bahasa Indonesia](README.id.md)
 
 A portable Agent Skill that turns a project idea into a documented, secure, sequentially executable plan — **before** code is written.
 
-It generates a complete documentation suite, an `AGENTS.md` for AI agents, a scope contract, a pre-execution readiness checklist, an evidence-linked project memory, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. Works with OpenCode, Claude Code, and any harness that supports the `SKILL.md` format.
+It generates a complete documentation suite, an `AGENTS.md` for AI agents, a scope contract, a pre-execution readiness checklist, an evidence-linked project memory, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. Works in OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any other harness that supports the `SKILL.md` format.
 
 ## What it does
 
@@ -81,7 +81,7 @@ Three checks run before code is written and before a phase is called done:
 
 - **Scope guard** — `references/scope-guard.md` defines the skill's own scope, the agent-facing scope contract in `docs/00-index.md` §1.1 (allowed paths, read-only areas, forbidden actions, approved dependencies), scope-creep signals, and the `CR-xx` change-request protocol.
 - **Marker discipline** — `[Fill: ...]` is a placeholder to replace, `[NEEDS CLARIFICATION: <question>]` marks a critical unknown the AI must not guess, `[ASSUMPTION: <statement>]` marks a non-critical default. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
-- **Clarify** — scans the filled documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options, then writes the answers back.
+- **Clarify** — scans the filled documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options (in batches of at most 3), then writes the answers back.
 - **Consistency check** — `scripts/validate-docs.sh` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, scope contract, execution-readiness record, checklists, memory handoff, relative Markdown links, and `.env` hygiene. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
 - **Preflight** — `scripts/preflight.sh` deterministically checks execution readiness before the first line of code: validator clean, scope contract present, checklist complete and signed off, active phase has traceable tasks/AC/SC, memory handoff present. It never replaces the user's confirmation.
 - **Converge** — before a phase is marked Done (and once more before Gate 2), compares code, tests, and docs with the phase intent and appends remaining gaps as `CT-xx` tasks. Existing tasks are never rewritten.
@@ -135,7 +135,25 @@ During discovery (Round 4, after the tech stack and before delivery), the skill 
 | UI/UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Design system and UI/UX specification (`09-uiux-spec.md`), UI phases |
 | Security Audit | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Threat model draft, diff review, pre-deploy audit evidence (Gate 2) |
 
-For each one you can choose **Yes — install & use**, **Yes — already installed**, or **No**. Nothing is installed without your explicit "yes". Details and install commands are in [`references/integrations.md`](references/integrations.md).
+For each one you can choose **Yes, install & use (Recommended)**, **Yes, already installed**, or **No, skip**. Nothing is installed without your explicit "yes". Details and install commands are in [`references/integrations.md`](references/integrations.md).
+
+## Portable interactive questions
+
+Discovery and clarify use whichever structured question tool the harness exposes, authored to one portable contract (`references/question-tools.md`) so the same question bank works everywhere:
+
+| Harness | Question tool | Multi-select flag |
+|---|---|---|
+| OpenCode | `question` | `multiple` |
+| Claude Code | `AskUserQuestion` | `multiSelect` |
+| Codex CLI / IDE | `request_user_input` | — (plain-text checklist; tool may be gated by plan mode) |
+| Cursor | `AskQuestion` | `allow_multiple` / `allowMultiple` |
+| GitHub Copilot (VS Code) | `askQuestions` / `ask_user` | `multiSelect` |
+| Gemini CLI | `ask_user` | `multiSelect` |
+| Antigravity | `ask_question` | `is_multi_select` |
+| Cline / Roo / Kilo | `ask_followup_question` | — (one question per call) |
+| Any harness without a question tool | numbered plain-text list | plain-text checklist |
+
+The canonical limits follow the strictest harness: **at most 3 questions per call**, header ≤12 characters (where the tool has one), 2–3 options (2–4 for multi-select), 1–5 word labels, recommended option first, and a separate one-line description. Questions are always asked in the user's language. Free text stays available through the tool's own "Other" field or fallback; never add a manual `Other` option where the UI already adds one. If a tool is missing, disabled, fails validation, or auto-skips without real user input, the same batch is re-asked as a numbered plain-text list — auto-generated answers are never recorded. `tests/check-question-bank.pl` enforces the limits on `references/discovery.md` in CI.
 
 ## Install
 
@@ -172,7 +190,17 @@ git clone https://github.com/ZeeMaicee/project-blueprint.git \
 
 ### Other harnesses
 
-Copy this folder into the harness skills directory (any harness that supports `SKILL.md` with YAML frontmatter). No runtime dependencies beyond `bash` and `perl` for the scaffold and validator scripts.
+Copy this folder into the harness skills directory (any harness that supports `SKILL.md` with YAML frontmatter):
+
+| Harness | Global skills directory |
+|---|---|
+| Codex | `~/.codex/skills/` |
+| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` or `~/.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` (or `.agents/skills/` in the workspace) |
+
+No runtime dependencies beyond `bash` and `perl` for the scaffold and validator scripts.
 
 ## Usage
 
@@ -207,9 +235,11 @@ project-blueprint/
 │   ├── validate-docs.sh
 │   └── preflight.sh
 ├── tests/
-│   └── smoke.sh
+│   ├── smoke.sh
+│   └── check-question-bank.pl
 └── references/
     ├── discovery.md
+    ├── question-tools.md
     ├── clarify.md
     ├── consistency-check.md
     ├── converge.md
@@ -241,8 +271,11 @@ project-blueprint/
 # Syntax check
 bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
 
-# Smoke tests (scaffold + validator + preflight, needs bash, perl, git)
+# Smoke tests (scaffold + validator + preflight + question bank, needs bash, perl, git)
 bash tests/smoke.sh
+
+# Question bank limits only
+perl tests/check-question-bank.pl references/discovery.md
 
 # Markdown lint (optional locally, enforced in CI)
 npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"

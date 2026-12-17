@@ -26,7 +26,7 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 6. **Database**: normalize to 3NF minimum (BCNF where practical). Any denormalization must be documented with a reason.
 7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes.
 8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
-9. **Optional integrations are opt-in**: ask via the interactive question tool in discovery Round 4, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files.
+9. **Optional integrations are opt-in**: ask via the interactive question tool (or its plain-text fallback) in discovery Round 4, following `references/question-tools.md`, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files.
 10. **User verifies before coding**: after the documents are filled (and the phase plan is ready), present the mandatory verification list in `docs/00-index.md` §2 and wait for the user's explicit sign-off. Never start Phase 4 without it.
 11. **No silent guessing**: while filling documents, mark critical unknowns (auth, sensitive data, money, compliance, retention, backup/DR) with `[NEEDS CLARIFICATION: <question>]` and non-critical defaults with `[ASSUMPTION: <statement>]`. Resolve clarifications before user sign-off; never guess a critical requirement.
 12. **Scope guard**: the agent-facing scope contract lives in `docs/00-index.md` §1.1 (allowed paths, forbidden actions, approved dependencies). No code outside the approved scope; out-of-scope work becomes a `CR-xx` change request that needs user approval. See `references/scope-guard.md`.
@@ -39,9 +39,9 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 
 Ask, do not assume. Use the question bank and option lists in `references/discovery.md`.
 
-**How to ask**: if the harness has a structured multiple-choice question tool (OpenCode: `question`; Claude Code: `AskUserQuestion`), use it so the questions appear as selectable options in the user's input box, with a free-text/`Other` answer always available. Ask 2–5 questions per call, one round at a time, translated into the user's language. If no such tool exists, ask the same questions as a plain-text numbered list.
+**How to ask**: use the harness's structured question tool when available (OpenCode `question`, Claude Code `AskUserQuestion`, Codex `request_user_input`, Antigravity `ask_question`, Gemini CLI `ask_user`, GitHub Copilot `askQuestions`, Cursor `AskQuestion`, or another multiple-choice prompt) so questions appear as selectable options with a free-text answer always available. Follow the portable contract in `references/question-tools.md`: at most 3 questions per call, header ≤12 characters, 2–3 options (2–4 for multi-select), recommended option first. `references/discovery.md` already splits the rounds into batches of at most 3 questions (Rounds 1A–5B), translated into the user's language; wait for each batch before sending the next. If the tool is missing, disabled, fails, or returns an auto-skipped answer, ask the same batch as a plain-text numbered list.
 
-In Round 4 (after the tech stack round, before delivery), ask via the interactive question tool whether to install and use the optional `ui-ux-pro-max` (only if the project has a UI) and `security-audit` skills — see `references/integrations.md`. Install only when the user agrees, then record the choices in the "Integrations" table of `docs/00-index.md`.
+In Round 4 (after the tech stack rounds, before delivery), ask in one call (2 questions) whether to install and use the optional `ui-ux-pro-max` (only if the project has a UI) and `security-audit` skills — see `references/integrations.md`. Install only when the user agrees, then record the choices in the "Integrations" table of `docs/00-index.md`.
 
 Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, integrations, and **tech stack** (frontend, backend, database, hosting, CI/CD, auth).
 
@@ -83,7 +83,7 @@ Rules:
 
 Run both before asking the user to verify anything:
 
-1. **Clarify** — follow `references/clarify.md`. Scan the filled documents for ambiguity, ask at most 5 high-impact questions (with the interactive question tool), write the answers back into the documents, and resolve every critical `[NEEDS CLARIFICATION]` marker. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
+1. **Clarify** — follow `references/clarify.md`. Scan the filled documents for ambiguity, ask at most 5 high-impact questions (in batches of at most 3, using the portable protocol in `references/question-tools.md`), write the answers back into the documents, and resolve every critical `[NEEDS CLARIFICATION]` marker. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
 2. **Consistency check** — follow `references/consistency-check.md` and run the deterministic validator first:
 
    ```sh
@@ -187,7 +187,8 @@ Record the evidence in the runbook and DRP.
 
 | File | Use |
 |---|---|
-| `references/discovery.md` | Question bank for Phase 0 |
+| `references/discovery.md` | Question bank for Phase 0 (batches of at most 3 questions) |
+| `references/question-tools.md` | Portable question protocol: harness matrix, limits, field mapping, plain-text fallback, recovery rules |
 | `references/clarify.md` | Marker semantics, ambiguity scan, targeted clarify questions (Phase 2.5) |
 | `references/consistency-check.md` | Read-only cross-document analysis report format and severity (Phase 2.5) |
 | `references/converge.md` | Read-only docs ↔ code ↔ tests convergence check with append-only tasks (Phase 4, Gate 2) |
@@ -207,4 +208,4 @@ Record the evidence in the runbook and DRP.
 
 ## Portability
 
-This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`, `scripts/preflight.sh`) with no harness-specific tools, so it works in any harness that supports Agent Skills (`SKILL.md`).
+This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`, `scripts/preflight.sh`) with no harness-specific tools. Interactive questions use whichever structured question tool the harness exposes, mapped to one portable contract (`references/question-tools.md`), with a numbered plain-text fallback, so it works in any harness that supports Agent Skills (`SKILL.md`).

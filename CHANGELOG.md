@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-17
+
+### Added
+
+- **Portable interactive question protocol** (`references/question-tools.md`): harness matrix for OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and Cline/Roo/Kilo; canonical authoring limits derived from the strictest harness; field-by-field mapping per tool; plain-text fallback format; recovery rules for missing, disabled, failed, or auto-skipped tools.
+- **Question-bank contract checker** (`tests/check-question-bank.pl`), run by `tests/smoke.sh`: enforces at most 3 questions per round/call, header ≤12 characters, questions ending in `?`, 2–3 options (2–4 for multi-select), 1–5 word labels, a one-line description per option, and no hardcoded `Other` option; also verifies the checker rejects an invalid sample bank.
+
+### Changed
+
+- `references/discovery.md`: rounds split into batches of at most 3 questions (Rounds 1A–5B — 3+2, 3+1, 3, 3+3+2, 2, 3+1); all headers ≤12 characters; options trimmed to 2–3 (2–4 for multi-select); option labels and descriptions separated so descriptions map to tool fields; recommended option first; multi-select fallback to a plain-text checklist for tools without a flag (Codex, Cline/Roo/Kilo); free-text rules per harness.
+- `references/clarify.md`: keeps at most 5 questions per run but asks them in batches of at most 3; uses the portable limits and plain-text fallback.
+- `references/integrations.md`: Round 4 questions flow through the portable protocol; option labels aligned with `references/discovery.md`; skills directories added for Cursor, Gemini CLI, and Antigravity.
+- `SKILL.md`: Phase 0, hard rule 9, Phase 2.5, References, and Portability updated to use the portable question protocol; `references/question-tools.md` listed.
+- `README.md`, `README.id.md`: harness support expanded, "Portable interactive questions" section added, install directories for Codex/Cursor/Copilot/Gemini CLI/Antigravity added, repo structure and development commands updated.
+- `CONTRIBUTING.md`: question-bank limits recorded as an editing rule.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

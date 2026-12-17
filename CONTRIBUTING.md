@@ -27,6 +27,7 @@ CI runs the same checks (plus ShellCheck on Ubuntu). Run them before opening a P
 - Keep template headings canonical English; documents can be filled in the user's language.
 - Do not duplicate canonical documents in index files (`02-architecture.md`, `19-deployment.md`).
 - Security hard rules in `references/security-baseline.md` and `references/security-gates.md` are non-negotiable; changes there need a clear rationale.
+- **Question bank** (`references/discovery.md`) must follow `references/question-tools.md` and pass `perl tests/check-question-bank.pl references/discovery.md`: at most 3 questions per round, header ≤12 characters, 2–3 options (2–4 for multi-select), 1–5 word labels, no hardcoded `Other`.
 - Never commit secrets, `.env` files, or personal data.
 - When generated output changes (scaffold files, script behavior), update `tests/smoke.sh` and run it.
 - Update `CHANGELOG.md` under `[Unreleased]` or the upcoming version.
