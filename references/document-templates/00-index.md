@@ -42,7 +42,9 @@
 
 ## 2. User verification checklist
 
-The user must read and verify the documents below. The AI must not start coding (Phase 4) until the mandatory pre-coding documents are marked verified here. Ask the user to read them and record their decision in the sign-off table.
+The user must read and verify the documents below. The AI must not start coding (Phase 4) until the mandatory pre-coding documents are marked verified here and Gate 1 passes (including the consistency check `G1-12` and the requirements checklist `G1-13`). Ask the user to read them and record their decision in the sign-off table.
+
+Before asking for sign-off, run the clarify pass (`references/clarify.md`) and the consistency check (`references/consistency-check.md` plus `scripts/validate-docs.sh`). Marker semantics: `[Fill: ...]` is a template placeholder to replace, `[NEEDS CLARIFICATION: <question>]` is a critical unknown that must be answered or waived, and `[ASSUMPTION: <statement>]` is a non-critical default the user should confirm.
 
 ### 2.1 Mandatory before coding
 
@@ -83,6 +85,14 @@ The user must read and verify the documents below. The AI must not start coding 
 
 Status values: `Pending`, `Verified`, `Changes requested`. If changes are requested, update the document, re-ask the user, and re-record the sign-off.
 
+### 2.4 Waivers and resolved clarifications
+
+The user also reviews the reviewer-owned requirements-quality checklist `docs/checklists/requirements.md`. Record every waived item, accepted risk, or resolved critical ambiguity here. A waived `[NEEDS CLARIFICATION]` marker must be rewritten in the document as `[WAIVED: reason — approved by <name> on <date>]`.
+
+| ID / Location | Item | Resolution | Approved by | Date |
+|---|---|---|---|---|
+| | | | | |
+
 ## 3. Document tracker
 
 | # | Document | File | Status | Owner | Updated |
@@ -103,6 +113,8 @@ Status values: `Pending`, `Verified`, `Changes requested`. If changes are reques
 | 14 | Disaster Recovery Plan | 14-drp.md | Draft | | |
 
 Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`.
+
+Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md` (status: `Draft` → `Reviewed`; see §2).
 
 ## 4. Phase tracker
 

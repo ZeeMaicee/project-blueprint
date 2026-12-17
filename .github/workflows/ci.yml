@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    name: Shell lint and smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Syntax check
+        run: |
+          bash -n scripts/scaffold.sh
+          bash -n scripts/validate-docs.sh
+          bash -n tests/smoke.sh
+      - name: ShellCheck
+        run: shellcheck scripts/scaffold.sh scripts/validate-docs.sh tests/smoke.sh
+      - name: Smoke tests
+        run: bash tests/smoke.sh
+
+  markdown:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: markdownlint-cli2
+        run: npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"

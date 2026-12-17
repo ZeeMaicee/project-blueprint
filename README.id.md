@@ -1,0 +1,245 @@
+# Project Blueprint
+
+[![CI](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[English](README.md) | Bahasa Indonesia
+
+Agent Skill portabel yang mengubah ide proyek menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
+
+Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Bisa dipakai di OpenCode, Claude Code, dan harness apa pun yang mendukung format `SKILL.md`.
+
+## Yang dilakukan
+
+| Fase | Output |
+|---|---|
+| 0. Discovery | Project brief, tech stack terkonfirmasi, constraint, compliance |
+| 1. Scaffold | Kerangka `docs/`, checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 2. Documents | 14 dokumen proyek + 21 dokumen vibe coding agent pack, terisi penuh, dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`) |
+| 2.5. Clarify & consistency check | Maks 5 pertanyaan klarifikasi terarah, `validate-docs.sh` deterministik, laporan konsistensi read-only, checklist requirement milik reviewer |
+| 3. Phase plan | File fase bernomor dengan task yang bisa dilacak (`T-001 [P] [FR-xx] [path]`), urutan tests-first, checkpoint, slice MVP-first |
+| 4. Execution | Satu fase dalam satu waktu; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
+| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir |
+| 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi |
+
+## Dokumen yang dihasilkan
+
+| # | Dokumen | File |
+|---|---|---|
+| 0 | Project Index & Trackers | `00-index.md` |
+| 1 | Business Requirement Document | `01-brd.md` |
+| 2 | Product Requirement Document | `02-prd.md` |
+| 3 | Software Requirement Specification | `03-srs.md` |
+| 4 | Software Architecture Document | `04-sad.md` |
+| 5 | High-Level Design | `05-hld.md` |
+| 6 | Low-Level Design | `06-lld.md` |
+| 7 | Database Design Document (dengan ERD) | `07-ddd.md` |
+| 8 | API Specification | `08-api-spec.md` |
+| 9 | UI/UX Specification | `09-uiux-spec.md` |
+| 10 | Technical Design Document | `10-tdd.md` |
+| 11 | Test Plan | `11-test-plan.md` |
+| 12 | Deployment Plan | `12-deployment-plan.md` |
+| 13 | Operations Runbook | `13-operations-runbook.md` |
+| 14 | Disaster Recovery Plan | `14-drp.md` |
+
+Scaffold juga membuat checklist kualitas requirement milik reviewer di `docs/checklists/requirements.md`.
+
+## Vibe coding pack
+
+Dihasilkan ke `docs/agents/` bersama dokumen proyek. Pack ini menjaga vibe coding multi-agent tetap terarah: setiap agent punya peran, kontrak handoff, dan bukti yang wajib disiapkan.
+
+| # | Dokumen | File |
+|---|---|---|
+| 0 | Indeks pack | `agents/README.md` |
+| 1 | Aturan proyek | `agents/00-project-rules.md` |
+| 2 | Ikhtisar sistem | `agents/01-system-overview.md` |
+| 3 | Indeks arsitektur | `agents/02-architecture.md` |
+| 4 | Orchestrator | `agents/03-orchestrator.md` |
+| 5 | Planner agent | `agents/04-planner-agent.md` |
+| 6 | Architect agent | `agents/05-architect-agent.md` |
+| 7 | Backend agent | `agents/06-backend-agent.md` |
+| 8 | Frontend agent | `agents/07-frontend-agent.md` |
+| 9 | QA agent | `agents/08-qa-agent.md` |
+| 10 | Debug agent | `agents/09-debug-agent.md` |
+| 11 | Security agent | `agents/10-security-agent.md` |
+| 12 | DevOps agent | `agents/11-devops-agent.md` |
+| 13 | Reporter agent | `agents/12-reporter-agent.md` |
+| 14 | Komunikasi agent | `agents/13-agent-communication.md` |
+| 15 | Project memory | `agents/14-project-memory.md` |
+| 16 | Workflow | `agents/15-workflow.md` |
+| 17 | Struktur repositori | `agents/16-repository-structure.md` |
+| 18 | Coding standard | `agents/17-coding-standard.md` |
+| 19 | Testing standard | `agents/18-testing-standard.md` |
+| 20 | Indeks deployment | `agents/19-deployment.md` |
+| 21 | Roadmap | `agents/20-roadmap.md` |
+
+`agents/02-architecture.md` dan `agents/19-deployment.md` hanya indeks yang menunjuk ke `04-sad.md`/`05-hld.md` dan `12-deployment-plan.md`, jadi isinya tidak diduplikasi.
+
+## Alur kualitas
+
+Tiga pemeriksaan berjalan sebelum kode ditulis dan sebelum sebuah fase dinyatakan selesai:
+
+- **Disiplin marker** — `[Fill: ...]` adalah placeholder yang harus diganti, `[NEEDS CLARIFICATION: <question>]` menandai hal kritikal yang tidak boleh ditebak AI, `[ASSUMPTION: <statement>]` menandai default non-kritikal. Item yang di-waive ditulis ulang sebagai `[WAIVED: ...]` dan dicatat di `docs/00-index.md` §2.4.
+- **Clarify** — memindai dokumen terisi dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan, lalu menulis jawabannya kembali ke dokumen.
+- **Consistency check** — `scripts/validate-docs.sh` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, link Markdown relatif, dan kebersihan `.env`. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
+- **Converge** — sebelum fase dinyatakan Done (dan sekali lagi sebelum Gate 2), membandingkan kode, test, dan dokumen dengan intent fase lalu menambahkan gap sebagai task `CT-xx`. Task lama tidak pernah ditulis ulang.
+
+```sh
+# Cek deterministik dokumen pada proyek hasil generate
+bash scripts/validate-docs.sh /path/to/project
+```
+
+Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/converge.md`](references/converge.md), dan [`references/checklists/requirements.md`](references/checklists/requirements.md).
+
+## Verifikasi user sebelum coding
+
+Proyek hasil generate menyertakan checklist verifikasi di `docs/00-index.md` §2 (juga disalin di `README.md`, `AGENTS.md`, dan banner di tiap dokumen kunci), plus checklist milik reviewer `docs/checklists/requirements.md`. AI wajib berhenti dan meminta user membaca serta memberi sign-off sebelum menulis kode.
+
+| Kapan | Dokumen yang harus diverifikasi user |
+|---|---|
+| Sebelum coding (wajib) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, dan checklist `docs/checklists/requirements.md` |
+| Sebelum fase UI | `09-uiux-spec.md` |
+| Sebelum QA | `11-test-plan.md` |
+| Sebelum deploy (Gate 2) | `12-deployment-plan.md` |
+
+Sign-off dicatat di `docs/00-index.md` §2.3; waiver di §2.4. Kalau user minta perubahan, dokumen diperbarui, dicek ulang, lalu dikonfirmasi ulang. Gate 1 memeriksa sign-off ini (`G1-11`), consistency check (`G1-12`), dan checklist requirement (`G1-13`); Gate 2 memeriksa sign-off deployment (`VR-10`) dan verdict converge (`VR-11`).
+
+## Keamanan bawaan
+
+- **Backup 3-2-1-1-0**: 3 salinan, 2 jenis media, 1 offsite, 1 immutable/offline, **0 error saat restore**
+- Akses production dan backup dipisah (kredensial, role, akun berbeda)
+- MFA/2FA wajib untuk akun privilese, cloud, repo, dan backup
+- Service account dipisah dari user account, least privilege, bisa dirotasi
+- `.env` tidak pernah di-commit; secret manager + `.env.example` + secret scanning di CI
+- Database dinormalisasi ke 3NF/BCNF dengan pengecualian terdokumentasi
+- Gate pra-deploy: **reduce attack surface**, **harden access**, **visibility & recovery**
+
+## Integrasi skill opsional
+
+Saat discovery (Round 4, setelah tech stack dan sebelum delivery), skill menanyakan lewat pilihan interaktif apakah mau install dan memakai dua skill pihak ketiga:
+
+| Skill | Repositori | Dipakai untuk |
+|---|---|---|
+| UI/UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Design system dan spesifikasi UI/UX (`09-uiux-spec.md`), fase UI |
+| Security Audit | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Draft threat model, diff review, bukti audit pra-deploy (Gate 2) |
+
+Untuk masing-masing, pilih **Ya — install & pakai**, **Ya — sudah terpasang**, atau **Tidak**. Tidak ada yang di-install tanpa persetujuan eksplisit. Detail dan perintah install ada di [`references/integrations.md`](references/integrations.md).
+
+## Install
+
+### OpenCode
+
+Global (tersedia di semua proyek):
+
+```sh
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.config/opencode/skills/project-blueprint
+```
+
+Project-local:
+
+```sh
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  .opencode/skills/project-blueprint
+```
+
+Bisa juga menyimpan repo di path lain dan mendaftarkannya di `opencode.jsonc`:
+
+```jsonc
+{
+  "skills": ["~/path/to/project-blueprint"]
+}
+```
+
+### Claude Code
+
+```sh
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.claude/skills/project-blueprint
+```
+
+### Harness lain
+
+Salin folder ini ke direktori skill harness (harness apa pun yang mendukung `SKILL.md` dengan YAML frontmatter). Tidak ada dependensi runtime selain `bash` dan `perl` untuk script scaffold dan validator.
+
+## Pemakaian
+
+Panggil skill dengan bahasa natural, misalnya:
+
+- "Mulai proyek baru: aplikasi manajemen inventaris untuk UMKM."
+- "Buatkan PRD, ERD, dan arsitektur untuk project ini."
+- "Pecah development jadi fase dan mulai fase 1."
+- "Verifikasi kesiapan deploy aplikasi ini."
+
+Atau jalankan scaffold manual:
+
+```sh
+bash scripts/scaffold.sh /path/to/project "Nama Proyek"
+```
+
+## Struktur repo
+
+```text
+project-blueprint/
+├── SKILL.md
+├── README.md
+├── README.id.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── LICENSE
+├── .github/
+│   └── workflows/ci.yml
+├── scripts/
+│   ├── scaffold.sh
+│   └── validate-docs.sh
+├── tests/
+│   └── smoke.sh
+└── references/
+    ├── discovery.md
+    ├── clarify.md
+    ├── consistency-check.md
+    ├── converge.md
+    ├── security-baseline.md
+    ├── security-gates.md
+    ├── phase-planning.md
+    ├── integrations.md
+    ├── checklists/
+    │   └── requirements.md
+    ├── vibe-coding/
+    │   ├── README.md
+    │   └── 00-project-rules.md ... 20-roadmap.md
+    ├── scaffold/
+    │   ├── AGENTS.md
+    │   ├── README.md
+    │   ├── .env.example
+    │   └── gitignore
+    └── document-templates/
+        ├── 00-index.md
+        └── 01-brd.md ... 14-drp.md
+```
+
+## Development
+
+```sh
+# Cek sintaks
+bash -n scripts/scaffold.sh scripts/validate-docs.sh tests/smoke.sh
+
+# Smoke test (scaffold + validator, butuh bash, perl, git)
+bash tests/smoke.sh
+
+# Lint Markdown (opsional di lokal, dijalankan di CI)
+npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
+```
+
+Lihat [`CONTRIBUTING.md`](CONTRIBUTING.md) untuk aturan kontribusi dan [`CHANGELOG.md`](CHANGELOG.md) untuk riwayat rilis.
+
+## Requirements
+
+- `bash`
+- `perl` (sudah tersedia di macOS dan sebagian besar distribusi Linux)
+- `git` untuk pengecekan tracked-secrets di `validate-docs.sh`
+
+## License
+
+MIT — lihat [LICENSE](LICENSE).

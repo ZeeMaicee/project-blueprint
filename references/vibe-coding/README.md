@@ -72,4 +72,5 @@ Status values: `Draft`, `In review`, `Approved`, `Outdated`.
 - Keep this pack consistent with the 14 project documents.
 - Do not duplicate content that already has a canonical document; link to it.
 - Update the status tracker after every phase.
-- No coding until the user has verified the mandatory documents in `docs/00-index.md` §2.
+- No coding until the user has verified the mandatory documents in `docs/00-index.md` §2 and Gate 1 passes.
+- Resolve critical unknowns with `[NEEDS CLARIFICATION: ...]`; never guess. Before marking a phase Done, run the converge check (`docs/agents/03-orchestrator.md`).

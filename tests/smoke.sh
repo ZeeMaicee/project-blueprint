@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+#
+# Smoke tests for Project Blueprint scripts and scaffold.
+# Usage: bash tests/smoke.sh
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/pb-smoke.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+
+fail() {
+  echo "FAIL: $*" >&2
+  exit 1
+}
+
+pass() {
+  echo "ok:   $*"
+}
+
+assert_file() {
+  [[ -f "$1" ]] || fail "missing file: ${1#"$TMP"/}"
+}
+
+assert_contains() {
+  grep -qF -- "$2" "$1" || fail "expected '$2' in ${1#"$TMP"/}"
+}
+
+assert_not_contains() {
+  ! grep -qF -- "$2" "$1" || fail "unexpected '$2' in ${1#"$TMP"/}"
+}
+
+expect_fail() {
+  if "$@" >"$TMP/out.txt" 2>&1; then
+    fail "expected failure but command succeeded: $*"
+  fi
+}
+
+# ---------------------------------------------------------------------------
+echo "== CLI help =="
+bash "$ROOT/scripts/scaffold.sh" --help >/dev/null
+bash "$ROOT/scripts/validate-docs.sh" --help >/dev/null
+pass "help flags exit 0"
+
+# ---------------------------------------------------------------------------
+echo "== Scaffold: basic render =="
+PROJECT="$TMP/demo-app"
+bash "$ROOT/scripts/scaffold.sh" "$PROJECT" "Demo App" >/dev/null
+
+assert_file "$PROJECT/README.md"
+assert_file "$PROJECT/AGENTS.md"
+assert_file "$PROJECT/.env.example"
+assert_file "$PROJECT/.gitignore"
+assert_file "$PROJECT/docs/checklists/requirements.md"
+assert_file "$PROJECT/docs/phases/.gitkeep"
+
+doc_count="$(find "$PROJECT/docs" -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')"
+[[ "$doc_count" == "15" ]] || fail "expected 15 project documents, got $doc_count"
+
+agent_count="$(find "$PROJECT/docs/agents" -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')"
+[[ "$agent_count" == "22" ]] || fail "expected 22 agent documents, got $agent_count"
+
+assert_contains "$PROJECT/README.md" "# Demo App"
+assert_contains "$PROJECT/docs/00-index.md" "Demo App"
+assert_contains "$PROJECT/AGENTS.md" "Demo App"
+assert_not_contains "$PROJECT/README.md" "{{PROJECT_NAME}}"
+assert_not_contains "$PROJECT/docs/00-index.md" "{{DATE}}"
+
+if grep -rqF '{{' "$PROJECT" --include='*.md'; then
+  fail "unsubstituted {{...}} placeholder left after scaffold"
+fi
+pass "scaffold renders 15 docs + 22 agent docs + checklist"
+
+# ---------------------------------------------------------------------------
+echo "== Scaffold: skip existing and FORCE=1 =="
+echo "custom local edit" >>"$PROJECT/README.md"
+bash "$ROOT/scripts/scaffold.sh" "$PROJECT" "Demo App" >/dev/null
+assert_contains "$PROJECT/README.md" "custom local edit"
+pass "existing files are skipped by default"
+
+FORCE=1 bash "$ROOT/scripts/scaffold.sh" "$PROJECT" "Demo App" >/dev/null
+assert_not_contains "$PROJECT/README.md" "custom local edit"
+assert_contains "$PROJECT/README.md" "# Demo App"
+pass "FORCE=1 overwrites files"
+
+# ---------------------------------------------------------------------------
+echo "== Scaffold: default project name =="
+PROJECT2="$TMP/my-cool-app"
+bash "$ROOT/scripts/scaffold.sh" "$PROJECT2" >/dev/null
+assert_contains "$PROJECT2/docs/00-index.md" "# my-cool-app — Project Index"
+pass "default project name comes from the target directory"
+
+# ---------------------------------------------------------------------------
+echo "== Validate: fresh scaffold fails on placeholders =="
+if bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" >"$TMP/validate-fresh.txt" 2>&1; then
+  fail "validate-docs should fail on a fresh scaffold"
+fi
+grep -q "unresolved placeholder" "$TMP/validate-fresh.txt" || fail "expected placeholder error on fresh scaffold"
+pass "fresh scaffold is rejected"
+
+# ---------------------------------------------------------------------------
+echo "== Validate: filled project passes =="
+fill_placeholders() {
+  find "$1" -type d -name .git -prune -o -type f -name '*.md' -exec \
+    perl -pi -e 's/\{\{PROJECT_NAME\}\}/Demo App/g; s/\{\{DATE\}\}/2026-12-17/g; s/\[Fill(?::[^\]]*)?\]/filled/g; s/\bTODO\b/done/g; s/\bTBD\b/determined/g;' {} +
+}
+
+fill_placeholders "$PROJECT"
+bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" >"$TMP/validate-clean.txt" 2>&1 || {
+  cat "$TMP/validate-clean.txt" >&2
+  fail "validate-docs should pass on a filled scaffold"
+}
+grep -q "Result: PASS" "$TMP/validate-clean.txt" || fail "expected PASS result"
+pass "filled scaffold passes validate-docs"
+
+# ---------------------------------------------------------------------------
+echo "== Validate: error detection =="
+SRS="$PROJECT/docs/03-srs.md"
+cp "$SRS" "$TMP/srs.bak"
+
+echo '- [ ] [Fill: leftover placeholder]' >>"$SRS"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+cp "$TMP/srs.bak" "$SRS"
+pass "leftover [Fill:] placeholder is caught"
+
+echo '```sh' >>"$SRS"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+cp "$TMP/srs.bak" "$SRS"
+pass "unbalanced code fence is caught"
+
+echo '[broken link](missing-doc.md)' >>"$SRS"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+cp "$TMP/srs.bak" "$SRS"
+pass "broken relative Markdown link is caught"
+
+echo '[NEEDS CLARIFICATION: who owns backups?]' >>"$SRS"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+cp "$TMP/srs.bak" "$SRS"
+pass "unresolved [NEEDS CLARIFICATION] is caught"
+
+bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validate-docs should pass again after restoring"
+pass "restored project passes again"
+
+# ---------------------------------------------------------------------------
+echo "== Validate: secrets hygiene =="
+git -C "$PROJECT" init -q
+git -C "$PROJECT" config user.email "test@example.com"
+git -C "$PROJECT" config user.name "Test"
+git -C "$PROJECT" add -A
+touch "$PROJECT/.env"
+git -C "$PROJECT" add -f .env
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+rm -f "$PROJECT/.env"
+git -C "$PROJECT" rm --cached -q .env
+bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validate-docs should pass after untracking .env"
+pass "tracked .env is caught; untracked .env is fine"
+
+# ---------------------------------------------------------------------------
+echo "== Validate: syntax errors exit non-zero =="
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$TMP/does-not-exist" --quiet
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --bogus-flag
+pass "usage errors exit non-zero"
+
+echo
+echo "All smoke tests passed."

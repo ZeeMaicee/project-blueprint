@@ -1,0 +1,39 @@
+# Contributing
+
+Thanks for considering a contribution to Project Blueprint.
+
+## Ways to contribute
+
+- Report bugs or unclear instructions via GitHub issues (use the templates).
+- Propose improvements to templates, references, gates, or scripts.
+- Send focused pull requests; keep unrelated changes in separate PRs.
+
+## Local checks
+
+Requirements: `bash`, `perl`, `git`. Markdown lint additionally needs Node.js/npx.
+
+```sh
+bash -n scripts/scaffold.sh scripts/validate-docs.sh tests/smoke.sh
+bash tests/smoke.sh
+npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
+```
+
+CI runs the same checks (plus ShellCheck on Ubuntu). Run them before opening a PR.
+
+## Editing rules
+
+- **Skill instructions** live in `SKILL.md`; keep it concise and link to `references/` instead of duplicating long content.
+- **Templates** (`references/document-templates/`, `references/vibe-coding/`, `references/checklists/`, `references/scaffold/`) must remain ready to fill: use `[Fill]` / `[Fill: ...]` placeholders, never a bare outline.
+- Keep template headings canonical English; documents can be filled in the user's language.
+- Do not duplicate canonical documents in index files (`02-architecture.md`, `19-deployment.md`).
+- Security hard rules in `references/security-baseline.md` and `references/security-gates.md` are non-negotiable; changes there need a clear rationale.
+- Never commit secrets, `.env` files, or personal data.
+- When generated output changes (scaffold files, script behavior), update `tests/smoke.sh` and run it.
+- Update `CHANGELOG.md` under `[Unreleased]` or the upcoming version.
+
+## Commit and PR style
+
+- Use short, imperative commit subjects (e.g. `Add clarify workflow`, `Fix scaffold FORCE handling`).
+- Keep each commit focused; describe the "why" in the PR body.
+- PRs should state what changed, how it was tested, and any migration impact for existing generated projects.
+- By contributing, you agree that your contributions are licensed under the MIT License (see `LICENSE`).

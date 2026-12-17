@@ -23,10 +23,11 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 
 ## 2. User verification gate (before any code)
 
-- No code is written (Phase 4) until the user has read and signed off on the mandatory documents in `docs/00-index.md` §2.
-- Mandatory before coding: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and this pack's `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`.
+- No code is written (Phase 4) until the user has read and signed off on the mandatory documents in `docs/00-index.md` §2 and Gate 1 passes.
+- Mandatory before coding: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, this pack's `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`, and the reviewer checklist `docs/checklists/requirements.md`.
 - Mandatory before the related stage: `docs/09-uiux-spec.md` (UI phases), `docs/11-test-plan.md` (QA), `docs/12-deployment-plan.md` (deployment / Gate 2).
-- If the user requests changes, update the document, re-confirm, and update the sign-off table.
+- Before sign-off: clarify has resolved every critical `[NEEDS CLARIFICATION]` marker, and the consistency check has zero open CRITICAL/HIGH findings.
+- If the user requests changes, update the document, re-run clarify and the consistency check, re-confirm, and update the sign-off table.
 - Never assume approval. Wait for the user's explicit confirmation.
 
 ## 3. Execution rules
@@ -35,6 +36,9 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - Confirm the user verification sign-off in `docs/00-index.md` §2 is complete before the first phase.
 - Read the active phase file and its acceptance criteria before coding.
 - No scope creep. Record change requests in the phase file and ask the user.
+- While filling documents: never guess a critical requirement (auth, sensitive data, money, compliance, retention, backup/DR). Use `[NEEDS CLARIFICATION: <question>]`; mark non-critical defaults as `[ASSUMPTION: <statement>]`.
+- Phase tasks use the traceable format `T-001 [P] [FR-xx] [path] ...` (see `04-planner-agent.md`). Tests come before implementation; P1/MVP slices come first.
+- Before marking a phase Done, run the converge check (`references/converge.md`): append remaining gaps as `CT-xx` tasks (append-only, never rewrite existing tasks) until the verdict is `Converged`, or the user accepts the remaining items in writing.
 - Update `docs/00-index.md` and `docs/agents/14-project-memory.md` after every phase.
 - Evidence before "done": tests, logs, screenshots, links.
 - Never delete documentation to "clean up".
@@ -70,6 +74,7 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 - [ ] Acceptance criteria pass
 - [ ] Tests pass and new tests added
 - [ ] Security checks for the phase pass
+- [ ] Converge verdict is `Converged` (no open CRITICAL/HIGH/MEDIUM gaps) or remaining items are explicitly accepted by the user in writing
 - [ ] Docs and trackers updated
 - [ ] Evidence recorded
 - [ ] Reporter summary delivered
@@ -78,6 +83,7 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 ## 8. Stop and escalate when
 
 - The user verification sign-off in `docs/00-index.md` §2 is missing
+- An unresolved `[NEEDS CLARIFICATION]` marker affects a critical requirement
 - A destructive or irreversible action is required
 - Production access or credentials are needed
 - A requirement is ambiguous or missing

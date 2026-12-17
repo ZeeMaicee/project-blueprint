@@ -23,6 +23,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
 ## Round 1 — Business and users
 
 ### Q1.1 — Project type
+
 - header: `Project type`
 - question: `What kind of project are we building?`
 - options:
@@ -32,6 +33,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
   - Desktop / CLI — Desktop or command-line tool
 
 ### Q1.2 — Primary users
+
 - header: `Main users`
 - question: `Who are the primary users?`
 - options:
@@ -41,6 +43,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
   - Developers / technical — Technical users via API or SDK
 
 ### Q1.3 — Main problem
+
 - header: `Main goal`
 - question: `What problem should this project solve?`
 - options:
@@ -50,6 +53,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
   - Team collaboration — Coordinate team work and workflows
 
 ### Q1.4 — Target release
+
 - header: `Release target`
 - question: `When is the target for v1?`
 - options:
@@ -59,6 +63,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
   - Over 6 months
 
 ### Q1.5 — Initial scale
+
 - header: `Initial scale`
 - question: `What is the expected initial scale?`
 - options:
@@ -70,6 +75,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
 ## Round 2 — Scope, data, and compliance
 
 ### Q2.1 — Core features (multi-select)
+
 - header: `v1 features`
 - question: `Which features are must-have for v1?`
 - options:
@@ -81,6 +87,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
   - External integrations (payments, etc.)
 
 ### Q2.2 — Sensitive data (multi-select)
+
 - header: `Sensitive data`
 - question: `What sensitive data will be stored?`
 - options:
@@ -90,6 +97,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
   - Health data — Medical records (special-category data)
 
 ### Q2.3 — Compliance (multi-select)
+
 - header: `Compliance`
 - question: `Which compliance requirements apply?`
 - options:
@@ -100,6 +108,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
   - HIPAA
 
 ### Q2.4 — Availability target
+
 - header: `Availability`
 - question: `What uptime target is needed?`
 - options:
@@ -113,6 +122,7 @@ Use this in Phase 0. Ask in the user's language, in rounds of 2–5 questions.
 If the user has no preference, propose one stack based on the project type with a one-line reason per choice and ask for approval via the same question tool.
 
 ### Q3.1 — Frontend
+
 - header: `Frontend`
 - question: `Which frontend stack do you want?`
 - options:
@@ -123,6 +133,7 @@ If the user has no preference, propose one stack based on the project type with 
   - None — API/backend only
 
 ### Q3.2 — Backend
+
 - header: `Backend`
 - question: `Which backend stack do you want?`
 - options:
@@ -133,6 +144,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Bun (Hono)
 
 ### Q3.3 — Database
+
 - header: `Database`
 - question: `Which database engine do you want?`
 - options:
@@ -142,6 +154,7 @@ If the user has no preference, propose one stack based on the project type with 
   - MongoDB
 
 ### Q3.4 — Authentication
+
 - header: `Auth`
 - question: `Which auth approach do you want?`
 - options:
@@ -152,6 +165,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Custom JWT with MFA
 
 ### Q3.5 — Hosting
+
 - header: `Hosting`
 - question: `Where will the app be hosted?`
 - options:
@@ -162,6 +176,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Supabase / Cloudflare
 
 ### Q3.6 — CI/CD
+
 - header: `CI/CD`
 - question: `Which CI/CD platform do you want?`
 - options:
@@ -170,6 +185,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Other / not sure
 
 ### Q3.7 — Observability
+
 - header: `Observability`
 - question: `Which observability setup do you want?`
 - options:
@@ -179,6 +195,7 @@ If the user has no preference, propose one stack based on the project type with 
   - Not sure — propose a default
 
 ### Q3.8 — Backup and DR
+
 - header: `Backup & DR`
 - question: `Which backup and DR setup do you want?`
 - options:
@@ -192,6 +209,7 @@ If the user has no preference, propose one stack based on the project type with 
 Ask after Round 3 (tech stack) and before Round 5 (delivery). See `references/integrations.md` for install steps, prerequisites, and how each skill is used in the workflow.
 
 ### Q4.1 — UI/UX Pro Max (only if the project has a UI)
+
 Ask only when the project type is web, mobile, or desktop with a UI. For API-only or CLI projects, record "Not relevant" in `docs/00-index.md` and skip.
 
 - header: `UI/UX skill`
@@ -202,6 +220,7 @@ Ask only when the project type is web, mobile, or desktop with a UI. For API-onl
   - No — use blueprint templates — Build 09-uiux-spec.md from the built-in template only
 
 ### Q4.2 — Security Audit (always)
+
 - header: `Security audit`
 - question: `Install and use the Cloudflare security-audit skill for security reviews?`
 - options:
@@ -212,6 +231,7 @@ Ask only when the project type is web, mobile, or desktop with a UI. For API-onl
 ## Round 5 — Delivery
 
 ### Q5.1 — Team size
+
 - header: `Team size`
 - question: `How big is the team?`
 - options:
@@ -221,6 +241,7 @@ Ask only when the project type is web, mobile, or desktop with a UI. For API-onl
   - More than 10 people
 
 ### Q5.2 — Repository layout
+
 - header: `Repo layout`
 - question: `Monorepo or separate repositories?`
 - options:
@@ -229,6 +250,7 @@ Ask only when the project type is web, mobile, or desktop with a UI. For API-onl
   - Not sure — propose a default
 
 ### Q5.3 — Environments
+
 - header: `Environments`
 - question: `Which environments do you need?`
 - options:
@@ -237,6 +259,7 @@ Ask only when the project type is web, mobile, or desktop with a UI. For API-onl
   - Dev only for now
 
 ### Q5.4 — Release strategy
+
 - header: `Release`
 - question: `Which release strategy do you prefer?`
 - options:

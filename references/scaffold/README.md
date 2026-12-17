@@ -21,6 +21,7 @@
 |---|---|
 | `docs/00-index.md` | Brief, trackers, gates |
 | `docs/01-brd.md` → `docs/14-drp.md` | Full project documentation |
+| `docs/checklists/requirements.md` | Reviewer-owned requirements-quality checklist |
 | `docs/agents/` | Vibe coding pack: agent roles, workflow, standards |
 | `docs/phases/` | Phase plan and progress |
 
@@ -42,6 +43,8 @@ The user must read and verify these documents before the AI starts coding (see `
 | `docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md` | Agent rules, workflow, phase order |
 
 Before UI phases: `docs/09-uiux-spec.md`. Before QA: `docs/11-test-plan.md`. Before deploy: `docs/12-deployment-plan.md`.
+
+Before sign-off, clarify and consistency checks must be clean (no unresolved critical markers, no open CRITICAL/HIGH findings), and you review the requirements-quality checklist `docs/checklists/requirements.md`. Record decisions and waivers in `docs/00-index.md` §2.3–§2.4.
 
 ## Tech stack
 

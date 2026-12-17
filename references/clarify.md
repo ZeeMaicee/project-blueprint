@@ -1,0 +1,63 @@
+# Clarify — Ambiguity Scan and Targeted Questions
+
+Run after filling the documents (Phase 2) and before the user verification sign-off. The goal is to remove critical ambiguity — not to interrogate the user about trivia.
+
+## Marker semantics
+
+Use three distinct markers while filling documents:
+
+| Marker | Meaning | Resolved by |
+|---|---|---|
+| `[Fill: ...]` | Template placeholder — the agent must replace it while writing the document | Agent |
+| `[NEEDS CLARIFICATION: <question>]` | A critical requirement is unknown, missing, or contradictory; the agent must **not** guess | User (via clarify questions) |
+| `[ASSUMPTION: <statement>]` | A non-critical default the agent chose; the user should confirm or change it | User (during verification) |
+
+**Critical** means it affects auth, authorization, sensitive data, money/payments, compliance, retention/deletion, backup/DR (RTO/RPO), external integrations, or anything a security gate depends on.
+
+Rules:
+
+- Never silently guess a critical item — write `[NEEDS CLARIFICATION: ...]` instead.
+- For non-critical gaps, choose the most reasonable default and mark it `[ASSUMPTION: ...]`.
+- When a marker is resolved, replace it with the answer. Record architectural answers in the `docs/00-index.md` decision log and `docs/agents/14-project-memory.md`.
+- Before user sign-off, unresolved `[NEEDS CLARIFICATION]` markers must be zero, or the user explicitly waives each one and it is rewritten as `[WAIVED: <reason> — approved by <name> on <date>]` and recorded in `docs/00-index.md` §2.4.
+
+## Ambiguity scan
+
+Load the filled documents (progressive disclosure: `00-index`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`, `09-uiux-spec`, `11-test-plan`, `14-drp`). For each category, mark status **Clear / Partial / Missing** internally (do not dump the raw map unless no questions are needed):
+
+| # | Category | What to check |
+|---|---|---|
+| 1 | Functional scope and behavior | Core user goals, success criteria, explicit out-of-scope, roles/personas |
+| 2 | Domain and data model | Entities, attributes, relationships, identity/uniqueness rules, lifecycle/state transitions, data volume/retention |
+| 3 | Interaction and UX flow | Critical journeys, error/empty/loading states, accessibility/localization |
+| 4 | Non-functional quality | Performance (latency/throughput), scalability, availability/RTO/RPO, observability, security/privacy, compliance |
+| 5 | Integration and external dependencies | External APIs, failure modes, import/export formats, protocol/versioning |
+| 6 | Edge cases and failure handling | Negative scenarios, rate limiting/throttling, conflicts/concurrency |
+| 7 | Constraints and tradeoffs | Tech constraints from Round 3, rejected alternatives |
+| 8 | Terminology and consistency | Canonical glossary terms, synonyms/deprecated terms |
+| 9 | Completion signals | Acceptance criteria testability, measurable Definition of Done |
+| 10 | Placeholders and vague words | `TODO`, `TBD`, `[Fill]`, `{{...}}`, vague adjectives ("fast", "secure", "robust", "intuitive", "user-friendly") |
+
+## Questions
+
+- Maximum **5 questions per clarify run** (impact × uncertainty ranking). Ask only what materially changes architecture, data model, security, test design, UX, or operations.
+- Skip anything already answered in discovery or in the documents; skip wording preferences.
+- Use the harness's interactive question tool when available (OpenCode `question`, Claude Code `AskUserQuestion`) so each question appears with selectable options plus a free-text answer. Ask up to 4–5 in one call; without a tool, use a numbered list in chat (one batch).
+- Question quality:
+  - Write a real interrogative ending in `?`, in plain language, self-contained — never a topic label or ID as the question.
+  - Add a one-line "Why it matters" sentence before the options.
+  - Recommend one option with a short reason and mark it "(Recommended)".
+  - Offer 2–5 mutually exclusive options; free text is always allowed.
+  - Accept "yes" / "recommended" as taking the recommendation.
+- Stop when all critical ambiguities are resolved, the user says done, or 5 questions have been asked.
+- Write every answer back into the affected documents (replace markers; update the traceability matrix if a requirement was added or changed). If more than 5 items remain, list them in `docs/00-index.md` as open questions and tell the user.
+
+## Output
+
+- Documents updated; no unresolved `[NEEDS CLARIFICATION]` on critical items.
+- Decisions recorded in `docs/00-index.md` (decision log) and `docs/agents/14-project-memory.md` when architectural.
+- If nothing critical is ambiguous, report "No critical ambiguities found" and continue to the consistency check.
+
+## Handoff
+
+Next: run the consistency check (`references/consistency-check.md`), then ask for user verification (`docs/00-index.md` §2).

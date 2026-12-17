@@ -28,6 +28,7 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
 9. **Optional integrations are opt-in**: ask via the interactive question tool in discovery Round 4, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files.
 10. **User verifies before coding**: after the documents are filled (and the phase plan is ready), present the mandatory verification list in `docs/00-index.md` §2 and wait for the user's explicit sign-off. Never start Phase 4 without it.
+11. **No silent guessing**: while filling documents, mark critical unknowns (auth, sensitive data, money, compliance, retention, backup/DR) with `[NEEDS CLARIFICATION: <question>]` and non-critical defaults with `[ASSUMPTION: <statement>]`. Resolve clarifications before user sign-off; never guess a critical requirement.
 
 ## Workflow
 
@@ -51,7 +52,7 @@ Run the scaffold script from the skill base directory (the base directory is pro
 bash <skill-base-dir>/scripts/scaffold.sh <project-dir> "<Project Name>"
 ```
 
-This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack, `README.md`, `AGENTS.md`, `.env.example`, and `.gitignore`.
+This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack, `docs/checklists/requirements.md`, `README.md`, `AGENTS.md`, `.env.example`, and `.gitignore`.
 
 **Language**: write documents in the user's working language. Template headings are canonical English; translate headings when writing in another language. Keep document codes (BRD, PRD, ...) and filenames unchanged.
 
@@ -63,7 +64,8 @@ Then complete the vibe coding pack in `docs/agents/` using `references/vibe-codi
 
 Rules:
 
-- No `[Fill: ...]` placeholders left behind.
+- Never silently guess a critical requirement. Use the markers from `references/clarify.md`: `[Fill: ...]` (template placeholder to replace), `[NEEDS CLARIFICATION: <question>]` (critical unknown — ask the user, do not guess), `[ASSUMPTION: <statement>]` (non-critical default for the user to confirm).
+- No `[Fill: ...]` placeholders left behind when Phase 2 is done.
 - Cross-reference related documents and keep IDs consistent (`BR-01`, `FR-01`, `TC-01`, ...).
 - DDD must include the ERD (Mermaid) and the normalization rationale.
 - SAD must map the 3-2-1-1-0 backup architecture.
@@ -73,29 +75,44 @@ Rules:
 - Keep `docs/agents/` consistent with the project docs and fill its status tracker.
 - If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If it is not enabled, fill the template from the project brief only.
 
-#### User verification (blocking before coding)
+### Phase 2.5 — Clarify and consistency check
 
-When the documents are filled, stop and ask the user to read and verify the mandatory list in `docs/00-index.md` §2:
+Run both before asking the user to verify anything:
 
-- Before coding: `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`).
-- Before the related stage: `09-uiux-spec.md` (before UI phases), `11-test-plan.md` (before QA), `12-deployment-plan.md` (before deployment / Gate 2).
+1. **Clarify** — follow `references/clarify.md`. Scan the filled documents for ambiguity, ask at most 5 high-impact questions (with the interactive question tool), write the answers back into the documents, and resolve every critical `[NEEDS CLARIFICATION]` marker. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
+2. **Consistency check** — follow `references/consistency-check.md` and run the deterministic validator first:
 
-Present the list with a one-line reason per document, wait for the user's explicit confirmation, and record the sign-off in `docs/00-index.md` §2.3. If the user requests changes, update the documents and re-confirm. Do not start Phase 4 until the pre-coding documents are marked verified.
+   ```sh
+   bash <skill-base-dir>/scripts/validate-docs.sh <project-dir>
+   ```
+
+   Fix CRITICAL/HIGH findings (with user approval) and rerun until the validator reports no `ERROR` and the report has zero open CRITICAL/HIGH findings. Record the report path as Gate 1 evidence (`G1-12`).
+3. Ask the user to review the reviewer-owned checklist `docs/checklists/requirements.md` (`G1-13`). The AI must never tick reviewer checkboxes.
 
 ### Phase 3 — Phase plan
 
-Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Fill the trackers in `docs/00-index.md` and `docs/agents/20-roadmap.md`; the roadmap and phase files must agree.
+Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Use the traceable task format (`T-001 [P] [FR-xx] [path] ...`), tests first, checkpoints per group, and MVP (P1) slices first. Fill the trackers in `docs/00-index.md` and `docs/agents/20-roadmap.md`; the roadmap and phase files must agree.
+
+#### User verification (blocking before coding)
+
+When the documents and phase plan are ready, stop and ask the user to read and verify the mandatory list in `docs/00-index.md` §2:
+
+- Before coding: `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`), and the requirements-quality checklist `docs/checklists/requirements.md`.
+- Before the related stage: `09-uiux-spec.md` (before UI phases), `11-test-plan.md` (before QA), `12-deployment-plan.md` (before deployment / Gate 2).
+
+Confirm the consistency check is clean first. Present the list with a one-line reason per document, wait for the user's explicit confirmation, and record the sign-off in `docs/00-index.md` §2.3 (waivers and resolved clarifications in §2.4). If the user requests changes, update the documents, rerun clarify/consistency checks, and re-confirm. Do not start Phase 4 until the pre-coding documents are marked verified and Gate 1 passes.
 
 ### Phase 4 — Sequential execution
 
 - Execute exactly one phase per iteration, following the agent roles in `docs/agents/03-orchestrator.md` and the loop in `docs/agents/15-workflow.md`.
 - Start only when the previous phase is Done, the plan's acceptance criteria pass, and the user verification checklist in `docs/00-index.md` §2.1 is marked verified.
 - If `ui-ux-pro-max` is enabled, load it for UI phases. If `security-audit` is enabled, use its diff review mode for changes when practical.
+- Before marking a phase Done, run the converge check in `references/converge.md`: assess code, tests, and docs against the phase's intent, append remaining gaps to the phase file as `CT-xx` tasks (append-only), and re-check until the verdict is `Converged` or the user explicitly accepts the remaining items in writing.
 - After each phase: run tests, record evidence, update `docs/00-index.md` and `docs/agents/14-project-memory.md`, summarize the result, and ask to proceed.
 
 ### Phase 5 — Pre-deploy gate
 
-Run Gate 2 in `references/security-gates.md`: reduce attack surface, harden access, visibility & recovery, plus the 3-2-1-1-0 backup design, MFA, account separation, and secret scanning.
+Run Gate 2 in `references/security-gates.md`: reduce attack surface, harden access, visibility & recovery, plus the 3-2-1-1-0 backup design, MFA, account separation, secret scanning, and the final converge verdict across all phases (`VR-11`).
 
 If `security-audit` is enabled, run its audit workflow and attach the report as Gate 2 evidence (fix or explicitly accept critical/high findings). If it cannot run, say so and fall back to the built-in checklist.
 
@@ -131,6 +148,8 @@ Record the evidence in the runbook and DRP.
     ├── 12-deployment-plan.md
     ├── 13-operations-runbook.md
     ├── 14-drp.md
+    ├── checklists/
+    │   └── requirements.md
     ├── agents/
     │   ├── README.md
     │   ├── 00-project-rules.md
@@ -155,13 +174,19 @@ Record the evidence in the runbook and DRP.
 | File | Use |
 |---|---|
 | `references/discovery.md` | Question bank for Phase 0 |
+| `references/clarify.md` | Marker semantics, ambiguity scan, targeted clarify questions (Phase 2.5) |
+| `references/consistency-check.md` | Read-only cross-document analysis report format and severity (Phase 2.5) |
+| `references/converge.md` | Read-only docs ↔ code ↔ tests convergence check with append-only tasks (Phase 4, Gate 2) |
+| `references/checklists/requirements.md` | Reviewer-owned requirements-quality checklist (scaffolded to `docs/checklists/`) |
 | `references/security-baseline.md` | Security rules and architecture requirements |
 | `references/security-gates.md` | Gate 1–3 checklists and evidence |
-| `references/phase-planning.md` | Phase file format and tracker rules |
+| `references/phase-planning.md` | Phase file format, task format, and tracker rules |
 | `references/integrations.md` | Optional `ui-ux-pro-max` and `security-audit` integrations: consent, install, usage |
 | `references/vibe-coding/` | 21 ready-to-fill agent/workflow templates for `docs/agents/` |
 | `references/document-templates/` | 15 ready-to-fill document templates |
+| `scripts/scaffold.sh` | Generate the project documentation scaffold |
+| `scripts/validate-docs.sh` | Deterministic checks: placeholders, fences, links, diagrams, secrets hygiene |
 
 ## Portability
 
-This skill uses only Markdown instructions and a POSIX shell script. It does not depend on harness-specific tools, so it works in any harness that supports Agent Skills (`SKILL.md`).
+This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`) with no harness-specific tools, so it works in any harness that supports Agent Skills (`SKILL.md`).

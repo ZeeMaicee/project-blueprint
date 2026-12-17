@@ -1,19 +1,25 @@
 # Project Blueprint
 
+[![CI](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+English | [Bahasa Indonesia](README.id.md)
+
 A portable Agent Skill that turns a project idea into a documented, secure, sequentially executable plan — **before** code is written.
 
-It generates a complete documentation suite, an `AGENTS.md` for AI agents, and a phased execution plan with mandatory security gates. Works with OpenCode, Claude Code, and any harness that supports the `SKILL.md` format.
+It generates a complete documentation suite, an `AGENTS.md` for AI agents, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. Works with OpenCode, Claude Code, and any harness that supports the `SKILL.md` format.
 
 ## What it does
 
 | Phase | Output |
 |---|---|
 | 0. Discovery | Project brief, confirmed tech stack, constraints, compliance |
-| 1. Scaffold | `docs/` skeleton, `AGENTS.md`, `.env.example`, `.gitignore` |
-| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with user verification checklist |
-| 3. Phase plan | Numbered phase files with tasks, acceptance criteria, security checks |
-| 4. Execution | One phase at a time, verified before the next |
-| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery |
+| 1. Scaffold | `docs/` skeleton, checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with marker discipline (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`) |
+| 2.5. Clarify & consistency check | Up to 5 targeted clarify questions, deterministic `validate-docs.sh`, read-only consistency report, reviewer requirements checklist |
+| 3. Phase plan | Numbered phase files with traceable tasks (`T-001 [P] [FR-xx] [path]`), tests-first order, checkpoints, MVP-first slices |
+| 4. Execution | One phase at a time; converge check appends remaining gaps as `CT-xx` tasks before a phase is Done |
+| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict |
 | 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified |
 
 ## Generated documents
@@ -35,6 +41,8 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, and a
 | 12 | Deployment Plan | `12-deployment-plan.md` |
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
+
+Scaffold also creates the reviewer-owned requirements-quality checklist at `docs/checklists/requirements.md`.
 
 ## Vibe coding pack
 
@@ -67,18 +75,34 @@ Generated into `docs/agents/` alongside the project documents. It keeps multi-ag
 
 `agents/02-architecture.md` and `agents/19-deployment.md` are indexes that point to the canonical `04-sad.md`/`05-hld.md` and `12-deployment-plan.md`, so content is not duplicated.
 
+## Quality workflow
+
+Three checks run before code is written and before a phase is called done:
+
+- **Marker discipline** — `[Fill: ...]` is a placeholder to replace, `[NEEDS CLARIFICATION: <question>]` marks a critical unknown the AI must not guess, `[ASSUMPTION: <statement>]` marks a non-critical default. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
+- **Clarify** — scans the filled documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options, then writes the answers back.
+- **Consistency check** — `scripts/validate-docs.sh` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, relative Markdown links, and `.env` hygiene. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
+- **Converge** — before a phase is marked Done (and once more before Gate 2), compares code, tests, and docs with the phase intent and appends remaining gaps as `CT-xx` tasks. Existing tasks are never rewritten.
+
+```sh
+# Deterministic document checks on a generated project
+bash scripts/validate-docs.sh /path/to/project
+```
+
+See [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/converge.md`](references/converge.md), and [`references/checklists/requirements.md`](references/checklists/requirements.md).
+
 ## User verification before coding
 
-The generated project includes a verification checklist in `docs/00-index.md` §2 (also echoed in `README.md`, `AGENTS.md`, and a banner on each key document). The AI must stop and ask the user to read and sign off before writing code.
+The generated project includes a verification checklist in `docs/00-index.md` §2 (also echoed in `README.md`, `AGENTS.md`, and a banner on each key document), plus the reviewer-owned checklist `docs/checklists/requirements.md`. The AI must stop and ask the user to read and sign off before writing code.
 
 | When | Documents the user must verify |
 |---|---|
-| Before coding (mandatory) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md` |
+| Before coding (mandatory) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, and the checklist `docs/checklists/requirements.md` |
 | Before UI phases | `09-uiux-spec.md` |
 | Before QA | `11-test-plan.md` |
 | Before deploy (Gate 2) | `12-deployment-plan.md` |
 
-Sign-off is recorded in `docs/00-index.md` §2.3. If the user requests changes, the documents are updated and re-confirmed. Gate 1 (`G1-11`) and Gate 2 (`VR-10`) check this sign-off.
+Sign-off is recorded in `docs/00-index.md` §2.3; waivers are recorded in §2.4. If the user requests changes, the documents are updated, re-checked, and re-confirmed. Gate 1 checks this sign-off (`G1-11`), the consistency check (`G1-12`), and the requirements checklist (`G1-13`); Gate 2 checks the deployment sign-off (`VR-10`) and the converge verdict (`VR-11`).
 
 ## Security built in
 
@@ -136,7 +160,7 @@ git clone https://github.com/ZeeMaicee/project-blueprint.git \
 
 ### Other harnesses
 
-Copy this folder into the harness skills directory (any harness that supports `SKILL.md` with YAML frontmatter). No runtime dependencies beyond `bash` and `perl` for the scaffold script.
+Copy this folder into the harness skills directory (any harness that supports `SKILL.md` with YAML frontmatter). No runtime dependencies beyond `bash` and `perl` for the scaffold and validator scripts.
 
 ## Usage
 
@@ -159,15 +183,29 @@ bash scripts/scaffold.sh /path/to/project "My Project"
 project-blueprint/
 ├── SKILL.md
 ├── README.md
+├── README.id.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
 ├── LICENSE
+├── .github/
+│   └── workflows/ci.yml
 ├── scripts/
-│   └── scaffold.sh
+│   ├── scaffold.sh
+│   └── validate-docs.sh
+├── tests/
+│   └── smoke.sh
 └── references/
     ├── discovery.md
+    ├── clarify.md
+    ├── consistency-check.md
+    ├── converge.md
     ├── security-baseline.md
     ├── security-gates.md
     ├── phase-planning.md
     ├── integrations.md
+    ├── checklists/
+    │   └── requirements.md
     ├── vibe-coding/
     │   ├── README.md
     │   └── 00-project-rules.md ... 20-roadmap.md
@@ -181,10 +219,26 @@ project-blueprint/
         └── 01-brd.md ... 14-drp.md
 ```
 
+## Development
+
+```sh
+# Syntax check
+bash -n scripts/scaffold.sh scripts/validate-docs.sh tests/smoke.sh
+
+# Smoke tests (scaffold + validator, needs bash, perl, git)
+bash tests/smoke.sh
+
+# Markdown lint (optional locally, enforced in CI)
+npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
+```
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution rules and [`CHANGELOG.md`](CHANGELOG.md) for release history.
+
 ## Requirements
 
 - `bash`
 - `perl` (preinstalled on macOS and most Linux distributions)
+- `git` for the tracked-secrets check in `validate-docs.sh`
 
 ## License
 
