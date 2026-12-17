@@ -2,7 +2,7 @@
 
 Use this in Phase 0. Ask in the user's language, in rounds that fit the portable question contract in `references/question-tools.md`.
 
-**Opening hint:** at the start of discovery, tell the user once (in their language) that they can reply `default` at any round to accept the recommended options for that round, or `default for the rest` to accept them for all remaining rounds. For Indonesian, for example: "Kapan aja kamu bisa balas `default` untuk pakai rekomendasi di round ini, atau `default untuk sisanya` untuk semua round berikutnya." Questions without a recommended option (for example sensitive data, compliance, timeline, or deploy target) still need their explicit answer.
+**Opening hint:** at the start of discovery, tell the user once (in their language) that they can reply `default` at any round to accept the recommended options for that round, or `default for the rest` to accept them for all remaining rounds. For Indonesian, for example: "Kapan aja kamu bisa balas `default` untuk pakai rekomendasi di round ini, atau `default untuk sisanya` untuk semua round berikutnya." Questions without a recommended option (for example existing design/docs/code, sensitive data, compliance, timeline, or deploy target) still need their explicit answer.
 
 ## How to ask
 
@@ -65,6 +65,47 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
   - `Small (< 100)` — Fewer than 100 users at launch.
   - `Medium (100–10,000)` — Hundreds to ten thousand users at launch.
   - `Large (10,000+)` — More than ten thousand users at launch.
+
+## Round 1C — Existing design, documents, and code
+
+Ask these three questions explicitly: they describe what already exists, so none has a `(Recommended)` option and the `default` fast path never answers them. They make the skill work for brownfield projects and for projects whose design is already done.
+
+### Q1.6 — Existing design assets (multi-select)
+
+- header: `Designs`
+- question: `Which design or brand assets already exist?`
+- options:
+  - `None — new design` — No screen designs, design system, or brand assets yet.
+  - `Screen designs or mockups` — Figma, wireframes, prototypes, or screenshots of existing screens.
+  - `Design system or brand` — Logo, colors, fonts, tokens, or an existing component library.
+
+### Q1.7 — Existing documents and architecture (multi-select)
+
+- header: `Prior docs`
+- question: `Which project documents or architecture already exist?`
+- options:
+  - `None — new documents` — No architecture, database, API, or business docs yet.
+  - `Architecture or system design` — Diagrams, module breakdowns, or decided tech stack notes.
+  - `Data model or endpoints` — Existing database schema, entity-relationship diagram, or API contract.
+  - `Business or product docs` — Existing business case, product requirements, or requirement notes.
+
+### Q1.8 — Existing code or repository
+
+- header: `Codebase`
+- question: `Is there existing code or a repository to extend?`
+- options:
+  - `No — new repository` — Start a new codebase from scratch.
+  - `Yes — existing repository` — Extend or refactor a codebase that already exists.
+  - `Yes — prototype only` — Reference a throwaway prototype or partial code.
+
+**Collect existing assets before Round 2:** ask the user for links, exports, or file paths (Figma or screenshots, design tokens or brand guide, existing BRD/PRD/ERD/architecture/API documents, repository URL or local path). If the user shares local files, copy design references into `docs/design/` only with their consent; never commit secrets, customer data, or PII. Record every source in the Project brief rows `Design source` and `Existing docs & code` (or `None — new design` / `None — new project`), and list design sources in `09-uiux-spec.md` §9.
+
+Existing assets are **source of truth** inputs:
+
+- Read existing design and documents before asking questions they already answer; confirm the summary with the user instead of re-asking.
+- Existing screen designs, design systems, and brand assets must not be redesigned or replaced. Extract their tokens, typography, components, and brand assets into `09-uiux-spec.md` §10–§14; record contrast or accessibility problems as findings and `[NEEDS CLARIFICATION]` / open questions.
+- For Q4.1, when screen designs or a design system/brand exist, use the existing-design variant described there (`No, skip` recommended).
+- Existing architecture, schema, API contracts, and code become the as-is baseline (`04-sad.md` §1.1, `07-ddd.md`, `08-api-spec.md`, `11-test-plan.md` §1.1). Do not rewrite them from scratch without explicit user approval.
 
 ## Round 2A — Scope, data, and compliance
 
@@ -206,6 +247,8 @@ Ask after the tech stack rounds and before delivery. See `references/integration
   - `Yes, already installed` — Verify the existing installation and use it as-is.
   - `No, skip` — Build 09-uiux-spec.md from the built-in template only.
 
+**Existing-design variant (Q1.6 is `Screen designs or mockups` or `Design system or brand`):** move `No, skip` first and mark it `(Recommended)` with the description `Keep the existing design as source of truth; build 09-uiux-spec.md from it.` If the user still chooses an install option, use `ui-ux-pro-max` only for UX, accessibility, and stack guidance — never to replace the existing design system or brand. Record the choice in the Integrations table (`Skipped — existing design` when skipped for this reason).
+
 ### Q4.2 — Security Audit (always)
 
 - header: `Security`
@@ -306,7 +349,7 @@ Ask in normal chat (free-form):
 
 ## Output
 
-Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table and the Integrations table (status of `ui-ux-pro-max` and `security-audit`). Record the Round 5C–5D answers in the brief's Web presence, Primary conversion goal, Contact channel, and Analytics rows (or "N/A — no web UI") and use them to fill `09-uiux-spec.md` §4–§6 and §14–§15, `03-srs.md` NFR-13–NFR-16, and `11-test-plan.md` §9, then confirm the summary with the user before scaffolding.
+Record all answers in the "Project brief" section of `docs/00-index.md`, including the tech stack decision table and the Integrations table (status of `ui-ux-pro-max` and `security-audit`). Record the Round 1C answers in the brief's `Design source` and `Existing docs & code` rows and in the scope boundaries (§1.1), and use them to fill the as-is baseline sections (`04-sad.md` §1.1, `09-uiux-spec.md` §9–§14, `11-test-plan.md` §1.1) — or write `None — new design` / `None — new project`. Record the Round 5C–5D answers in the brief's Web presence, Primary conversion goal, Contact channel, and Analytics rows (or "N/A — no web UI") and use them to fill `09-uiux-spec.md` §4–§6 and §14–§15, `03-srs.md` NFR-13–NFR-16, and `11-test-plan.md` §9, then confirm the summary with the user before scaffolding.
 
 ## Tech stack decision table
 

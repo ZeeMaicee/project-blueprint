@@ -18,8 +18,11 @@ All planning and design documents live in `docs/`. Read them in order before cod
 6. `docs/agents/20-roadmap.md` — milestones and phase mapping
 7. `docs/phases/` — the active phase and its acceptance criteria
 8. `docs/checklists/` — requirements quality, pre-execution readiness, and (for web UIs) web launch checks
+9. `docs/design/` — existing design references (mockups, screenshots, tokens, brand guide), when present
 
 If code and docs disagree, stop and ask the user which one is correct. Do not silently pick one.
+
+Existing screen designs, design systems, brand guidelines, architecture documents, and untouched code paths recorded in `docs/00-index.md` §1.1 are source of truth references. Read and follow them; do not redesign, replace, or rewrite them from scratch without explicit user approval.
 
 ## Scope boundaries
 
@@ -120,5 +123,6 @@ Before coding starts, the user must read and verify the mandatory documents list
 - Do not delete documentation to "clean up".
 - Do not run destructive database commands without a verified backup.
 - Do not write code outside the scope contract or start Phase 4 without `G1-14`.
+- Do not redesign or replace an existing design, design system, or brand, or rewrite existing code from scratch, without explicit user approval.
 - Do not deploy a web UI while applicable `docs/checklists/web-launch.md` items fail (`WR-01`).
 - Do not store secrets, tokens, credentials, PII, or customer data in project memory.

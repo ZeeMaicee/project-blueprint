@@ -58,6 +58,12 @@ grep -q "default untuk sisanya" "$ROOT/references/question-tools.md" || fail "qu
 grep -q "default untuk sisanya" "$ROOT/SKILL.md" || fail "SKILL.md should include the Indonesian default fast-path hint"
 pass "fast path supports per-round and remaining-round defaults in English and Indonesian (no extra options)"
 
+grep -q "Round 1C — Existing design, documents, and code" "$ROOT/references/discovery.md" || fail "discovery should include Round 1C for existing assets"
+grep -q "Q1.6 — Existing design assets" "$ROOT/references/discovery.md" || fail "discovery should ask about existing design assets"
+grep -q "Q1.7 — Existing documents and architecture" "$ROOT/references/discovery.md" || fail "discovery should ask about existing documents and architecture"
+grep -q "Q1.8 — Existing code or repository" "$ROOT/references/discovery.md" || fail "discovery should ask about existing code or a repository"
+pass "discovery Round 1C covers existing design, documents, and code"
+
 # ---------------------------------------------------------------------------
 echo "== Landing site: SEO and static assets =="
 if ! perl "$ROOT/tests/check-site.pl" "$ROOT/site" >"$TMP/site.txt" 2>&1; then
@@ -132,6 +138,7 @@ assert_file "$PROJECT/docs/checklists/requirements.md"
 assert_file "$PROJECT/docs/checklists/pre-execution.md"
 assert_file "$PROJECT/docs/checklists/web-launch.md"
 assert_file "$PROJECT/docs/phases/.gitkeep"
+assert_file "$PROJECT/docs/design/.gitkeep"
 
 doc_count="$(find "$PROJECT/docs" -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')"
 [[ "$doc_count" == "15" ]] || fail "expected 15 project documents, got $doc_count"
@@ -144,6 +151,11 @@ assert_contains "$PROJECT/AGENTS.md" "Scope boundaries"
 assert_contains "$PROJECT/AGENTS.md" "Before you write code"
 assert_contains "$PROJECT/docs/00-index.md" "Scope boundaries"
 assert_contains "$PROJECT/docs/00-index.md" "Execution readiness"
+assert_contains "$PROJECT/docs/00-index.md" "Design source"
+assert_contains "$PROJECT/docs/00-index.md" "Existing docs & code"
+assert_contains "$PROJECT/docs/04-sad.md" "Current state (as-is baseline)"
+assert_contains "$PROJECT/docs/09-uiux-spec.md" "Design sources and wireframes"
+assert_contains "$PROJECT/docs/11-test-plan.md" "Existing test baseline"
 assert_contains "$PROJECT/docs/agents/14-project-memory.md" "Session handoff log"
 assert_contains "$PROJECT/docs/checklists/pre-execution.md" "G1-14"
 assert_contains "$PROJECT/docs/checklists/web-launch.md" "WR-01"
@@ -157,14 +169,19 @@ assert_not_contains "$PROJECT/docs/00-index.md" "{{DATE}}"
 if grep -rqF '{{' "$PROJECT" --include='*.md'; then
   fail "unsubstituted {{...}} placeholder left after scaffold"
 fi
-pass "scaffold renders 15 docs + 22 agent docs + 3 checklists"
+pass "scaffold renders 15 docs + 22 agent docs + 3 checklists + design folder"
 
 # ---------------------------------------------------------------------------
 echo "== Scaffold: skip existing and FORCE=1 =="
+mkdir -p "$PROJECT/docs/design" "$PROJECT/src"
+printf 'existing mockup reference\n' >"$PROJECT/docs/design/home.txt"
+printf 'console.log("existing app");\n' >"$PROJECT/src/app.js"
 echo "custom local edit" >>"$PROJECT/README.md"
 bash "$ROOT/scripts/scaffold.sh" "$PROJECT" "Demo App" >/dev/null
 assert_contains "$PROJECT/README.md" "custom local edit"
-pass "existing files are skipped by default"
+assert_contains "$PROJECT/docs/design/home.txt" "existing mockup reference"
+assert_contains "$PROJECT/src/app.js" 'console.log("existing app");'
+pass "existing files, design references, and code are preserved by default (brownfield-safe)"
 
 FORCE=1 bash "$ROOT/scripts/scaffold.sh" "$PROJECT" "Demo App" >/dev/null
 assert_not_contains "$PROJECT/README.md" "custom local edit"
@@ -242,6 +259,13 @@ perl -ni -e 'print unless /^## 14\. SEO, share metadata and branding/' "$UIUX"
 expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
 cp "$TMP/uiux.bak" "$UIUX"
 pass "missing web launch anchor in the UI/UX spec is caught"
+
+SAD="$PROJECT/docs/04-sad.md"
+cp "$SAD" "$TMP/sad.bak"
+perl -ni -e 'print unless /^### 1\.1 Current state \(as-is baseline\)/' "$SAD"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+cp "$TMP/sad.bak" "$SAD"
+pass "missing as-is baseline anchor in the SAD is caught"
 
 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validate-docs should pass again after restoring"
 pass "restored project passes again"

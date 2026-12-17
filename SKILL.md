@@ -1,6 +1,6 @@
 ---
 name: Project Blueprint
-description: Bootstrap a new software project with a complete documentation suite (BRD, PRD, SRS, SAD, HLD, LLD, DDD/ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, DRP), an AGENTS.md, a vibe-coding agent pack (orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter, workflow, standards, roadmap), and a sequential phase plan with mandatory security gates (3-2-1-1-0 backups, MFA, separated service/user accounts, secrets hygiene, reduce attack surface, harden access, visibility & recovery). Use when starting a new project or repository, generating project documentation, planning development phases, setting up agent workflows for vibe coding, or verifying deploy readiness. Gunakan juga saat memulai proyek baru, membuat PRD/ERD/arsitektur, atau menyiapkan inisialisasi proyek.
+description: Bootstrap a new software project or extend an existing one with a complete documentation suite (BRD, PRD, SRS, SAD, HLD, LLD, DDD/ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, DRP), an AGENTS.md, a vibe-coding agent pack (orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter, workflow, standards, roadmap), and a sequential phase plan with mandatory security gates (3-2-1-1-0 backups, MFA, separated service/user accounts, secrets hygiene, reduce attack surface, harden access, visibility & recovery). Use when starting a new project or repository, extending an existing repository, starting from an existing screen design, design system, brand, or architecture documents (brownfield), generating project documentation, planning development phases, setting up agent workflows for vibe coding, or verifying deploy readiness. Gunakan juga saat memulai proyek baru atau mengembangkan proyek yang sudah ada (desain, design system, brand, dokumen arsitektur, atau repo sudah tersedia), membuat PRD/ERD/arsitektur, atau menyiapkan inisialisasi proyek.
 ---
 
 # Project Blueprint
@@ -9,7 +9,8 @@ Turn a project idea into a documented, secure, sequentially executable plan befo
 
 ## When to use
 
-- Starting a new project or repository (web app, API, mobile, CLI, data).
+- Starting a new project or repository, or extending an existing one (web app, API, mobile, CLI, data).
+- The project already has a screen design, mockup, design system, brand guideline, architecture documents, or an existing codebase (brownfield) that must be documented and extended instead of rebuilt.
 - The user asks for BRD, PRD, SRS, SAD, HLD, LLD, DDD, ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, or DRP.
 - The user asks to break development into phases or to execute a phase plan.
 - The user asks to verify deploy readiness or the security posture of a project.
@@ -26,13 +27,14 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 6. **Database**: normalize to 3NF minimum (BCNF where practical). Any denormalization must be documented with a reason.
 7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes.
 8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
-9. **Optional integrations are opt-in**: ask via the interactive question tool (or its plain-text fallback) in discovery Round 4, following `references/question-tools.md`, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files.
+9. **Optional integrations are opt-in**: ask via the interactive question tool (or its plain-text fallback) in discovery Round 4, following `references/question-tools.md`, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files. When screen designs or a design system/brand already exist, recommend `No, skip` for `ui-ux-pro-max`; if installed anyway, use it only for UX, accessibility, and stack guidance — never to replace the existing visual design.
 10. **User verifies before coding**: after the documents are filled (and the phase plan is ready), present the mandatory verification list in `docs/00-index.md` §2 and wait for the user's explicit sign-off. Never start Phase 4 without it.
 11. **No silent guessing**: while filling documents, mark critical unknowns (auth, sensitive data, money, compliance, retention, backup/DR) with `[NEEDS CLARIFICATION: <question>]` and non-critical defaults with `[ASSUMPTION: <statement>]`. Resolve clarifications before user sign-off; never guess a critical requirement.
 12. **Scope guard**: the agent-facing scope contract lives in `docs/00-index.md` §1.1 (allowed paths, forbidden actions, approved dependencies). No code outside the approved scope; out-of-scope work becomes a `CR-xx` change request that needs user approval. See `references/scope-guard.md`.
 13. **Execution readiness**: no Phase 4 work until `docs/checklists/pre-execution.md` is complete with evidence, the active phase passes the Definition of Ready, the preflight passes, and the user confirms `G1-14`. A checklist is not a substitute for user sign-off.
 14. **Project memory**: read `docs/agents/14-project-memory.md` at the start of every session/phase and write a session handoff before ending one. Append-only, evidence-linked, no secrets or PII. See `references/memory-protocol.md`.
 15. **Web launch readiness (projects with a web UI)**: define page goals/CTAs, contact, forms, privacy policy, SEO/share metadata, analytics, and compatibility requirements in the docs (`G1-15`), then pass `docs/checklists/web-launch.md` (`WL-01`–`WL-20`) with evidence before deploy (`WR-01`) and re-check live items after deploy (`PD-09`). Failing applicable items block deployment. Projects without a web UI record `N/A — no web UI`. See `references/checklists/web-launch.md`.
+16. **Existing assets are source of truth**: when a design, design system/brand, architecture document, or repository already exists, read it and record it before proposing changes. Existing design files, reference documents, and untouched code paths are read-only unless the scope contract allows edits. Never redesign, overwrite, or rewrite existing assets from scratch without the user's explicit approval; record conflicts, accessibility problems, and undocumented parts as findings or `[NEEDS CLARIFICATION]`, not silent changes.
 
 ## Workflow
 
@@ -40,13 +42,15 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 
 Ask, do not assume. Use the question bank and option lists in `references/discovery.md`.
 
-**How to ask**: use the harness's structured question tool when available (OpenCode `question`, Claude Code `AskUserQuestion`, Codex `request_user_input`, Antigravity `ask_question`, Gemini CLI `ask_user`, GitHub Copilot `askQuestions`, Cursor `AskQuestion`, or another multiple-choice prompt) so questions appear as selectable options with a free-text answer always available. Follow the portable contract in `references/question-tools.md`: at most 3 questions per call, header ≤12 characters, 2–3 options (2–4 for multi-select), recommended option first. `references/discovery.md` already splits the rounds into batches of at most 3 questions (Rounds 1A–5D; Rounds 5C–5D cover web visibility, conversion, contact, and analytics and are asked only for projects with a web UI), translated into the user's language; wait for each batch before sending the next. If the tool is missing, disabled, fails, or returns an auto-skipped answer, ask the same batch as a plain-text numbered list. Tell the user once at the start, in their language, that they can reply `default` for the recommended options in the current round or `default for the rest` for all remaining rounds (for Indonesian: `default` / `default untuk sisanya`; `rekomendasi` is also accepted); questions without a recommended option (for example sensitive data, compliance, timeline, or deploy target) still need an explicit answer.
+**How to ask**: use the harness's structured question tool when available (OpenCode `question`, Claude Code `AskUserQuestion`, Codex `request_user_input`, Antigravity `ask_question`, Gemini CLI `ask_user`, GitHub Copilot `askQuestions`, Cursor `AskQuestion`, or another multiple-choice prompt) so questions appear as selectable options with a free-text answer always available. Follow the portable contract in `references/question-tools.md`: at most 3 questions per call, header ≤12 characters, 2–3 options (2–4 for multi-select), recommended option first. `references/discovery.md` already splits the rounds into batches of at most 3 questions (Rounds 1A–5D; Rounds 5C–5D cover web visibility, conversion, contact, and analytics and are asked only for projects with a web UI), translated into the user's language; wait for each batch before sending the next. If the tool is missing, disabled, fails, or returns an auto-skipped answer, ask the same batch as a plain-text numbered list. Tell the user once at the start, in their language, that they can reply `default` for the recommended options in the current round or `default for the rest` for all remaining rounds (for Indonesian: `default` / `default untuk sisanya`; `rekomendasi` is also accepted); questions without a recommended option (for example existing design/docs/code, sensitive data, compliance, timeline, or deploy target) still need an explicit answer.
 
-In Round 4 (after the tech stack rounds, before delivery), ask in one call (2 questions) whether to install and use the optional `ui-ux-pro-max` (only if the project has a UI) and `security-audit` skills — see `references/integrations.md`. Install only when the user agrees, then record the choices in the "Integrations" table of `docs/00-index.md`.
+Round 1C asks what already exists — design or brand assets, documents or architecture, and code or repository. None of those questions has a recommended option, so ask them explicitly. When assets exist, ask the user for links, exports, or file paths before Round 2; record the sources in the Project brief (`Design source`, `Existing docs & code`) and in `09-uiux-spec.md` §9. Treat them as source of truth: read them before asking questions they already answer, confirm the summary with the user, copy shared local design references into `docs/design/` only with consent, and never commit secrets, customer data, or PII.
 
-Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, integrations, **tech stack** (frontend, backend, database, hosting, CI/CD, auth), and for web UIs the web visibility, primary conversion goal, contact channel, and analytics choice.
+In Round 4 (after the tech stack rounds, before delivery), ask in one call (2 questions) whether to install and use the optional `ui-ux-pro-max` (only if the project has a UI) and `security-audit` skills — see `references/integrations.md`. If screen designs or a design system/brand already exist, present Q4.1 with the existing-design variant from `references/discovery.md` (`No, skip` recommended; `ui-ux-pro-max` must never replace the existing visual design). Install only when the user agrees, then record the choices in the "Integrations" table of `docs/00-index.md`.
 
-Do not scaffold until the user answers or explicitly accepts proposed defaults. Record the answers in the "Project brief" section of `docs/00-index.md`.
+Confirm: business goals, users, features, sensitive data, scale, timeline, deploy target, compliance, integrations, **existing assets** (design, documents/architecture, code/repository — or none), **tech stack** (frontend, backend, database, hosting, CI/CD, auth), and for web UIs the web visibility, primary conversion goal, contact channel, and analytics choice.
+
+Do not scaffold until the user answers or explicitly accepts proposed defaults. Record the answers in the "Project brief" section of `docs/00-index.md` and the as-is baseline sections (`04-sad.md` §1.1, `09-uiux-spec.md` §9, `11-test-plan.md` §1.1).
 
 ### Phase 1 — Scaffold
 
@@ -56,7 +60,9 @@ Run the scaffold script from the skill base directory (the base directory is pro
 bash <skill-base-dir>/scripts/scaffold.sh <project-dir> "<Project Name>"
 ```
 
-This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack, `docs/checklists/requirements.md`, `docs/checklists/pre-execution.md`, `docs/checklists/web-launch.md`, `README.md`, `AGENTS.md`, `.env.example`, and `.gitignore`.
+This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack, `docs/checklists/requirements.md`, `docs/checklists/pre-execution.md`, `docs/checklists/web-launch.md`, `docs/design/` (optional existing-design references), `README.md`, `AGENTS.md`, `.env.example`, and `.gitignore`.
+
+**Existing repository (brownfield)**: run the scaffold from the existing repository root. Existing files are skipped by default and never overwritten; `FORCE=1` overwrites them, so use it only with the user's explicit approval. Map existing documents into the blueprint structure instead of duplicating them, keep existing design references in `docs/design/` or link them from `09-uiux-spec.md` §9, and preserve the project's existing README and agent instructions.
 
 **Language**: write documents in the user's working language. Template headings are canonical English; translate headings when writing in another language. Keep document codes (BRD, PRD, ...) and filenames unchanged.
 
@@ -77,8 +83,10 @@ Rules:
 - Security requirements belong in SRS and SAD, not only in the gate checklist.
 - The 14 project documents remain the canonical source. `docs/agents/02-architecture.md` and `docs/agents/19-deployment.md` are indexes/pointers to the canonical docs — do not duplicate their content.
 - Keep `docs/agents/` consistent with the project docs and fill its status tracker.
-- Fill `docs/00-index.md` §1.1 scope boundaries from the BRD/PRD and the discovery answers, and create the initial entries in `docs/agents/14-project-memory.md` (project invariants, first ADRs, glossary, constraints, initial handoff) following `references/memory-protocol.md`.
-- If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If it is not enabled, fill the template from the project brief only.
+- Fill `docs/00-index.md` §1.1 scope boundaries from the BRD/PRD and the discovery answers, and create the initial entries in `docs/agents/14-project-memory.md` (project invariants, first ADRs, existing-asset sources and baseline test result, glossary, constraints, initial handoff) following `references/memory-protocol.md`.
+- **Existing design (source of truth):** if Round 1C reports screen designs or a design system/brand, read the sources listed in `09-uiux-spec.md` §9 and extract them instead of inventing: tokens, typography, spacing, components, and brand assets go into §10–§14 with the source recorded; reuse existing components and tokens. Do not redesign, restyle, or replace the existing design without explicit user approval. Measure contrast and accessibility as found; record failures and gaps as findings with an owner in §17 or as `[NEEDS CLARIFICATION]` — not silent fixes.
+- **Existing docs, architecture, and code:** fill `04-sad.md` §1.1 (as-is baseline) from the sources, record the current stack and components, existing ERD/schema (`07-ddd.md`), existing API contracts (`08-api-spec.md`), and the baseline test/build result (`11-test-plan.md` §1.1). Mark new or changed parts as to-be, list conflicts or undocumented parts as `[NEEDS CLARIFICATION]`, and list existing paths in the scope contract (`00-index.md` §1.1) as read-only unless the active phase edits them. Do not rewrite working code, schemas, or docs from scratch without explicit approval.
+- If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If the project already has a design or brand, use it only for UX, accessibility, and stack guidance and keep the existing design as source of truth. If it is not enabled, fill the template from the project brief and existing design sources only.
 - For web UIs, fill `09-uiux-spec.md` §4–§6 and §10–§15 (page goals/CTAs, contact and trust proof, forms and confirmation, contrast, mobile real-device rules, SEO/share metadata, analytics), `02-prd.md` §10 (conversion goal, contact channels, social proof sources), `03-srs.md` NFR-13–NFR-16, `11-test-plan.md` §9 (compatibility matrix and web launch tests), and `12-deployment-plan.md` §10 from the discovery answers. Otherwise record `N/A — no web UI`.
 
 ### Phase 2.5 — Clarify and consistency check
@@ -121,7 +129,7 @@ Then complete execution readiness:
 - Execute exactly one phase per iteration, following the agent roles in `docs/agents/03-orchestrator.md` and the loop in `docs/agents/15-workflow.md`.
 - Start only when the previous phase is Done, the plan's acceptance criteria pass, the user verification checklist in `docs/00-index.md` §2.1 is marked verified, and `G1-14` is confirmed.
 - Enforce the scope contract (`docs/00-index.md` §1.1). Stop out-of-scope work, record a `CR-xx`, and ask the user.
-- If `ui-ux-pro-max` is enabled, load it for UI phases. If `security-audit` is enabled, use its diff review mode for changes when practical.
+- If `ui-ux-pro-max` is enabled, load it for UI phases. When a design already exists, use it only for UX, accessibility, and stack guidance and keep the existing design as source of truth. If `security-audit` is enabled, use its diff review mode for changes when practical.
 - Before marking a phase Done, run the converge check in `references/converge.md`: assess code, tests, and docs against the phase's intent, append remaining gaps to the phase file as `CT-xx` tasks (append-only), and re-check until the verdict is `Converged` or the user explicitly accepts the remaining items in writing.
 - After each phase: run tests, update `docs/checklists/web-launch.md` evidence for touched web pages (or `N/A — no web UI`), record evidence, update `docs/00-index.md` and `docs/agents/14-project-memory.md` (decisions, lessons, session handoff), summarize the result, and ask to proceed.
 
@@ -169,6 +177,8 @@ Record the evidence in the runbook and DRP.
     │   ├── requirements.md
     │   ├── pre-execution.md
     │   └── web-launch.md
+    ├── design/
+    │   └── .gitkeep            # optional existing-design references (Figma exports, screenshots, tokens)
     ├── agents/
     │   ├── README.md
     │   ├── 00-project-rules.md

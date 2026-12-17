@@ -16,6 +16,8 @@
 | Target users | [Fill: roles/personas] |
 | Core value | [Fill: one sentence] |
 | Tech stack | [Fill: FE / BE / DB / hosting / CI/CD / auth] |
+| Design source | [Fill: link or path to Figma, mockups, screenshots, design tokens, brand guide, or "None — new design"] |
+| Existing docs & code | [Fill: links/paths to existing architecture, ERD, API spec, BRD/PRD, repository, or "None — new project"] |
 | Deploy target | [Fill: cloud/provider/region] |
 | Web presence | [Fill: public/indexed, private/noindex, mixed, N/A — no web UI] |
 | Primary conversion goal | [Fill: contact/lead, purchase, sign-up/booking, N/A] |
@@ -34,7 +36,7 @@ Agent-facing scope contract. The canonical business scope stays in `01-brd.md` �
 | Out of scope (v1) | [Fill: explicitly excluded] |
 | Non-goals | [Fill: what the project will not become] |
 | Allowed paths | [Fill: directories/files the agent may edit] |
-| Read-only areas | [Fill: docs/infra/generated files agents may read but not modify] |
+| Read-only areas | [Fill: docs/infra/generated files, existing design files, reference docs, untouched code paths agents may read but not modify] |
 | Forbidden actions | [Fill: production access, destructive DB, force-push, secret changes, deleting docs] |
 | Approved dependencies/services | [Fill: approved libraries, APIs, cloud services, data stores] |
 | Data boundaries | [Fill: PII, sensitive data, retention, what must never enter logs/memory] |
@@ -58,7 +60,7 @@ Change requests are recorded as `CR-xx` in the active phase file (or §8 for cro
 
 | Skill | Status | Used in | Notes |
 |---|---|---|---|
-| ui-ux-pro-max | Not asked | 09-uiux-spec.md, UI phases | Yes / Already installed / No / Not relevant |
+| ui-ux-pro-max | Not asked | 09-uiux-spec.md, UI phases | Yes / Already installed / No / Not relevant / Skipped — existing design |
 | security-audit | Not asked | Gate 1 threat model, Gate 2 audit | Yes / Already installed / No |
 
 ## 2. User verification checklist
@@ -84,7 +86,7 @@ Before asking for sign-off, run the clarify pass (`references/clarify.md`) and t
 
 | Document | Required before | Why |
 |---|---|---|
-| `09-uiux-spec.md` | UI phases (if the project has a UI) | Screen flows, page goals/CTAs, forms, design system, accessibility, SEO metadata, analytics |
+| `09-uiux-spec.md` | UI phases (if the project has a UI) | Existing design sources, screen flows, page goals/CTAs, forms, design system, accessibility, SEO metadata, analytics |
 | `11-test-plan.md` | QA / phase testing | Test expectations, compatibility matrix, and exit criteria |
 | `12-deployment-plan.md` | Deployment (Gate 2) | Release steps, rollback, pre-deploy checklist |
 | `docs/checklists/web-launch.md` | Deployment (Gate 2, projects with a web UI) | Mobile, link, 404, contrast, form, privacy, SEO, analytics, and cross-browser checks (`WR-01`) |

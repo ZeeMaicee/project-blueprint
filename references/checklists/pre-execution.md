@@ -13,7 +13,7 @@
 ## A. Scope and requirements
 
 - [ ] PRE-001 The v1 in-scope, out-of-scope, and non-goals are written in `docs/00-index.md` §1.1 and match `01-brd.md` §4 / `02-prd.md` §2.
-- [ ] PRE-002 Allowed paths, read-only areas, and forbidden actions are listed in §1.1.
+- [ ] PRE-002 Allowed paths, read-only areas (including existing design files and untouched code paths), and forbidden actions are listed in §1.1.
 - [ ] PRE-003 The active phase maps to specific `FR-xx` / `NFR-xx` / `US-xx` IDs; no orphan feature work.
 - [ ] PRE-004 No unresolved `[NEEDS CLARIFICATION]` marker affects scope, auth, data, money, compliance, retention, or backup/DR.
 - [ ] PRE-005 Every new dependency, service, or data store is on the approved list or explicitly approved by the user.

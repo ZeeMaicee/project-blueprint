@@ -17,6 +17,14 @@
 
 [Fill: what is tested and what is explicitly not.]
 
+### 1.1 Existing test baseline
+
+Record the current test, build, and lint result before changing anything. For a new project, write `None — new project`. For an existing repository, run its existing checks and paste the real result — this baseline is what regression detection depends on.
+
+| Baseline check | Command | Result | Date |
+|---|---|---|---|
+| [Fill: e.g. existing unit tests, build, lint] | [Fill: command] | [Fill: e.g. 42 passed, 0 failed] | [Fill: YYYY-MM-DD] |
+
 ## 2. Test strategy
 
 | Level | Scope | Tool | When |

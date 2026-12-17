@@ -5,22 +5,33 @@
 
 [Website](https://zeemaicee.github.io/project-blueprint/id/) | [English](README.md) | Bahasa Indonesia
 
-Agent Skill portabel yang mengubah ide proyek menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
+Agent Skill portabel yang mengubah ide proyek — atau desain, arsitektur, maupun codebase yang sudah ada — menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
 
-Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, kontrak scope, checklist kesiapan eksekusi, project memory yang terhubung bukti, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Bisa dipakai di OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, dan harness lain yang mendukung format `SKILL.md`.
+Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, kontrak scope, checklist kesiapan eksekusi, project memory yang terhubung bukti, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Skill ini bekerja untuk proyek greenfield maupun brownfield: kalau desain layar, brand guideline, dokumen arsitektur, atau repo sudah ada, semuanya dicatat sebagai source of truth lalu dilanjutkan — bukan didesain ulang atau dibangun ulang. Bisa dipakai di OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, dan harness lain yang mendukung format `SKILL.md`.
 
 ## Yang dilakukan
 
 | Fase | Output |
 |---|---|
-| 0. Discovery | Project brief, tech stack terkonfirmasi, constraint, compliance |
-| 1. Scaffold | Kerangka `docs/`, 3 checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 0. Discovery | Project brief, tech stack terkonfirmasi, constraint, compliance, intake aset yang sudah ada (desain, dokumen, kode) |
+| 1. Scaffold | Kerangka `docs/`, 3 checklist, `docs/design/`, `AGENTS.md`, `.env.example`, `.gitignore` |
 | 2. Documents | 14 dokumen proyek + 21 dokumen vibe coding agent pack, terisi penuh, dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) dan project memory awal |
 | 2.5. Clarify & consistency check | Maks 5 pertanyaan klarifikasi terarah, `validate-docs.sh` deterministik, laporan konsistensi read-only, checklist requirement milik reviewer |
 | 3. Phase plan | File fase bernomor dengan task yang bisa dilacak (`T-001 [P] [FR-xx] [path]`), urutan tests-first, checkpoint, slice MVP-first; Definition of Ready, checklist pre-execution (`G1-14`), `preflight.sh` |
 | 4. Execution | Satu fase dalam satu waktu; scope guard dengan change request `CR-xx`; baca/tulis handoff memory per sesi; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir, audit memory (`VR-12`), checklist web launch untuk proyek ber-UI web (`WR-01`) |
 | 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi, cek ulang web live (`PD-09`), hasil deploy dicatat di memory |
+
+## Desain, dokumen, dan kode yang sudah ada
+
+Skill ini tidak terbatas untuk proyek greenfield. Discovery Round 1C menanyakan secara eksplisit apa yang sudah ada — desain layar atau aset brand, dokumen arsitektur atau produk, dan repo yang sudah berjalan — tanpa opsi rekomendasi default, jadi tidak ada yang ditebak. Kalau aset ada, skill meminta link, export, atau path-nya lalu mencatatnya di `docs/00-index.md` (`Design source`, `Existing docs & code`).
+
+- **Desain atau brand yang sudah ada** — mockup, Figma, design token, atau brand guideline menjadi sumber kebenaran visual di `docs/09-uiux-spec.md` §9: token, tipografi, komponen, dan aset brand-nya diekstrak ke §10–§14, bukan dikarang ulang. Skill tidak mendesain ulang atau mengganti style-nya; masalah kontras dan aksesibilitas dicatat sebagai temuan. `ui-ux-pro-max` dilewati secara default supaya tidak menggantikan desain yang sudah ada.
+- **Arsitektur atau dokumen produk yang sudah ada** — kondisi saat ini dicatat sebagai baseline as-is (`docs/04-sad.md` §1.1), skema dan kontrak API yang ada mengisi `07-ddd.md` dan `08-api-spec.md`, dan bagian baru atau yang berubah ditandai to-be.
+- **Repo yang sudah ada** — jalankan scaffold dari root repo: file yang sudah ada dilewati dan tidak pernah ditimpa (`FORCE=1` hanya dengan persetujuan eksplisit). Hasil baseline test/build dicatat di `docs/11-test-plan.md` §1.1, path yang ada masuk kontrak scope, dan fase-fase melanjutkan yang sudah berjalan alih-alih membangun ulang.
+- **File lokal** — referensi desain yang dibagikan bisa disimpan di `docs/design/` dengan izin user; jangan pernah commit secret, data pelanggan, atau PII.
+
+Aset yang sudah ada bersifat read-only kecuali kontrak scope mengizinkan perubahan, dan tidak ada desain atau kode yang ada yang ditulis ulang dari nol tanpa persetujuan eksplisit user.
 
 ## Dokumen yang dihasilkan
 
@@ -30,14 +41,14 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 | 1 | Business Requirement Document | `01-brd.md` |
 | 2 | Product Requirement Document | `02-prd.md` |
 | 3 | Software Requirement Specification | `03-srs.md` |
-| 4 | Software Architecture Document | `04-sad.md` |
+| 4 | Software Architecture Document (dengan baseline as-is) | `04-sad.md` |
 | 5 | High-Level Design | `05-hld.md` |
 | 6 | Low-Level Design | `06-lld.md` |
 | 7 | Database Design Document (dengan ERD) | `07-ddd.md` |
 | 8 | API Specification | `08-api-spec.md` |
-| 9 | UI/UX Specification | `09-uiux-spec.md` |
+| 9 | UI/UX Specification (dengan sumber desain yang ada) | `09-uiux-spec.md` |
 | 10 | Technical Design Document | `10-tdd.md` |
-| 11 | Test Plan | `11-test-plan.md` |
+| 11 | Test Plan (dengan baseline test yang ada) | `11-test-plan.md` |
 | 12 | Deployment Plan | `12-deployment-plan.md` |
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
@@ -104,7 +115,7 @@ Proyek hasil generate menyertakan checklist verifikasi di `docs/00-index.md` §2
 | Kapan | Dokumen yang harus diverifikasi user |
 |---|---|
 | Sebelum coding (wajib) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, dan checklist `docs/checklists/requirements.md` |
-| Sebelum fase UI | `09-uiux-spec.md` |
+| Sebelum fase UI | `09-uiux-spec.md` (termasuk sumber desain yang sudah ada di §9) |
 | Sebelum QA | `11-test-plan.md` |
 | Sebelum deploy (Gate 2) | `12-deployment-plan.md` dan, untuk proyek dengan UI web, `docs/checklists/web-launch.md` (`WR-01`) |
 
@@ -136,7 +147,7 @@ Saat discovery (Round 4, setelah tech stack dan sebelum delivery), skill menanya
 | UI/UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Design system dan spesifikasi UI/UX (`09-uiux-spec.md`), fase UI |
 | Security Audit | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Draft threat model, diff review, bukti audit pra-deploy (Gate 2) |
 
-Untuk masing-masing, pilih **Ya, install & pakai (Recommended)**, **Ya, sudah terpasang**, atau **Tidak, lewati**. Tidak ada yang di-install tanpa persetujuan eksplisit. Detail dan perintah install ada di [`references/integrations.md`](references/integrations.md).
+Untuk masing-masing, pilih **Ya, install & pakai (Recommended)**, **Ya, sudah terpasang**, atau **Tidak, lewati**. Kalau desain layar atau design system/brand sudah ada, opsi `Tidak, lewati` jadi rekomendasi untuk UI/UX Pro Max supaya tidak menggantikan desain visual yang sudah ada. Tidak ada yang di-install tanpa persetujuan eksplisit. Detail dan perintah install ada di [`references/integrations.md`](references/integrations.md).
 
 ## Pertanyaan interaktif yang portabel
 
@@ -208,6 +219,8 @@ Tidak ada dependensi runtime selain `bash` dan `perl` untuk script scaffold dan 
 Panggil skill dengan bahasa natural, misalnya:
 
 - "Mulai proyek baru: aplikasi manajemen inventaris untuk UMKM."
+- "Desain di Figma sudah ada — buatkan dokumen dan rencana build-nya."
+- "Dokumentasikan repo yang sudah ada ini dan rencanakan fase berikutnya."
 - "Buatkan PRD, ERD, dan arsitektur untuk project ini."
 - "Pecah development jadi fase dan mulai fase 1."
 - "Verifikasi kesiapan deploy aplikasi ini."

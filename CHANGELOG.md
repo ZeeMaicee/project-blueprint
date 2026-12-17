@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-17
+
+### Added
+
+- **Existing-asset (brownfield) support.** Discovery Round 1C (`Q1.6`–`Q1.8`) asks explicitly about existing design or brand assets, existing documents or architecture, and existing code or a repository. None has a `(Recommended)` option, so the `default` fast path never guesses them.
+- `docs/design/` (created with `.gitkeep` by `scripts/scaffold.sh`) for optional existing-design references, plus `Design source` and `Existing docs & code` rows in the `00-index.md` Project brief and read-only hints in the scope contract.
+- As-is and source-of-truth sections: `04-sad.md` §1.1 (Current state as-is baseline), `09-uiux-spec.md` §9 (Design sources and wireframes) with source columns in §10–§10.2 and a logo row, and `11-test-plan.md` §1.1 (Existing test baseline).
+- Existing design/brand rules: hard rule 16 (existing assets are source of truth), Phase 0/2 workflow instructions, the `ui-ux-pro-max` existing-design variant in Q4.1 (`No, skip` recommended), the override in `references/integrations.md`, phase-planning rule 13 and brownfield Phase 01 guidance, consistency-check pass D, checklist items `CHK-007` and `CHK-069`, and scaffold `AGENTS.md`/`README.md` guidance.
+- `scripts/validate-docs.sh` anchors for the new records; `tests/smoke.sh` coverage for Round 1C, the anchors, `docs/design/`, and brownfield scaffold preservation.
+- README EN/ID sections on existing design, docs, and code, plus matching landing-site content.
+
+### Changed
+
+- `SKILL.md` description, triggers, Phase 0–2 workflow, and output layout updated for existing design, architecture documents, and repositories.
+- Discovery and question-tool fast-path notes now list existing assets among questions without a recommended default.
+
 ## [1.4.4] - 2026-12-17
 
 ### Added

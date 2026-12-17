@@ -12,7 +12,7 @@ Use three distinct markers while filling documents:
 | `[NEEDS CLARIFICATION: <question>]` | A critical requirement is unknown, missing, or contradictory; the agent must **not** guess | User (via clarify questions) |
 | `[ASSUMPTION: <statement>]` | A non-critical default the agent chose; the user should confirm or change it | User (during verification) |
 
-**Critical** means it affects auth, authorization, sensitive data, money/payments, compliance, retention/deletion, backup/DR (RTO/RPO), external integrations, or anything a security gate depends on.
+**Critical** means it affects auth, authorization, sensitive data, money/payments, compliance, retention/deletion, backup/DR (RTO/RPO), external integrations, anything a security gate depends on, or a conflict between an existing design, architecture document, or codebase and the new requirements.
 
 Rules:
 

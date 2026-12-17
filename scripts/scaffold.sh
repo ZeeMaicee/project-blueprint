@@ -12,6 +12,7 @@
 #   docs/checklists/requirements.md
 #   docs/checklists/pre-execution.md
 #   docs/checklists/web-launch.md
+#   docs/design/            (optional existing-design references)
 #   docs/phases/
 #   AGENTS.md
 #   .env.example
@@ -89,6 +90,7 @@ render() {
 mkdir -p "$TARGET/docs/phases"
 mkdir -p "$TARGET/docs/agents"
 mkdir -p "$TARGET/docs/checklists"
+mkdir -p "$TARGET/docs/design"
 
 for tpl in "$TPL_DIR"/*.md; do
   render "$tpl" "$TARGET/docs/$(basename "$tpl")"
@@ -110,6 +112,10 @@ if [[ ! -e "$TARGET/docs/phases/.gitkeep" ]]; then
   : > "$TARGET/docs/phases/.gitkeep"
 fi
 
+if [[ ! -e "$TARGET/docs/design/.gitkeep" ]]; then
+  : > "$TARGET/docs/design/.gitkeep"
+fi
+
 render "$SCAFFOLD_DIR/README.md" "$TARGET/README.md"
 render "$SCAFFOLD_DIR/AGENTS.md" "$TARGET/AGENTS.md"
 render "$SCAFFOLD_DIR/.env.example" "$TARGET/.env.example"
@@ -122,7 +128,8 @@ Project name : $PROJECT_NAME
 Date         : $DOC_DATE
 
 Next steps:
-  1. Fill the "Project brief" and "Scope boundaries" (1.1) in docs/00-index.md.
+  1. Record existing design, architecture docs, and code sources (or "None — new project")
+     and fill the "Project brief" and "Scope boundaries" (1.1) in docs/00-index.md.
   2. Complete the documents in order (01-brd -> 14-drp).
   3. Complete the vibe coding pack in docs/agents/ (start with 00-project-rules.md;
      record initial decisions and the first handoff in 14-project-memory.md).

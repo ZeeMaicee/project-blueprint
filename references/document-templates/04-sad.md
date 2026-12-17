@@ -21,6 +21,14 @@
 | Security baseline | Skill hard rules | MFA, backups, least privilege |
 | Compliance | [Fill] | Data residency, retention |
 
+### 1.1 Current state (as-is baseline)
+
+Record what already exists before proposing changes. For a new project, write `None — new project`. For an existing project or repository, cite the sources from `docs/00-index.md` and mark every new or changed part later in this document as **to-be**. Do not rewrite working parts from scratch without explicit user approval.
+
+| Source (doc / repo / path) | What exists today | Gaps or risks | Action (keep / extend / replace) |
+|---|---|---|---|
+| [Fill: e.g. existing repo, architecture diagram, ERD, or "None — new project"] | [Fill] | [Fill] | [Fill] |
+
 ## 2. System context
 
 ```mermaid

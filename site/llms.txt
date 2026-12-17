@@ -1,6 +1,6 @@
 # Project Blueprint
 
-> Portable Agent Skill (SKILL.md) that turns a project idea into a documented, secure, sequentially executable plan — before code is written. It generates 14 project documents, AGENTS.md, a 21-document vibe coding agent pack, three checklists, and a phased execution plan guarded by mandatory security gates.
+> Portable Agent Skill (SKILL.md) that turns a project idea — or an existing design, architecture, or codebase — into a documented, secure, sequentially executable plan — before code is written. It generates 14 project documents, AGENTS.md, a 21-document vibe coding agent pack, three checklists, and a phased execution plan guarded by mandatory security gates.
 
 Works with OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any harness that supports SKILL.md with YAML frontmatter. Free and open source under the MIT License.
 
@@ -18,7 +18,8 @@ Works with OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Ant
 
 ## Core capabilities
 
-- Phase 0 discovery: interactive questions in rounds of at most three, plain-language options, and a `default` / `default for the rest` shortcut for recommended options. Sensitive data, compliance, timeline, and deploy target are never guessed.
+- Phase 0 discovery: interactive questions in rounds of at most three, plain-language options, and a `default` / `default for the rest` shortcut for recommended options. Round 1C asks explicitly about existing design/brand assets, documents/architecture, and code/repository (no recommended defaults). Sensitive data, compliance, timeline, and deploy target are never guessed.
+- Works for greenfield and brownfield projects: existing screen designs, design systems, and brand assets become the visual source of truth in `09-uiux-spec.md` §9 and are never redesigned; existing architecture, schema, API contracts, and tests become the as-is baseline (`04-sad.md` §1.1, `11-test-plan.md` §1.1); existing repositories are extended safely because the scaffold skips existing files. Optional design references live in `docs/design/`.
 - 14 project documents plus index: BRD, PRD, SRS, SAD, HLD, LLD, DDD/ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, and disaster recovery plan.
 - 21-document vibe coding agent pack plus index: project rules, architecture, orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter, agent communication, project memory, workflow, repository structure, coding standard, testing standard, deployment index, and roadmap.
 - Three checklists: requirements quality (reviewer-owned), pre-execution readiness (20 checks, G1-14), and web launch readiness (WL-01–WL-20, WR-01 and PD-09).

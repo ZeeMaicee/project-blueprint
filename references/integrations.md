@@ -20,6 +20,8 @@ Ask both questions in one call (2 questions, within the 3-question limit). Optio
 - **`Yes, already installed`**: verify it exists and use it without installing.
 - **`No, skip`**: skip; fall back to the blueprint's own templates and checklists.
 
+**If the project already has a design (Q1.6 is `Screen designs or mockups` or `Design system or brand`):** present Q4.1 with `No, skip` first and marked `(Recommended)` — description `Keep the existing design as source of truth; build 09-uiux-spec.md from it.` The tool must never generate a replacement design system or brand when one already exists. If the user still chooses an install option, record that it is limited to UX, accessibility, and stack guidance. Record `Skipped — existing design` in the Integrations table when skipped for this reason.
+
 Record the answers in the "Integrations" table of `docs/00-index.md`.
 
 ## Skills directory
@@ -86,6 +88,7 @@ Upstream rules to respect: the skill recommends running audits in a disposable c
 1. Load it via the harness skill tool (ID `ui-ux-pro-max`).
 2. **Phase 2 — `09-uiux-spec.md`**: use its `--design-system` flow (pattern, style, colors, typography, effects) and UX guidance to fill the UI/UX specification. If you persist a design system (`design-system/<slug>/MASTER.md`), link it from `09-uiux-spec.md`.
 3. **Phase 4 — UI phases**: load it for component, styling, accessibility, and stack-specific UI implementation guidance.
+4. **Existing design override**: when screen designs, a design system, or brand guidelines already exist (Q1.6), skip the `--design-system` generation flow. Use the tool only for UX, accessibility, and stack guidance while the existing design stays the visual source of truth; record extracted tokens and components in `09-uiux-spec.md` §10–§14 as described in `SKILL.md` Phase 2.
 
 ### `security-audit`
 
@@ -100,6 +103,7 @@ Upstream rules to respect: the skill recommends running audits in a disposable c
 
 - Never install a third-party skill without the user's explicit interactive confirmation.
 - Never modify third-party skill files.
+- If the project already has a visual design, design system, or brand, never use `ui-ux-pro-max` to replace it; recommend `No, skip` and keep the existing design as source of truth.
 - If the user picks "already installed", verify `<skills-dir>/<id>/SKILL.md`; if missing, tell the user and ask whether to install.
 - If the harness cannot load external skills, record the integration as unavailable and fall back to the built-in templates/checklists.
 - After installing, record the final status in `docs/00-index.md`.

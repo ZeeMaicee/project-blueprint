@@ -16,7 +16,7 @@
 #     outside fenced code blocks and inline code
 #   - balanced Markdown code fences
 #   - required Mermaid diagrams and hard-rule anchors (3-2-1-1-0, MFA, RTO/RPO, 3NF, erDiagram)
-#   - scope contract (§1.1), execution readiness (§2.5), pre-execution checklist, memory handoff
+#   - scope contract (§1.1), existing-asset records (Design source, as-is baseline, design sources, test baseline), execution readiness (§2.5), pre-execution checklist, memory handoff
 #   - web launch checklist (WR-01) and web launch anchors in 09-uiux-spec, 11-test-plan, 12-deployment-plan
 #   - relative Markdown links to other .md files resolve
 #   - .env is git-ignored, .env.example exists, no .env-like file is tracked
@@ -163,6 +163,7 @@ check_required "docs/checklists/web-launch.md" 0
 echo "== Required content =="
 
 check_contains "docs/04-sad.md" "3-2-1-1-0" "SAD maps the 3-2-1-1-0 backup architecture" 1
+check_contains "docs/04-sad.md" "Current state (as-is baseline)" "SAD records the as-is baseline (§1.1)" 1
 check_contains "docs/04-sad.md" "MFA" "SAD covers MFA" 1
 check_contains "docs/04-sad.md" '```mermaid' "SAD contains Mermaid diagrams" 1
 check_contains "docs/14-drp.md" "3-2-1-1-0" "DRP maps the 3-2-1-1-0 backup architecture" 1
@@ -172,16 +173,20 @@ check_contains "docs/07-ddd.md" "3NF" "DDD addresses 3NF/BCNF normalization" 1
 check_contains "docs/07-ddd.md" "erDiagram" "DDD contains an ERD (Mermaid erDiagram)" 1
 check_contains "docs/agents/15-workflow.md" '```mermaid' "Workflow contains Mermaid diagrams" 0
 check_contains "docs/00-index.md" "1.1 Scope boundaries" "Index defines the agent-facing scope contract (§1.1)" 0
+check_contains "docs/00-index.md" "Design source" "Index records the design source row in the project brief" 0
+check_contains "docs/00-index.md" "Existing docs & code" "Index records the existing docs and code row in the project brief" 0
 check_contains "docs/00-index.md" "2.5 Execution readiness" "Index records execution readiness (§2.5)" 0
 check_contains "docs/checklists/pre-execution.md" "G1-14" "Pre-execution checklist is linked to G1-14" 0
 check_contains "docs/checklists/web-launch.md" "WR-01" "Web launch checklist is linked to WR-01" 0
 check_contains "docs/checklists/web-launch.md" "WL-20" "Web launch checklist covers WL-01–WL-20" 0
 check_contains "docs/agents/14-project-memory.md" "Session handoff" "Project memory has a session handoff log" 0
 check_contains "docs/03-srs.md" "NFR-16" "SRS defines web quality NFRs (NFR-13–NFR-16)" 1
+check_contains "docs/09-uiux-spec.md" "Design sources and wireframes" "UI/UX spec records design sources and wireframes (§9)" 1
 check_contains "docs/09-uiux-spec.md" "Page inventory, goals and CTAs" "UI/UX spec defines page goals and CTAs (§4)" 1
 check_contains "docs/09-uiux-spec.md" "SEO, share metadata and branding" "UI/UX spec defines SEO and share metadata (§14)" 1
 check_contains "docs/09-uiux-spec.md" "Measurement and analytics" "UI/UX spec defines measurement and analytics (§15)" 1
 check_contains "docs/11-test-plan.md" "Compatibility matrix" "Test plan defines the compatibility matrix (§9)" 1
+check_contains "docs/11-test-plan.md" "Existing test baseline" "Test plan records the existing test baseline (§1.1)" 1
 check_contains "docs/12-deployment-plan.md" "Web launch record" "Deployment plan has a web launch record (§10)" 1
 
 echo "== Markdown files =="

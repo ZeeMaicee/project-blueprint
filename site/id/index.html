@@ -86,6 +86,14 @@
         },
         {
           "@type": "Question",
+          "name": "Bisakah dipakai kalau sudah ada desain, dokumen arsitektur, atau repo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bisa. Discovery Round 1C menanyakan apa yang sudah ada dan meminta kamu membagikan link atau filenya. Desain layar, design system, dan aset brand menjadi sumber kebenaran visual di 09-uiux-spec.md §9 dan tidak didesain ulang; dokumen arsitektur, skema, kontrak API, dan baseline test yang ada dicatat sebagai baseline as-is (04-sad.md §1.1, 11-test-plan.md §1.1); dan repo yang sudah ada dilanjutkan dengan aman karena scaffold melewati file yang sudah ada. Referensi desain bisa disimpan di docs/design/ dengan izinmu."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Apakah perlu Node.js atau Python?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -167,7 +175,7 @@
         <div>
           <p class="eyebrow">Agent Skill Portabel · SKILL.md · MIT</p>
           <h1 id="hero-title">Ubah ide proyek jadi rencana lengkap, aman, dan siap dieksekusi — <span class="hl">sebelum kode ditulis.</span></h1>
-          <p class="lead">Project Blueprint adalah Agent Skill portabel yang membuat agent AI coding merancang sebelum membangun: 14 dokumen proyek, AGENTS.md, agent pack vibe coding 21 dokumen, tiga checklist, dan rencana eksekusi bertahap yang dijaga security gate wajib.</p>
+          <p class="lead">Project Blueprint adalah Agent Skill portabel yang membuat agent AI coding merancang sebelum membangun: 14 dokumen proyek, AGENTS.md, agent pack vibe coding 21 dokumen, tiga checklist, dan rencana eksekusi bertahap yang dijaga security gate wajib. Bisa dipakai dari nol atau dari desain, arsitektur, atau repo yang sudah ada.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#install">Install di OpenCode</a>
             <a class="btn btn-ghost" href="https://github.com/ZeeMaicee/project-blueprint">Lihat di GitHub</a>
@@ -220,7 +228,7 @@
         <div class="section-head">
           <p class="eyebrow">Cara kerja</p>
           <h2 id="how-title">Dari pertanyaan pertama sampai deploy gate, dalam satu alur terpandu.</h2>
-          <p>Discovery bertanya dalam round berisi maksimal tiga pertanyaan, dengan opsi berbahasa jelas dan shortcut default untuk pilihan rekomendasi. Jawaban kritis — data sensitif, compliance, timeline, target deploy — tidak pernah ditebak.</p>
+          <p>Discovery bertanya dalam round berisi maksimal tiga pertanyaan, dengan opsi berbahasa jelas dan shortcut default untuk pilihan rekomendasi. Desain, dokumen arsitektur, dan kode yang sudah ada ditanyakan eksplisit di Round 1C; jawaban kritis — data sensitif, compliance, timeline, target deploy — tidak pernah ditebak.</p>
         </div>
         <div class="phase-grid">
         <article class="phase-card">
@@ -464,7 +472,7 @@
           <li>Pecah development jadi fase dan mulai fase 1.</li>
           <li>Verifikasi kesiapan deploy aplikasi ini.</li>
           </ul>
-          <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Di round discovery mana pun, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya.</p>
+          <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Kalau desain visual atau brand sudah ada, <code>ui-ux-pro-max</code> dilewati secara default supaya desain yang ada tetap jadi sumber kebenaran. Di round discovery mana pun, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya.</p>
         </div>
       </div>
     </section>
@@ -480,6 +488,10 @@
         <details>
           <summary>Apakah Project Blueprint gratis?</summary>
           <p>Ya. Proyek ini open source dengan lisensi MIT, jadi kamu bisa memakai, mengubah, dan mendistribusikannya, termasuk untuk proyek komersial.</p>
+        </details>
+        <details>
+          <summary>Bisakah dipakai kalau sudah ada desain, dokumen arsitektur, atau repo?</summary>
+          <p>Bisa. Discovery Round 1C menanyakan apa yang sudah ada dan meminta kamu membagikan link atau filenya. Desain layar, design system, dan aset brand menjadi sumber kebenaran visual di 09-uiux-spec.md §9 dan tidak didesain ulang; dokumen arsitektur, skema, kontrak API, dan baseline test yang ada dicatat sebagai baseline as-is (04-sad.md §1.1, 11-test-plan.md §1.1); dan repo yang sudah ada dilanjutkan dengan aman karena scaffold melewati file yang sudah ada. Referensi desain bisa disimpan di docs/design/ dengan izinmu.</p>
         </details>
         <details>
           <summary>Apakah perlu Node.js atau Python?</summary>

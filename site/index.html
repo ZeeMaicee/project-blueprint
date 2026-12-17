@@ -86,6 +86,14 @@
         },
         {
           "@type": "Question",
+          "name": "Can I use it if I already have a design, architecture docs, or an existing repository?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Discovery Round 1C asks what already exists and asks you to share links or files. Screen designs, design systems, and brand assets become the visual source of truth in 09-uiux-spec.md §9 and are never redesigned; existing architecture docs, schemas, API contracts, and baseline tests become the as-is baseline (04-sad.md §1.1, 11-test-plan.md §1.1); and existing repositories are extended safely because the scaffold skips existing files. You can store design references in docs/design/ with consent."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Do I need Node.js or Python?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -167,7 +175,7 @@
         <div>
           <p class="eyebrow">Portable Agent Skill · SKILL.md · MIT</p>
           <h1 id="hero-title">Turn a project idea into a documented, secure, executable plan — <span class="hl">before code is written.</span></h1>
-          <p class="lead">Project Blueprint is a portable Agent Skill that makes AI coding agents design before they build: 14 project documents, AGENTS.md, a 21-document vibe coding agent pack, three checklists, and a phased execution plan guarded by mandatory security gates.</p>
+          <p class="lead">Project Blueprint is a portable Agent Skill that makes AI coding agents design before they build: 14 project documents, AGENTS.md, a 21-document vibe coding agent pack, three checklists, and a phased execution plan guarded by mandatory security gates. Works from scratch or from an existing design, architecture, or repository.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#install">Install in OpenCode</a>
             <a class="btn btn-ghost" href="https://github.com/ZeeMaicee/project-blueprint">View on GitHub</a>
@@ -220,7 +228,7 @@
         <div class="section-head">
           <p class="eyebrow">How it works</p>
           <h2 id="how-title">From first question to deploy gate, in one guided flow.</h2>
-          <p>Discovery asks in rounds of at most three questions, with plain-language options and an optional default shortcut for recommended choices. Critical answers — sensitive data, compliance, timeline, deploy target — are never guessed.</p>
+          <p>Discovery asks in rounds of at most three questions, with plain-language options and an optional default shortcut for recommended choices. Existing design, architecture docs, and code are asked explicitly in Round 1C; critical answers — sensitive data, compliance, timeline, deploy target — are never guessed.</p>
         </div>
         <div class="phase-grid">
         <article class="phase-card">
@@ -464,7 +472,7 @@
           <li>Break development into phases and start phase 1.</li>
           <li>Verify deploy readiness for this app.</li>
           </ul>
-          <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. In any discovery round, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds.</p>
+          <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. When you already have a visual design or brand, <code>ui-ux-pro-max</code> is skipped by default so the existing design stays the source of truth. In any discovery round, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds.</p>
         </div>
       </div>
     </section>
@@ -480,6 +488,10 @@
         <details>
           <summary>Is Project Blueprint free?</summary>
           <p>Yes. It is open source under the MIT License, so you can use, modify, and distribute it, including for commercial projects.</p>
+        </details>
+        <details>
+          <summary>Can I use it if I already have a design, architecture docs, or an existing repository?</summary>
+          <p>Yes. Discovery Round 1C asks what already exists and asks you to share links or files. Screen designs, design systems, and brand assets become the visual source of truth in 09-uiux-spec.md §9 and are never redesigned; existing architecture docs, schemas, API contracts, and baseline tests become the as-is baseline (04-sad.md §1.1, 11-test-plan.md §1.1); and existing repositories are extended safely because the scaffold skips existing files. You can store design references in docs/design/ with consent.</p>
         </details>
         <details>
           <summary>Do I need Node.js or Python?</summary>

@@ -25,6 +25,7 @@
 - [ ] CHK-004 User roles/personas are defined and their permissions are distinguishable.
 - [ ] CHK-005 Non-functional requirements cover performance, availability, security/privacy, observability, and backup/DR with targets.
 - [ ] CHK-006 Data retention and deletion rules are defined for every sensitive data class.
+- [ ] CHK-007 Existing design, architecture documents, and code are recorded in `00-index.md` (or marked "None — new project"), with an as-is baseline where they exist.
 
 ## B. Clarity and measurability
 
@@ -74,6 +75,7 @@
 - [ ] CHK-066 Unique page titles, meta descriptions, Open Graph images, favicon, and image alt-text rules are defined, or marked N/A for internal-only UIs.
 - [ ] CHK-067 Analytics tool, traffic-source/exit-page reporting, conversion events, consent approach, and privacy disclosure are defined, or the gap is explicitly accepted.
 - [ ] CHK-068 Mobile real-device checks, cross-browser/device compatibility matrix, robots.txt/noindex rules, and sitemap submission are defined (or N/A for non-web projects).
+- [ ] CHK-069 Existing design system/brand assets are recorded in `09-uiux-spec.md` §9 and reused as the visual source of truth, with contrast findings recorded (or marked "None — new design").
 
 ## Findings
 

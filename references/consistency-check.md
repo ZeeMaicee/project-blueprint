@@ -12,7 +12,7 @@ Run from the skill repo (or `<skill-base-dir>`):
 bash scripts/validate-docs.sh <project-dir>
 ```
 
-It deterministically checks: required files, unresolved placeholders and clarification markers, code fence balance, required Mermaid diagrams, internal links, and `.env` ignoring. Any `ERROR` blocks Gate 1; reproduce the output in the report.
+It deterministically checks: required files, unresolved placeholders and clarification markers, code fence balance, required Mermaid diagrams and as-is/design-source anchors, internal links, and `.env` ignoring. Any `ERROR` blocks Gate 1; reproduce the output in the report.
 
 ## Manual analysis passes
 
@@ -23,7 +23,7 @@ Load only what you need (progressive disclosure): `docs/00-index.md`, `docs/01-b
 | A. Duplication | Near-duplicate requirements/stories/entities; repeated conflicting statements |
 | B. Ambiguity | Vague adjectives without measurable criteria; unresolved `[Fill]`, `[NEEDS CLARIFICATION]`, `TODO`, `TBD`, `{{...}}` |
 | C. Underspecification | Requirements missing object or measurable outcome; stories without acceptance criteria; endpoints without auth/error spec; fields without type/constraint; backup steps without owner |
-| D. Hard-rule alignment | 3-2-1-1-0 mapped in `04-sad.md` and `14-drp.md`; MFA in SRS/SAD; production vs backup access separation; service vs user accounts; `.env`/secret handling; DB 3NF/BCNF with exceptions documented; security requirements present in SRS, not only in the gate checklist |
+| D. Hard-rule alignment | 3-2-1-1-0 mapped in `04-sad.md` and `14-drp.md`; MFA in SRS/SAD; production vs backup access separation; service vs user accounts; `.env`/secret handling; DB 3NF/BCNF with exceptions documented; security requirements present in SRS, not only in the gate checklist; existing design, architecture docs, and code baselines recorded (`04-sad.md` §1.1, `09-uiux-spec.md` §9, `11-test-plan.md` §1.1) and reused instead of redesigned or rewritten |
 | E. Coverage gaps | Every BR → FR → NFR → API endpoint → ERD entity → test case (`TC-xx`) → phase task (`T-xx`); requirements with zero tests or zero phase tasks; orphan tasks with no requirement |
 | F. Inconsistency | Terminology drift (same concept named differently); conflicting stack choices; ID collisions or gaps; timeline/scope mismatch; links pointing to missing files; ordering contradictions (e.g. deploy before backup) |
 

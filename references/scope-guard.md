@@ -4,9 +4,9 @@ Two scopes matter: the skill's own scope and the generated project's scope. Keep
 
 ## 1. Skill scope
 
-Project Blueprint is an **initiation and governance** skill. It:
+Project Blueprint is an **initiation and governance** skill for new and existing projects. It:
 
-- runs interactive discovery and records the project brief;
+- runs interactive discovery and records the project brief, including existing design, documents, and code as source of truth (brownfield);
 - generates and fills the project documentation suite and the vibe coding pack;
 - creates the phase plan, security gates, and consistency/converge checks;
 - blocks coding until the user verifies the documents and execution readiness.
@@ -33,7 +33,7 @@ Fill the contract during Phase 2 and confirm it during Phase 3:
 | Out of scope (v1) | Explicitly excluded features and work |
 | Non-goals | Things the project will not try to become, even later |
 | Allowed paths | Directories/files the agent may edit without asking |
-| Read-only areas | Files the agent may read but not modify (docs, infra, generated files) |
+| Read-only areas | Files the agent may read but not modify (docs, infra, generated files, existing design files, untouched code paths) |
 | Forbidden actions | Production access, destructive DB commands, secret changes, force-push, deleting docs, etc. |
 | Approved dependencies/services | Libraries, APIs, cloud services, and data stores already approved |
 | Data boundaries | PII, sensitive data, retention, and data that must never enter logs or memory |
@@ -41,6 +41,7 @@ Fill the contract during Phase 2 and confirm it during Phase 3:
 ### Rules
 
 - Only edit paths listed as allowed; treat everything else as read-only.
+- Existing design files, reference documents, and untouched code paths are read-only unless the contract lists them as allowed; never redesign or rewrite existing assets without explicit user approval.
 - Do not add a dependency, service, data store, or paid resource without explicit user approval.
 - Do not access production, run destructive database commands, or change infrastructure outside the active phase.
 - Do not weaken or delete tests, acceptance criteria, or security checks to make work pass.
@@ -77,6 +78,8 @@ Stop and ask when you notice:
 - a new service, database, queue, or third-party API;
 - tests or acceptance criteria changed to fit the implementation;
 - documentation edited to justify code that already exists;
+- redesigning or replacing an existing design, design system, or brand without approval;
+- rewriting existing working code from scratch without approval;
 - a request for production data, credentials, or infrastructure access;
 - an attempt to bypass a gate "just this once".
 

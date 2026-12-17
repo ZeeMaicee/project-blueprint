@@ -18,6 +18,7 @@ Align every phase with `docs/agents/20-roadmap.md` and follow the agent loop in 
 10. **Tests first.** The first task of each story slice writes failing tests; implementation follows. Tests are never optional unless the user explicitly waives them in `docs/00-index.md` §2.4.
 11. **MVP first.** P1/MVP story slices come before P2/P3. Demo the slice, then extend.
 12. **Converge before Done.** Before a phase is marked Done, run the converge check in `references/converge.md`. Append remaining gaps as `CT-xx` tasks (append-only) and re-check until the verdict is `Converged` or the user explicitly accepts the remaining items in writing.
+13. **Existing assets first.** When Round 1C reported existing design, documents, or code, record the as-is baseline (`04-sad.md` §1.1, `09-uiux-spec.md` §9, `11-test-plan.md` §1.1) before planning changes. Existing design files, reference docs, and untouched code paths stay read-only until a phase lists them as allowed; never redesign or rewrite them from scratch without explicit user approval.
 
 ## Definition of Ready (per phase)
 
@@ -49,7 +50,7 @@ A phase may start only when every item is true. The planner prepares it; the orc
 | N+4 | Backup implementation and restore drill |
 | N+5 | Deployment (Gate 2) and post-deploy verification (Gate 3) |
 
-Adjust to the project, but never move hardening, backup, and observability to "later after launch".
+Adjust to the project, but never move hardening, backup, and observability to "later after launch". For an existing repository (Round 1C reported existing code), replace the Phase 01 repo setup with a baseline-and-gap phase: record the test baseline, map existing code paths into the scope contract, and plan changes on top of what already works.
 
 ## Task format
 

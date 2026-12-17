@@ -110,36 +110,44 @@ Every screen must define:
 | Success | [Fill; for form success include what was received, response time, and next step] |
 | 404 Not found | [Fill: short explanation + link to home + search when the site has search + contact/primary CTA; never bare error text] |
 
-## 9. Wireframes
+## 9. Design sources and wireframes
 
-| Screen | Link / file | Notes |
-|---|---|---|
-| [Fill] | [Fill: Figma/Excalidraw/description] | [Fill] |
+List every design source before designing anything. If the project already has screen designs, mockups, a design system, or brand guidelines, link or place them here (copies may live in `docs/design/` with the user's consent) — they are the visual **source of truth**. Read them first and do not redesign or replace them without explicit user approval. If nothing exists, write `None — new design`. Tracked by `docs/checklists/requirements.md` CHK-069.
+
+| Source | Link / file | Status | Notes |
+|---|---|---|---|
+| [Fill: e.g. Figma file, mockup export, design tokens, brand guide, or "None — new design"] | [Fill: URL or docs/design/<file>] | [Fill: existing / to create] | [Fill] |
+
+Never commit secrets, customer data, or PII from design files into the repository.
 
 ## 10. Design system
+
+**Source of truth:** if an existing design, design system, or brand guide is listed in §9, extract its real values here instead of inventing new ones and record the source in the last column. Mark any token added for a new need as `[ASSUMPTION: ...]` for user confirmation. Measure contrast as found; record failures as findings with an owner in §17 — do not silently change existing brand colors to make a check pass.
 
 ### 10.1 Color tokens and contrast
 
 No light-gray text on a white background. Body text contrast ≥ 4.5:1; large text, buttons, icons, and form controls ≥ 3:1 (WCAG 2.2 AA). Record the measured ratio for each pair.
 
-| Token | Value | Usage | Paired background / text | Contrast ratio | Meets AA |
-|---|---|---|---|---|---|
-| --color-primary | [Fill] | Primary actions | [Fill] | [Fill: e.g. 5.2:1] | [Fill: Yes/No] |
-| --color-danger | [Fill] | Destructive actions | [Fill] | [Fill] | [Fill] |
-| --color-bg | [Fill] | Page background | [Fill] | [Fill] | [Fill] |
-| --color-text | [Fill] | Body text | [Fill] | [Fill] | [Fill] |
+| Token | Value | Usage | Paired background / text | Contrast ratio | Meets AA | Source |
+|---|---|---|---|---|---|---|
+| --color-primary | [Fill] | Primary actions | [Fill] | [Fill: e.g. 5.2:1] | [Fill: Yes/No] | [Fill: existing design / new] |
+| --color-danger | [Fill] | Destructive actions | [Fill] | [Fill] | [Fill] | [Fill: existing design / new] |
+| --color-bg | [Fill] | Page background | [Fill] | [Fill] | [Fill] | [Fill: existing design / new] |
+| --color-text | [Fill] | Body text | [Fill] | [Fill] | [Fill] | [Fill: existing design / new] |
 
 ### 10.2 Typography
 
-| Style | Font | Size / line height | Usage |
-|---|---|---|---|
-| Heading 1 | [Fill] | [Fill] | Page title |
-| Body | [Fill] | [Fill] | Paragraphs |
-| Caption | [Fill] | [Fill] | Helper text |
+Reuse the fonts and type scale from the existing design or brand guide when present.
+
+| Style | Font | Size / line height | Usage | Source |
+|---|---|---|---|---|
+| Heading 1 | [Fill] | [Fill] | Page title | [Fill: existing design / new] |
+| Body | [Fill] | [Fill] | Paragraphs | [Fill: existing design / new] |
+| Caption | [Fill] | [Fill] | Helper text | [Fill: existing design / new] |
 
 ### 10.3 Spacing and radius
 
-[Fill: scale, e.g. 4/8/12/16/24/32 px; border radius tokens.]
+[Fill: scale, e.g. 4/8/12/16/24/32 px; border radius tokens. Reuse existing tokens when a design system already exists.]
 
 ## 11. Accessibility
 
@@ -170,6 +178,8 @@ No light-gray text on a white background. Body text contrast ≥ 4.5:1; large te
 
 ## 13. Components
 
+Reuse existing components and variants when a design system or codebase already exists; list only what this project will use and note its source.
+
 | Component | Variants | States | Notes |
 |---|---|---|---|
 | Button | primary/secondary/danger | default/hover/focus/disabled/loading | [Fill] |
@@ -189,6 +199,7 @@ Branding assets:
 
 | Asset | Path / URL | Notes |
 |---|---|---|
+| Logo | [Fill: /logo.svg] | Primary brand mark; reuse an existing logo unchanged |
 | Favicon (ICO/PNG/SVG) | [Fill: /favicon.ico] | Appears in browser tab |
 | Apple touch icon | [Fill: /apple-touch-icon.png] | [Fill: 180×180] |
 | Default Open Graph image | [Fill: /og/default.png] | Fallback for pages without a dedicated image |
@@ -225,6 +236,8 @@ Event table:
 ## Completion checklist
 
 - [ ] Every key screen has one goal, a primary CTA, and states defined
+- [ ] Existing design or brand sources recorded in §9 and extracted into §10–§14, or marked "None — new design"
+- [ ] Contrast/accessibility findings from an existing design recorded (not silently changed)
 - [ ] Contact channel placement and trust proof sources defined (or N/A)
 - [ ] Forms include validation/error copy and confirmation content
 - [ ] Contrast ratios, mobile real-device rules, and alt-text rules explicit

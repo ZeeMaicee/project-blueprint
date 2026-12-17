@@ -5,22 +5,33 @@
 
 [Website](https://zeemaicee.github.io/project-blueprint/) | English | [Bahasa Indonesia](README.id.md)
 
-A portable Agent Skill that turns a project idea into a documented, secure, sequentially executable plan — **before** code is written.
+A portable Agent Skill that turns a project idea — or an existing design, architecture, or codebase — into a documented, secure, sequentially executable plan — **before** code is written.
 
-It generates a complete documentation suite, an `AGENTS.md` for AI agents, a scope contract, a pre-execution readiness checklist, an evidence-linked project memory, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. Works in OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any other harness that supports the `SKILL.md` format.
+It generates a complete documentation suite, an `AGENTS.md` for AI agents, a scope contract, a pre-execution readiness checklist, an evidence-linked project memory, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. It works for greenfield projects and brownfield projects alike: when screen designs, brand guidelines, architecture documents, or an existing repository already exist, they are recorded as source of truth and extended instead of redesigned or rebuilt. Works in OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any other harness that supports the `SKILL.md` format.
 
 ## What it does
 
 | Phase | Output |
 |---|---|
-| 0. Discovery | Project brief, confirmed tech stack, constraints, compliance |
-| 1. Scaffold | `docs/` skeleton, 3 checklists, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 0. Discovery | Project brief, confirmed tech stack, constraints, compliance, existing assets (design, docs, code) intake |
+| 1. Scaffold | `docs/` skeleton, 3 checklists, `docs/design/`, `AGENTS.md`, `.env.example`, `.gitignore` |
 | 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with marker discipline (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) and initial project memory |
 | 2.5. Clarify & consistency check | Up to 5 targeted clarify questions, deterministic `validate-docs.sh`, read-only consistency report, reviewer requirements checklist |
 | 3. Phase plan | Numbered phase files with traceable tasks (`T-001 [P] [FR-xx] [path]`), tests-first order, checkpoints, MVP-first slices; Definition of Ready, pre-execution checklist (`G1-14`), `preflight.sh` |
 | 4. Execution | One phase at a time; scope guard with `CR-xx` change requests; memory read/handoff per session; converge check appends remaining gaps as `CT-xx` tasks before a phase is Done |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict, memory audit (`VR-12`), web launch checklist for web UIs (`WR-01`) |
 | 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified, live web re-check (`PD-09`), deploy recorded in memory |
+
+## Existing design, docs, and code
+
+The skill is not limited to greenfield projects. Discovery Round 1C asks explicitly what already exists — screen designs or brand assets, architecture or product documents, and an existing repository — with no recommended default, so nothing is guessed. When assets exist, the skill asks for links, exports, or paths and records them in `docs/00-index.md` (`Design source`, `Existing docs & code`).
+
+- **Existing design or brand** — mockups, Figma, design tokens, or brand guidelines become the visual source of truth in `docs/09-uiux-spec.md` §9: their tokens, typography, components, and brand assets are extracted into §10–§14 instead of reinvented. The skill does not redesign or restyle them; contrast and accessibility problems are recorded as findings. `ui-ux-pro-max` is skipped by default so it cannot replace the existing design.
+- **Existing architecture or product docs** — the current state is recorded as an as-is baseline (`docs/04-sad.md` §1.1), existing schema and API contracts feed `07-ddd.md` and `08-api-spec.md`, and new or changed parts are marked to-be.
+- **Existing repository** — run the scaffold from the repository root: existing files are skipped and never overwritten (`FORCE=1` only with explicit approval). The baseline test/build result is recorded in `docs/11-test-plan.md` §1.1, existing paths are listed in the scope contract, and phases extend what already works instead of rebuilding it.
+- **Local files** — shared design references can be stored in `docs/design/` with the user's consent; never commit secrets, customer data, or PII.
+
+Existing assets are read-only unless the scope contract allows edits, and no existing design or code is rewritten from scratch without explicit user approval.
 
 ## Generated documents
 
@@ -30,14 +41,14 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, a sco
 | 1 | Business Requirement Document | `01-brd.md` |
 | 2 | Product Requirement Document | `02-prd.md` |
 | 3 | Software Requirement Specification | `03-srs.md` |
-| 4 | Software Architecture Document | `04-sad.md` |
+| 4 | Software Architecture Document (with as-is baseline) | `04-sad.md` |
 | 5 | High-Level Design | `05-hld.md` |
 | 6 | Low-Level Design | `06-lld.md` |
 | 7 | Database Design Document (with ERD) | `07-ddd.md` |
 | 8 | API Specification | `08-api-spec.md` |
-| 9 | UI/UX Specification | `09-uiux-spec.md` |
+| 9 | UI/UX Specification (with existing design sources) | `09-uiux-spec.md` |
 | 10 | Technical Design Document | `10-tdd.md` |
-| 11 | Test Plan | `11-test-plan.md` |
+| 11 | Test Plan (with existing test baseline) | `11-test-plan.md` |
 | 12 | Deployment Plan | `12-deployment-plan.md` |
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
@@ -104,7 +115,7 @@ The generated project includes a verification checklist in `docs/00-index.md` §
 | When | Documents the user must verify |
 |---|---|
 | Before coding (mandatory) | `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, and the checklist `docs/checklists/requirements.md` |
-| Before UI phases | `09-uiux-spec.md` |
+| Before UI phases | `09-uiux-spec.md` (including existing design sources in §9) |
 | Before QA | `11-test-plan.md` |
 | Before deploy (Gate 2) | `12-deployment-plan.md` and, for projects with a web UI, `docs/checklists/web-launch.md` (`WR-01`) |
 
@@ -136,7 +147,7 @@ During discovery (Round 4, after the tech stack and before delivery), the skill 
 | UI/UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Design system and UI/UX specification (`09-uiux-spec.md`), UI phases |
 | Security Audit | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Threat model draft, diff review, pre-deploy audit evidence (Gate 2) |
 
-For each one you can choose **Yes, install & use (Recommended)**, **Yes, already installed**, or **No, skip**. Nothing is installed without your explicit "yes". Details and install commands are in [`references/integrations.md`](references/integrations.md).
+For each one you can choose **Yes, install & use (Recommended)**, **Yes, already installed**, or **No, skip**. When screen designs or a design system/brand already exist, `No, skip` is recommended for UI/UX Pro Max so it cannot replace the existing visual design. Nothing is installed without your explicit "yes". Details and install commands are in [`references/integrations.md`](references/integrations.md).
 
 ## Portable interactive questions
 
@@ -208,6 +219,8 @@ No runtime dependencies beyond `bash` and `perl` for the scaffold and validator 
 Trigger the skill in natural language, for example:
 
 - "Mulai proyek baru: aplikasi manajemen inventaris untuk UMKM."
+- "Desain di Figma sudah ada — buatkan dokumen dan rencana build-nya."
+- "Dokumentasikan repo yang sudah ada ini dan rencanakan fase berikutnya."
 - "Buatkan PRD, ERD, dan arsitektur untuk project ini."
 - "Pecah development jadi fase dan mulai fase 1."
 - "Verifikasi kesiapan deploy aplikasi ini."
