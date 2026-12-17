@@ -76,7 +76,9 @@ Answer with a letter, the label, your own answer, or `default` (recommended opti
 
 For a multi-select question, add "Select all that apply." and ask the user to reply with all matching letters or their own list.
 
-If the user replies `default` during a round, choose the `(Recommended)` option for every question in that round that has one; if they reply `default for the rest`, apply that to all remaining rounds too. Never invent an answer for a question without a `(Recommended)` option — ask it explicitly or record it as open in `docs/00-index.md`.
+Translate the answer line and the keyword hint into the user's language. In Indonesian, reply `default` or `rekomendasi` (or `pakai rekomendasi`) for the current round, and `default untuk sisanya` or `pakai rekomendasi untuk sisanya` for all remaining rounds.
+
+If the user replies `default` (or its localized equivalent) during a round, choose the `(Recommended)` option for every question in that round that has one; if they reply `default for the rest` (Indonesian: `default untuk sisanya`), apply that to all remaining rounds too. Never invent an answer for a question without a `(Recommended)` option — ask it explicitly or record it as open in `docs/00-index.md`.
 
 ## Recovery rules
 
@@ -84,4 +86,4 @@ If the user replies `default` during a round, choose the `(Recommended)` option 
 - If the retry fails, or the tool is missing or disabled, switch to the plain-text fallback for that batch and continue the workflow.
 - If the tool returns an auto-skipped or auto-generated answer (Copilot autopilot, Cursor headless, cancelled prompt), do not record it as the user's choice; ask the batch again as a numbered list.
 - If the user answers a batch in free text instead of picking options, accept it and record the answer.
-- If the user writes `default`, `recommended`, or similar free text, select the `(Recommended)` option for every question in that round that has one. If they say `default for the rest` / `use recommended defaults`, apply it to all remaining rounds. Questions without a `(Recommended)` option are never guessed — re-ask them or mark them open in `docs/00-index.md`. Show the applied defaults in the summary and continue.
+- If the user writes `default`, `recommended`, or similar free text (Indonesian: `default`, `rekomendasi`, `pakai rekomendasi`), select the `(Recommended)` option for every question in that round that has one. If they say `default for the rest` / `use recommended defaults` (Indonesian: `default untuk sisanya`, `pakai rekomendasi untuk sisanya`), apply it to all remaining rounds. Questions without a `(Recommended)` option are never guessed — re-ask them or mark them open in `docs/00-index.md`. Show the applied defaults in the summary and continue.

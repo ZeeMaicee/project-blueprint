@@ -2,7 +2,7 @@
 
 Use this in Phase 0. Ask in the user's language, in rounds that fit the portable question contract in `references/question-tools.md`.
 
-**Opening hint:** at the start of discovery, tell the user once (in their language) that they can reply `default` at any round to accept the recommended options for that round, or `default for the rest` to accept them for all remaining rounds. Questions without a recommended option (for example sensitive data, compliance, timeline, or deploy target) still need their explicit answer.
+**Opening hint:** at the start of discovery, tell the user once (in their language) that they can reply `default` at any round to accept the recommended options for that round, or `default for the rest` to accept them for all remaining rounds. For Indonesian, for example: "Kapan aja kamu bisa balas `default` untuk pakai rekomendasi di round ini, atau `default untuk sisanya` untuk semua round berikutnya." Questions without a recommended option (for example sensitive data, compliance, timeline, or deploy target) still need their explicit answer.
 
 ## How to ask
 
@@ -13,7 +13,7 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
 5. **Free text is always allowed.** OpenCode, Claude Code, Antigravity, Cursor, and Copilot add a free-text option automatically, so never add an `Other` option yourself. On Codex, add an `Other` option only when you need a free-text escape, or omit `options` for a free-form question.
 6. **Multi-select questions** (marked in the heading): pass the harness multi-select flag (`multiple`, `multiSelect`, `is_multi_select`, `allow_multiple` / `allowMultiple`). On tools without multi-select (Codex, Cline/Roo/Kilo), ask that round as a plain-text checklist.
 7. **No structured tool, or the tool fails?** Ask the same round as a numbered plain-text list (format in `references/question-tools.md`) and accept free-form answers.
-8. **Fast path ("default"):** if the user types `default`, `recommended`, or `use recommended defaults` (or the equivalent in their language), choose the `(Recommended)` option for every question in that round that has one. If they say `default for the rest` / `use recommended defaults for the rest`, apply it to all remaining rounds as well. Never invent an answer for a question without a `(Recommended)` option — ask it explicitly or record it as open in `docs/00-index.md`. Show every applied default in the confirmation summary.
+8. **Fast path ("default"):** if the user types `default`, `recommended`, or `use recommended defaults` (or the equivalent in their language — for Indonesian: `default`, `rekomendasi`, or `pakai rekomendasi`), choose the `(Recommended)` option for every question in that round that has one. If they say `default for the rest` / `use recommended defaults for the rest` (Indonesian: `default untuk sisanya` or `pakai rekomendasi untuk sisanya`), apply it to all remaining rounds as well. Never invent an answer for a question without a `(Recommended)` option — ask it explicitly or record it as open in `docs/00-index.md`. Show every applied default in the confirmation summary.
 9. **Never invent answers** for data sensitivity, compliance, budget, timeline, or deploy target. If the user skips a question, re-ask it or mark it open in `docs/00-index.md`.
 10. **Free-text questions** (problem statement, custom features) still get preset options, but invite the user to type their own answer.
 
