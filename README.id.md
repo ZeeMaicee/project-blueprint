@@ -3,7 +3,7 @@
 [![CI](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[English](README.md) | Bahasa Indonesia
+[Website](https://zeemaicee.github.io/project-blueprint/id/) | [English](README.md) | Bahasa Indonesia
 
 Agent Skill portabel yang mengubah ide proyek menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
 
@@ -230,14 +230,24 @@ project-blueprint/
 ├── SECURITY.md
 ├── LICENSE
 ├── .github/
-│   └── workflows/ci.yml
+│   └── workflows/
+│       ├── ci.yml
+│       └── pages.yml
 ├── scripts/
 │   ├── scaffold.sh
 │   ├── validate-docs.sh
 │   └── preflight.sh
+├── site/
+│   ├── index.html
+│   ├── id/index.html
+│   ├── assets/
+│   ├── robots.txt
+│   ├── sitemap.xml
+│   └── llms.txt
 ├── tests/
 │   ├── smoke.sh
-│   └── check-question-bank.pl
+│   ├── check-question-bank.pl
+│   └── check-site.pl
 └── references/
     ├── discovery.md
     ├── question-tools.md
@@ -272,18 +282,25 @@ project-blueprint/
 ```sh
 # Cek sintaks
 bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
+perl -c tests/check-question-bank.pl
+perl -c tests/check-site.pl
 
-# Smoke test (scaffold + validator + preflight + bank soal, butuh bash, perl, git)
+# Smoke test (scaffold + validator + preflight + bank soal + landing site, butuh bash, perl, git)
 bash tests/smoke.sh
 
 # Cek batas bank soal saja
 perl tests/check-question-bank.pl references/discovery.md
+
+# Cek SEO dan aset statis landing site saja
+perl tests/check-site.pl site
 
 # Lint Markdown (opsional di lokal, dijalankan di CI)
 npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
 ```
 
 Lihat [`CONTRIBUTING.md`](CONTRIBUTING.md) untuk aturan kontribusi dan [`CHANGELOG.md`](CHANGELOG.md) untuk riwayat rilis.
+
+Landing site di [`site/`](site/) di-deploy ke GitHub Pages lewat `.github/workflows/pages.yml`; cek statis yang sama juga berjalan di CI.
 
 ## Requirements
 

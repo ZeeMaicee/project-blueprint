@@ -3,7 +3,7 @@
 [![CI](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml/badge.svg)](https://github.com/ZeeMaicee/project-blueprint/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-English | [Bahasa Indonesia](README.id.md)
+[Website](https://zeemaicee.github.io/project-blueprint/) | English | [Bahasa Indonesia](README.id.md)
 
 A portable Agent Skill that turns a project idea into a documented, secure, sequentially executable plan — **before** code is written.
 
@@ -230,14 +230,24 @@ project-blueprint/
 ├── SECURITY.md
 ├── LICENSE
 ├── .github/
-│   └── workflows/ci.yml
+│   └── workflows/
+│       ├── ci.yml
+│       └── pages.yml
 ├── scripts/
 │   ├── scaffold.sh
 │   ├── validate-docs.sh
 │   └── preflight.sh
+├── site/
+│   ├── index.html
+│   ├── id/index.html
+│   ├── assets/
+│   ├── robots.txt
+│   ├── sitemap.xml
+│   └── llms.txt
 ├── tests/
 │   ├── smoke.sh
-│   └── check-question-bank.pl
+│   ├── check-question-bank.pl
+│   └── check-site.pl
 └── references/
     ├── discovery.md
     ├── question-tools.md
@@ -272,18 +282,25 @@ project-blueprint/
 ```sh
 # Syntax check
 bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
+perl -c tests/check-question-bank.pl
+perl -c tests/check-site.pl
 
-# Smoke tests (scaffold + validator + preflight + question bank, needs bash, perl, git)
+# Smoke tests (scaffold + validator + preflight + question bank + landing site, needs bash, perl, git)
 bash tests/smoke.sh
 
 # Question bank limits only
 perl tests/check-question-bank.pl references/discovery.md
+
+# Landing site SEO and static asset checks only
+perl tests/check-site.pl site
 
 # Markdown lint (optional locally, enforced in CI)
 npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
 ```
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution rules and [`CHANGELOG.md`](CHANGELOG.md) for release history.
+
+The landing site in [`site/`](site/) deploys to GitHub Pages through `.github/workflows/pages.yml`; the same static checks run in CI.
 
 ## Requirements
 

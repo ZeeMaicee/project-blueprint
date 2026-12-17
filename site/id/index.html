@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Blueprint — Agent Skill Portabel untuk Proyek Ber-AI</title>
+  <meta name="description" content="Agent Skill portabel (SKILL.md) yang mengubah ide proyek menjadi 14 dokumen, AGENTS.md, agent pack, rencana fase, dan security gate wajib.">
+  <link rel="canonical" href="https://zeemaicee.github.io/project-blueprint/id/">
+  <link rel="alternate" hreflang="en" href="https://zeemaicee.github.io/project-blueprint/">
+  <link rel="alternate" hreflang="id" href="https://zeemaicee.github.io/project-blueprint/id/">
+  <link rel="alternate" hreflang="x-default" href="https://zeemaicee.github.io/project-blueprint/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <meta name="theme-color" content="#0f172a">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Project Blueprint">
+  <meta property="og:title" content="Project Blueprint — Agent Skill Portabel untuk Proyek Ber-AI">
+  <meta property="og:description" content="Agent Skill portabel (SKILL.md) yang mengubah ide proyek menjadi 14 dokumen, AGENTS.md, agent pack, rencana fase, dan security gate wajib.">
+  <meta property="og:url" content="https://zeemaicee.github.io/project-blueprint/id/">
+  <meta property="og:image" content="https://zeemaicee.github.io/project-blueprint/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Project Blueprint — Agent Skill portabel untuk proyek ber-AI">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Project Blueprint — Agent Skill Portabel untuk Proyek Ber-AI">
+  <meta name="twitter:description" content="Agent Skill portabel (SKILL.md) yang mengubah ide proyek menjadi 14 dokumen, AGENTS.md, agent pack, rencana fase, dan security gate wajib.">
+  <meta name="twitter:image" content="https://zeemaicee.github.io/project-blueprint/assets/og.png">
+  <meta name="twitter:image:alt" content="Project Blueprint — Agent Skill portabel untuk proyek ber-AI">
+
+  <!-- Google Search Console verification: paste the meta tag from Search Console here. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "Project Blueprint",
+      "description": "Agent Skill portabel (SKILL.md) yang mengubah ide proyek menjadi 14 dokumen, AGENTS.md, agent pack, rencana fase, dan security gate wajib.",
+      "url": "https://zeemaicee.github.io/project-blueprint/id/",
+      "codeRepository": "https://github.com/ZeeMaicee/project-blueprint",
+      "license": "https://opensource.org/license/mit",
+      "author": {
+        "@type": "Person",
+        "name": "Ziaro Massyahid",
+        "url": "https://github.com/ZeeMaicee"
+      },
+      "dateCreated": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "programmingLanguage": [
+        "Markdown",
+        "Bash",
+        "Perl"
+      ],
+      "keywords": [
+        "agent skill",
+        "SKILL.md",
+        "AI coding agents",
+        "project documentation",
+        "vibe coding",
+        "security gates",
+        "OpenCode",
+        "Claude Code",
+        "Codex",
+        "Cursor",
+        "GitHub Copilot"
+      ],
+      "isAccessibleForFree": true,
+      "inLanguage": [
+        "en",
+        "id"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Apakah Project Blueprint gratis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya. Proyek ini open source dengan lisensi MIT, jadi kamu bisa memakai, mengubah, dan mendistribusikannya, termasuk untuk proyek komersial."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah perlu Node.js atau Python?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tidak. Script scaffold, validator, dan preflight hanya butuh bash, perl (sudah tersedia di macOS dan sebagian besar Linux), dan git untuk pengecekan secret di tracked files. Koneksi internet hanya dibutuhkan untuk clone repositori dan memasang skill pihak ketiga opsional."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Tool AI coding apa saja yang didukung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, dan harness lain yang mendukung SKILL.md dengan YAML frontmatter. Kalau harness tidak punya tool pertanyaan terstruktur, discovery dan clarify memakai daftar bernomor teks sebagai fallback."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah langsung menulis kode?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tidak. Skill ini lebih dulu membuat dokumen dan rencana fase, lalu berhenti untuk verifikasi wajib user sebelum coding. Setelah sign-off, eksekusi berjalan satu fase dalam satu waktu, dan deploy diblokir sampai security gate lulus."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bisakah melewati pertanyaan atau memakai rekomendasi default?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah ini menangani compliance data pribadi, kartu pembayaran, atau data kesehatan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Discovery menanyakan data sensitif dan aturan compliance (UU PDP / GDPR, PCI-DSS, HIPAA) lalu mencatat jawabannya di dokumen proyek. Skill ini membantu menyusun requirement dan security gate, tetapi bukan sertifikasi atau audit hukum."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bisakah memakai tech stack sendiri?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bisa. Discovery menanyakan preferensi frontend, backend, database, auth, hosting, CI/CD, monitoring, dan backup, dengan opsi rekomendasi yang bisa diterima atau diganti."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Langsung ke konten</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="Project Blueprint">
+        <img src="../assets/favicon.svg" width="30" height="30" alt="">
+        <span>Project Blueprint</span>
+      </a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="#how">Cara kerja</a>
+        <a href="#docs">Dokumen</a>
+        <a href="#security">Keamanan</a>
+        <a href="#install">Instalasi</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions">
+        <a class="lang" href="../" hreflang="en" lang="en" aria-label="English">EN</a>
+        <a class="btn btn-sm" href="https://github.com/ZeeMaicee/project-blueprint" aria-label="Project Blueprint di GitHub">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero-wrap" aria-labelledby="hero-title">
+      <div class="wrap hero">
+        <div>
+          <p class="eyebrow">Agent Skill Portabel · SKILL.md · MIT</p>
+          <h1 id="hero-title">Ubah ide proyek jadi rencana lengkap, aman, dan siap dieksekusi — <span class="hl">sebelum kode ditulis.</span></h1>
+          <p class="lead">Project Blueprint adalah Agent Skill portabel yang membuat agent AI coding merancang sebelum membangun: 14 dokumen proyek, AGENTS.md, agent pack vibe coding 21 dokumen, tiga checklist, dan rencana eksekusi bertahap yang dijaga security gate wajib.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Install di OpenCode</a>
+            <a class="btn btn-ghost" href="https://github.com/ZeeMaicee/project-blueprint">Lihat di GitHub</a>
+          </div>
+          <p class="hero-note">Berjalan di <strong>OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, dan Antigravity</strong> — atau harness lain yang mendukung <code>SKILL.md</code>. Gratis dan open source dengan lisensi MIT.</p>
+        </div>
+        <div class="blueprint-card" role="group" aria-label="Contoh struktur proyek hasil generate">
+          <div class="bp-top">
+            <span class="bp-dot"></span><span class="bp-dot"></span><span class="bp-dot"></span>
+            <span class="bp-title">proyek hasil generate</span>
+          </div>
+          <pre class="bp-tree"><span class="d">my-project/</span>
+├── AGENTS.md
+├── .env.example
+├── docs/
+│   ├── 00-index.md
+│   ├── 01-brd.md <span class="m">…</span> 14-drp.md   <span class="g">14 dokumen</span>
+│   ├── <span class="d">agents/</span>               <span class="g">21 dokumen + index</span>
+│   ├── <span class="d">checklists/</span>           <span class="g">3 checklist</span>
+│   └── <span class="d">phases/</span>               <span class="g">phase-01 … phase-NN</span>
+└── .gitignore</pre>
+          <div class="bp-status"><span class="pulse"></span>preflight.sh — READY</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Project Blueprint at a glance">
+      <div class="wrap stats-grid">
+      <div class="stat">
+        <strong>14</strong>
+        <span>dokumen proyek + index</span>
+      </div>
+      <div class="stat">
+        <strong>21</strong>
+        <span>dokumen agent pack</span>
+      </div>
+      <div class="stat">
+        <strong>3</strong>
+        <span>checklist kualitas &amp; launch</span>
+      </div>
+      <div class="stat">
+        <strong>8</strong>
+        <span>tahap terpandu, Fase 0–6</span>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Cara kerja</p>
+          <h2 id="how-title">Dari pertanyaan pertama sampai deploy gate, dalam satu alur terpandu.</h2>
+          <p>Discovery bertanya dalam round berisi maksimal tiga pertanyaan, dengan opsi berbahasa jelas dan shortcut default untuk pilihan rekomendasi. Jawaban kritis — data sensitif, compliance, timeline, target deploy — tidak pernah ditebak.</p>
+        </div>
+        <div class="phase-grid">
+        <article class="phase-card">
+          <span class="phase-num">0</span>
+          <h3>Discovery</h3>
+          <p>Project brief, tech stack terkonfirmasi, constraint, compliance, dan integrasi skill pihak ketiga yang opt-in.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">1</span>
+          <h3>Scaffold</h3>
+          <p>Kerangka <code>docs/</code>, 3 checklist, <code>AGENTS.md</code>, <code>.env.example</code>, dan <code>.gitignore</code>.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">2</span>
+          <h3>Dokumen</h3>
+          <p>14 dokumen proyek dan agent pack 21 dokumen, terisi penuh dengan disiplin marker (<code>[Fill]</code>, <code>[NEEDS CLARIFICATION]</code>, <code>[ASSUMPTION]</code>).</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">2.5</span>
+          <h3>Clarify &amp; consistency</h3>
+          <p>Maksimal 5 pertanyaan klarifikasi terarah, <code>validate-docs.sh</code> deterministik, laporan konsistensi read-only, dan checklist requirement milik reviewer.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">3</span>
+          <h3>Rencana fase</h3>
+          <p>File fase bernomor dengan task yang bisa dilacak (<code>T-001 [P] [FR-xx] [path]</code>), urutan tests-first, checkpoint, slice MVP-first, Definition of Ready, dan <code>preflight.sh</code>.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">4</span>
+          <h3>Eksekusi</h3>
+          <p>Satu fase dalam satu waktu; scope guard dengan change request <code>CR-xx</code>; baca dan tulis handoff memory per sesi; converge check menambahkan gap sebagai task <code>CT-xx</code> sebelum fase Done.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">5</span>
+          <h3>Pre-deploy gate</h3>
+          <p>Reduce attack surface, harden access, visibility &amp; recovery, verdict converge akhir, audit memory (<code>VR-12</code>), dan checklist web launch (<code>WR-01</code>) untuk proyek ber-UI web.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">6</span>
+          <h3>Post-deploy gate</h3>
+          <p>Restore drill (0 error), monitoring, runbook dan DRP terverifikasi, cek ulang web live (<code>PD-09</code>), dan hasil deploy dicatat di project memory.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="docs" aria-labelledby="docs-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Yang dihasilkan</p>
+          <h2 id="docs-title">Fondasi proyek yang lengkap dan bisa dilacak — bukan sekadar outline.</h2>
+          <p>Dokumen ditulis dalam bahasa user (English atau Bahasa Indonesia) dengan heading canonical berbahasa Inggris agar agent dan tool bisa mem-parsing-nya secara konsisten. Scaffold juga membuat checklist reviewer, checklist pre-execution, dan checklist web launch.</p>
+        </div>
+        <div class="docs-grid">
+          <article class="doc-card">
+            <h3>14 dokumen proyek <span>+ index</span></h3>
+            <p class="doc-sub">Dari business case sampai disaster recovery, semua terisi lengkap sesuai template.</p>
+            <ul class="chips">
+            <li>00 Index Proyek &amp; Tracker</li>
+            <li>01 BRD — Kebutuhan Bisnis</li>
+            <li>02 PRD — Kebutuhan Produk</li>
+            <li>03 SRS — Spesifikasi Requirement</li>
+            <li>04 SAD — Arsitektur Software</li>
+            <li>05 HLD — Desain Level Tinggi</li>
+            <li>06 LLD — Desain Level Rendah</li>
+            <li>07 DDD + ERD — Desain Database</li>
+            <li>08 Spesifikasi API</li>
+            <li>09 Spesifikasi UI/UX</li>
+            <li>10 TDD — Desain Teknis</li>
+            <li>11 Test Plan</li>
+            <li>12 Rencana Deployment</li>
+            <li>13 Operations Runbook</li>
+            <li>14 DRP — Disaster Recovery</li>
+            </ul>
+          </article>
+          <article class="doc-card">
+            <h3>Agent pack 21 dokumen <span>+ index pack</span></h3>
+            <p class="doc-sub">Peran, kontrak handoff, standar, dan memory yang menjaga vibe coding multi-agent tetap terarah.</p>
+            <ul class="chips">
+            <li>00 Aturan Proyek</li>
+            <li>01 Ringkasan Sistem</li>
+            <li>02 Indeks Arsitektur</li>
+            <li>03 Orchestrator</li>
+            <li>04 Planner Agent</li>
+            <li>05 Architect Agent</li>
+            <li>06 Backend Agent</li>
+            <li>07 Frontend Agent</li>
+            <li>08 QA Agent</li>
+            <li>09 Debug Agent</li>
+            <li>10 Security Agent</li>
+            <li>11 DevOps Agent</li>
+            <li>12 Reporter Agent</li>
+            <li>13 Komunikasi Agent</li>
+            <li>14 Project Memory</li>
+            <li>15 Workflow</li>
+            <li>16 Struktur Repositori</li>
+            <li>17 Coding Standard</li>
+            <li>18 Testing Standard</li>
+            <li>19 Indeks Deployment</li>
+            <li>20 Roadmap</li>
+            </ul>
+          </article>
+        </div>
+        <div class="extras-grid">
+        <article class="extras-card">
+          <h3>3 checklist berbasis bukti</h3>
+          <p>Kualitas requirement (milik reviewer), kesiapan eksekusi (20 item, <code>G1-14</code>), dan kesiapan web launch (<code>WL-01</code>–<code>WL-20</code> di balik <code>WR-01</code> dan <code>PD-09</code>).</p>
+        </article>
+        <article class="extras-card">
+          <h3>Kontrak scope &amp; change request</h3>
+          <p><code>docs/00-index.md</code> §1.1 mencatat path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui, dan batas data. Pekerjaan di luar scope menjadi change request <code>CR-xx</code> yang butuh persetujuan user.</p>
+        </article>
+        <article class="extras-card">
+          <h3>Project memory append-only</h3>
+          <p>ADR, pelajaran, constraint, risiko terbuka, known issues, dan handoff sesi — terhubung bukti, tanpa secret atau PII, dibaca di awal setiap sesi.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quality" aria-labelledby="quality-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Alur kualitas</p>
+          <h2 id="quality-title">Pengaman yang menjaga agent AI tetap di dalam rencana.</h2>
+          <p>Pemeriksaan berjalan sebelum kode ditulis dan sebelum fase dinyatakan selesai, jadi gap muncul sebagai task dan keputusan — bukan kejutan.</p>
+        </div>
+        <div class="quality-grid">
+        <article class="quality-card">
+          <h3>Scope guard</h3>
+          <p>Kontrak untuk agent mencantumkan path yang boleh diubah, area read-only, aksi terlarang, dan dependency yang disetujui. Pekerjaan di luar scope menghentikan fase dan menjadi change request <code>CR-xx</code>.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Disiplin marker</h3>
+          <p><code>[Fill: ...]</code> menandai placeholder, <code>[NEEDS CLARIFICATION: ...]</code> menandai hal kritis yang tidak boleh ditebak AI, <code>[ASSUMPTION: ...]</code> menandai default non-kritis, dan <code>[WAIVED: ...]</code> dicatat di <code>docs/00-index.md</code>.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Clarify</h3>
+          <p>Memindai dokumen terisi dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan dalam batch maksimal 3, lalu menulis jawabannya kembali.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Cek deterministik</h3>
+          <p><code>validate-docs.sh</code> memeriksa file wajib, placeholder tersisa, code fence, jangkar Mermaid dan hard rule wajib, kontrak scope, checklist, handoff memory, link relatif, dan kebersihan <code>.env</code>. <code>preflight.sh</code> memblokir Fase 4 sampai proyek siap eksekusi.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Converge</h3>
+          <p>Sebelum fase dinyatakan Done — dan sekali lagi sebelum Gate 2 — kode, test, dan dokumen dibandingkan dengan intent fase, lalu gap yang tersisa ditambahkan sebagai task <code>CT-xx</code>. Task lama tidak pernah ditulis ulang.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Verifikasi user</h3>
+          <p>Setelah dokumen dan rencana fase siap, AI berhenti dan menyampaikan daftar verifikasi wajib di <code>docs/00-index.md</code> §2. Coding dimulai hanya setelah sign-off eksplisit user.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="security" id="security" aria-labelledby="security-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Keamanan bawaan</p>
+          <h2 id="security-title">Security gate yang memblokir deploy — bukan tempelan belakangan.</h2>
+          <p>Hard rule yang tidak bisa dilewati agent. Tidak ada deploy sebelum Gate 2 lulus, dan tidak ada fase Done sebelum Gate 3 lulus.</p>
+        </div>
+        <div class="rule-grid">
+        <article class="rule">
+          <h3>Backup 3-2-1-1-0</h3>
+          <p>3 salinan data, 2 jenis media berbeda, 1 offsite, 1 immutable atau offline, dan <strong>0 error</strong> pada uji restore terakhir.</p>
+        </article>
+        <article class="rule">
+          <h3>Akses production dan backup dipisah</h3>
+          <p>Kredensial, role, dan akun berbeda untuk production dan backup. Satu kunci tidak boleh mengontrol keduanya.</p>
+        </article>
+        <article class="rule">
+          <h3>MFA di mana-mana</h3>
+          <p>Akun privilese, konsol cloud, repository hosting, dan sistem backup wajib memakai MFA/2FA.</p>
+        </article>
+        <article class="rule">
+          <h3>Service account dan user account dipisah</h3>
+          <p>Service account bersifat non-human, least-privilege, dan bisa dirotasi. User account terpisah — tanpa login bersama.</p>
+        </article>
+        <article class="rule">
+          <h3>Secret tidak pernah masuk git</h3>
+          <p><code>.env</code> dan secret tidak pernah masuk git. Pakai secret manager, simpan <code>.env.example</code>, dan jalankan secret scanning di CI.</p>
+        </article>
+        <article class="rule">
+          <h3>Integritas database</h3>
+          <p>Normalisasi minimal 3NF (BCNF bila memungkinkan). Setiap denormalisasi wajib punya alasan terdokumentasi.</p>
+        </article>
+        <article class="rule">
+          <h3>Gate pra-deploy</h3>
+          <p>Reduce attack surface, harden access, visibility &amp; recovery. Bukti Gate 2 wajib ada sebelum deploy.</p>
+        </article>
+        <article class="rule">
+          <h3>Kesiapan web launch</h3>
+          <p>Untuk proyek ber-UI web, 20 cek berbasis bukti (<code>WL-01</code>–<code>WL-20</code>) mencakup UX di perangkat asli, CTA, kontak, 404 yang membantu, kontras, formulir, kebijakan privasi, metadata SEO/share, <code>robots.txt</code>/noindex, submit sitemap, analytics, dan uji lintas browser.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Instalasi</p>
+          <h2 id="install-title">Cukup satu clone. Tanpa dependency runtime.</h2>
+          <p>Salin folder skill ke direktori skills harness kamu. Tabel lengkap dan opsi project-local ada di README.</p>
+        </div>
+        <div class="install-grid">
+        <article class="install-card">
+          <h3>OpenCode</h3>
+          <span class="label">Global (semua proyek)</span>
+          <pre><code>git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.config/opencode/skills/project-blueprint</code></pre>
+          <p>Project-local: clone ke <code>.opencode/skills/project-blueprint</code>.</p>
+        </article>
+        <article class="install-card">
+          <h3>Claude Code</h3>
+          <span class="label">Global (semua proyek)</span>
+          <pre><code>git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.claude/skills/project-blueprint</code></pre>
+          <p>Untuk harness lain, salin folder ke direktori skills masing-masing.</p>
+        </article>
+          <article class="install-card wide">
+            <h3>Harness lain</h3>
+            <p>Salin folder ini ke direktori skills harness — semua harness yang mendukung <code>SKILL.md</code> dengan YAML frontmatter.</p>
+            <ul class="harness-list">
+          <li><strong>Codex</strong> <code>~/.codex/skills/</code></li>
+          <li><strong>Cursor</strong> <code>~/.cursor/skills/</code> atau <code>~/.agents/skills/</code></li>
+          <li><strong>GitHub Copilot</strong> <code>~/.copilot/skills/</code> atau <code>~/.agents/skills/</code></li>
+          <li><strong>Gemini CLI</strong> <code>~/.gemini/skills/</code> atau <code>~/.agents/skills/</code></li>
+          <li><strong>Antigravity</strong> <code>~/.gemini/config/skills/</code> (atau <code>.agents/skills/</code> di workspace)</li>
+            </ul>
+            <p><a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/README.id.md#install">Tabel instalasi lengkap di README →</a></p>
+          </article>
+        </div>
+        <div class="usage-card">
+          <h3>Coba dengan prompt</h3>
+          <ul class="prompt-list">
+          <li>Mulai proyek baru: aplikasi manajemen inventaris untuk UMKM.</li>
+          <li>Buatkan PRD, ERD, dan arsitektur untuk project ini.</li>
+          <li>Pecah development jadi fase dan mulai fase 1.</li>
+          <li>Verifikasi kesiapan deploy aplikasi ini.</li>
+          </ul>
+          <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Di round discovery mana pun, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-title">Pertanyaan sebelum mulai blueprint.</h2>
+          <p>Jawaban singkat soal lisensi, kebutuhan sistem, harness yang didukung, dan perilaku alurnya.</p>
+        </div>
+        <div class="faq-list">
+        <details>
+          <summary>Apakah Project Blueprint gratis?</summary>
+          <p>Ya. Proyek ini open source dengan lisensi MIT, jadi kamu bisa memakai, mengubah, dan mendistribusikannya, termasuk untuk proyek komersial.</p>
+        </details>
+        <details>
+          <summary>Apakah perlu Node.js atau Python?</summary>
+          <p>Tidak. Script scaffold, validator, dan preflight hanya butuh bash, perl (sudah tersedia di macOS dan sebagian besar Linux), dan git untuk pengecekan secret di tracked files. Koneksi internet hanya dibutuhkan untuk clone repositori dan memasang skill pihak ketiga opsional.</p>
+        </details>
+        <details>
+          <summary>Tool AI coding apa saja yang didukung?</summary>
+          <p>OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, dan harness lain yang mendukung SKILL.md dengan YAML frontmatter. Kalau harness tidak punya tool pertanyaan terstruktur, discovery dan clarify memakai daftar bernomor teks sebagai fallback.</p>
+        </details>
+        <details>
+          <summary>Apakah langsung menulis kode?</summary>
+          <p>Tidak. Skill ini lebih dulu membuat dokumen dan rencana fase, lalu berhenti untuk verifikasi wajib user sebelum coding. Setelah sign-off, eksekusi berjalan satu fase dalam satu waktu, dan deploy diblokir sampai security gate lulus.</p>
+        </details>
+        <details>
+          <summary>Bisakah melewati pertanyaan atau memakai rekomendasi default?</summary>
+          <p>Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak.</p>
+        </details>
+        <details>
+          <summary>Apakah ini menangani compliance data pribadi, kartu pembayaran, atau data kesehatan?</summary>
+          <p>Discovery menanyakan data sensitif dan aturan compliance (UU PDP / GDPR, PCI-DSS, HIPAA) lalu mencatat jawabannya di dokumen proyek. Skill ini membantu menyusun requirement dan security gate, tetapi bukan sertifikasi atau audit hukum.</p>
+        </details>
+        <details>
+          <summary>Bisakah memakai tech stack sendiri?</summary>
+          <p>Bisa. Discovery menanyakan preferensi frontend, backend, database, auth, hosting, CI/CD, monitoring, dan backup, dengan opsi rekomendasi yang bisa diterima atau diganti.</p>
+        </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Project Blueprint — Lisensi MIT © 2026 Ziaro Massyahid</span>
+      <nav class="footer-links" aria-label="Footer">
+          <a href="https://github.com/ZeeMaicee/project-blueprint">GitHub</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/README.id.md">README</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/issues">Issues</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/SECURITY.md">Security</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/LICENSE">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

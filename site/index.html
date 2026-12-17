@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Blueprint — Portable Agent Skill for AI Coding Agents</title>
+  <meta name="description" content="Portable Agent Skill (SKILL.md) that turns a project idea into 14 documents, AGENTS.md, a vibe coding agent pack, a phased plan, and security gates.">
+  <link rel="canonical" href="https://zeemaicee.github.io/project-blueprint/">
+  <link rel="alternate" hreflang="en" href="https://zeemaicee.github.io/project-blueprint/">
+  <link rel="alternate" hreflang="id" href="https://zeemaicee.github.io/project-blueprint/id/">
+  <link rel="alternate" hreflang="x-default" href="https://zeemaicee.github.io/project-blueprint/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta name="theme-color" content="#0f172a">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Project Blueprint">
+  <meta property="og:title" content="Project Blueprint — Portable Agent Skill for AI Coding Agents">
+  <meta property="og:description" content="Portable Agent Skill (SKILL.md) that turns a project idea into 14 documents, AGENTS.md, a vibe coding agent pack, a phased plan, and security gates.">
+  <meta property="og:url" content="https://zeemaicee.github.io/project-blueprint/">
+  <meta property="og:image" content="https://zeemaicee.github.io/project-blueprint/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Project Blueprint — portable Agent Skill for AI coding agents">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Project Blueprint — Portable Agent Skill for AI Coding Agents">
+  <meta name="twitter:description" content="Portable Agent Skill (SKILL.md) that turns a project idea into 14 documents, AGENTS.md, a vibe coding agent pack, a phased plan, and security gates.">
+  <meta name="twitter:image" content="https://zeemaicee.github.io/project-blueprint/assets/og.png">
+  <meta name="twitter:image:alt" content="Project Blueprint — portable Agent Skill for AI coding agents">
+
+  <!-- Google Search Console verification: paste the meta tag from Search Console here. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "Project Blueprint",
+      "description": "Portable Agent Skill (SKILL.md) that turns a project idea into 14 documents, AGENTS.md, a vibe coding agent pack, a phased plan, and security gates.",
+      "url": "https://zeemaicee.github.io/project-blueprint/",
+      "codeRepository": "https://github.com/ZeeMaicee/project-blueprint",
+      "license": "https://opensource.org/license/mit",
+      "author": {
+        "@type": "Person",
+        "name": "Ziaro Massyahid",
+        "url": "https://github.com/ZeeMaicee"
+      },
+      "dateCreated": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "programmingLanguage": [
+        "Markdown",
+        "Bash",
+        "Perl"
+      ],
+      "keywords": [
+        "agent skill",
+        "SKILL.md",
+        "AI coding agents",
+        "project documentation",
+        "vibe coding",
+        "security gates",
+        "OpenCode",
+        "Claude Code",
+        "Codex",
+        "Cursor",
+        "GitHub Copilot"
+      ],
+      "isAccessibleForFree": true,
+      "inLanguage": [
+        "en",
+        "id"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Project Blueprint free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It is open source under the MIT License, so you can use, modify, and distribute it, including for commercial projects."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need Node.js or Python?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The scaffold, validator, and preflight scripts only need bash, perl (preinstalled on macOS and most Linux distributions), and git for the tracked-secrets check. An internet connection is only needed to clone the repository and to install optional third-party skills."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AI coding tools are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any harness that supports SKILL.md with YAML frontmatter. When a harness has no structured question tool, discovery and clarify fall back to a numbered plain-text list."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will it start writing code immediately?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It first produces the documents and phase plan, then stops for mandatory user verification before coding. After sign-off it executes one phase at a time, and deploy is blocked until the security gates pass."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I skip questions or use recommended defaults?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it handle privacy, payment, or health data compliance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Discovery asks about sensitive data and compliance rules (UU PDP / GDPR, PCI-DSS, HIPAA) and records the answers in the project documents. It helps structure requirements and security gates, but it is not a legal certification or audit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use my own tech stack?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Discovery asks about frontend, backend, database, auth, hosting, CI/CD, monitoring, and backup preferences, with recommended options you can accept or override."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Project Blueprint">
+        <img src="assets/favicon.svg" width="30" height="30" alt="">
+        <span>Project Blueprint</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#docs">Documents</a>
+        <a href="#security">Security</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions">
+        <a class="lang" href="id/" hreflang="id" lang="id" aria-label="Bahasa Indonesia">ID</a>
+        <a class="btn btn-sm" href="https://github.com/ZeeMaicee/project-blueprint" aria-label="Project Blueprint on GitHub">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero-wrap" aria-labelledby="hero-title">
+      <div class="wrap hero">
+        <div>
+          <p class="eyebrow">Portable Agent Skill · SKILL.md · MIT</p>
+          <h1 id="hero-title">Turn a project idea into a documented, secure, executable plan — <span class="hl">before code is written.</span></h1>
+          <p class="lead">Project Blueprint is a portable Agent Skill that makes AI coding agents design before they build: 14 project documents, AGENTS.md, a 21-document vibe coding agent pack, three checklists, and a phased execution plan guarded by mandatory security gates.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Install in OpenCode</a>
+            <a class="btn btn-ghost" href="https://github.com/ZeeMaicee/project-blueprint">View on GitHub</a>
+          </div>
+          <p class="hero-note">Works in <strong>OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, and Antigravity</strong> — or any harness that supports <code>SKILL.md</code>. Free and open source under the MIT License.</p>
+        </div>
+        <div class="blueprint-card" role="group" aria-label="Example generated project structure">
+          <div class="bp-top">
+            <span class="bp-dot"></span><span class="bp-dot"></span><span class="bp-dot"></span>
+            <span class="bp-title">generated project</span>
+          </div>
+          <pre class="bp-tree"><span class="d">my-project/</span>
+├── AGENTS.md
+├── .env.example
+├── docs/
+│   ├── 00-index.md
+│   ├── 01-brd.md <span class="m">…</span> 14-drp.md   <span class="g">14 documents</span>
+│   ├── <span class="d">agents/</span>               <span class="g">21 docs + index</span>
+│   ├── <span class="d">checklists/</span>           <span class="g">3 checklists</span>
+│   └── <span class="d">phases/</span>               <span class="g">phase-01 … phase-NN</span>
+└── .gitignore</pre>
+          <div class="bp-status"><span class="pulse"></span>preflight.sh — READY</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Project Blueprint at a glance">
+      <div class="wrap stats-grid">
+      <div class="stat">
+        <strong>14</strong>
+        <span>project documents + index</span>
+      </div>
+      <div class="stat">
+        <strong>21</strong>
+        <span>vibe coding agent docs</span>
+      </div>
+      <div class="stat">
+        <strong>3</strong>
+        <span>checklists for quality &amp; launch</span>
+      </div>
+      <div class="stat">
+        <strong>8</strong>
+        <span>guided stages, Phase 0–6</span>
+      </div>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">From first question to deploy gate, in one guided flow.</h2>
+          <p>Discovery asks in rounds of at most three questions, with plain-language options and an optional default shortcut for recommended choices. Critical answers — sensitive data, compliance, timeline, deploy target — are never guessed.</p>
+        </div>
+        <div class="phase-grid">
+        <article class="phase-card">
+          <span class="phase-num">0</span>
+          <h3>Discovery</h3>
+          <p>Project brief, confirmed tech stack, constraints, compliance, and opt-in third-party skill integrations.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">1</span>
+          <h3>Scaffold</h3>
+          <p><code>docs/</code> skeleton, 3 checklists, <code>AGENTS.md</code>, <code>.env.example</code>, and <code>.gitignore</code>.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">2</span>
+          <h3>Documents</h3>
+          <p>14 project documents and the 21-doc agent pack, filled as complete templates with marker discipline (<code>[Fill]</code>, <code>[NEEDS CLARIFICATION]</code>, <code>[ASSUMPTION]</code>).</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">2.5</span>
+          <h3>Clarify &amp; consistency</h3>
+          <p>Up to 5 targeted clarify questions, deterministic <code>validate-docs.sh</code>, a read-only consistency report, and the reviewer requirements checklist.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">3</span>
+          <h3>Phase plan</h3>
+          <p>Numbered phase files with traceable tasks (<code>T-001 [P] [FR-xx] [path]</code>), tests-first order, checkpoints, MVP-first slices, Definition of Ready, and <code>preflight.sh</code>.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">4</span>
+          <h3>Execution</h3>
+          <p>One phase at a time; scope guard with <code>CR-xx</code> change requests; memory read and handoff per session; converge check appends gaps as <code>CT-xx</code> tasks before a phase is Done.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">5</span>
+          <h3>Pre-deploy gate</h3>
+          <p>Reduce attack surface, harden access, visibility &amp; recovery, final converge verdict, memory audit (<code>VR-12</code>), and web launch checklist (<code>WR-01</code>) for web UIs.</p>
+        </article>
+        <article class="phase-card">
+          <span class="phase-num">6</span>
+          <h3>Post-deploy gate</h3>
+          <p>Restore drill (0 errors), monitoring, runbook and DRP verified, live web re-check (<code>PD-09</code>), and deploy recorded in project memory.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="docs" aria-labelledby="docs-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">What gets generated</p>
+          <h2 id="docs-title">A complete, traceable project foundation — not an outline.</h2>
+          <p>Documents are written in the user&#x27;s language (English or Bahasa Indonesia) with canonical English headings so agents and tools can parse them consistently. Scaffold also creates the reviewer checklist, pre-execution checklist, and web launch checklist.</p>
+        </div>
+        <div class="docs-grid">
+          <article class="doc-card">
+            <h3>14 project documents <span>+ index</span></h3>
+            <p class="doc-sub">Every document from business case to disaster recovery, filled to template-complete quality.</p>
+            <ul class="chips">
+            <li>00 Project Index &amp; Trackers</li>
+            <li>01 BRD — Business Requirements</li>
+            <li>02 PRD — Product Requirements</li>
+            <li>03 SRS — Software Requirements</li>
+            <li>04 SAD — Software Architecture</li>
+            <li>05 HLD — High-Level Design</li>
+            <li>06 LLD — Low-Level Design</li>
+            <li>07 DDD + ERD — Database Design</li>
+            <li>08 API Specification</li>
+            <li>09 UI/UX Specification</li>
+            <li>10 TDD — Technical Design</li>
+            <li>11 Test Plan</li>
+            <li>12 Deployment Plan</li>
+            <li>13 Operations Runbook</li>
+            <li>14 DRP — Disaster Recovery</li>
+            </ul>
+          </article>
+          <article class="doc-card">
+            <h3>21-document agent pack <span>+ pack index</span></h3>
+            <p class="doc-sub">Roles, handoff contracts, standards, and memory that keep multi-agent and vibe coding directed.</p>
+            <ul class="chips">
+            <li>00 Project Rules</li>
+            <li>01 System Overview</li>
+            <li>02 Architecture Index</li>
+            <li>03 Orchestrator</li>
+            <li>04 Planner Agent</li>
+            <li>05 Architect Agent</li>
+            <li>06 Backend Agent</li>
+            <li>07 Frontend Agent</li>
+            <li>08 QA Agent</li>
+            <li>09 Debug Agent</li>
+            <li>10 Security Agent</li>
+            <li>11 DevOps Agent</li>
+            <li>12 Reporter Agent</li>
+            <li>13 Agent Communication</li>
+            <li>14 Project Memory</li>
+            <li>15 Workflow</li>
+            <li>16 Repository Structure</li>
+            <li>17 Coding Standard</li>
+            <li>18 Testing Standard</li>
+            <li>19 Deployment Index</li>
+            <li>20 Roadmap</li>
+            </ul>
+          </article>
+        </div>
+        <div class="extras-grid">
+        <article class="extras-card">
+          <h3>3 evidence-based checklists</h3>
+          <p>Requirements quality (reviewer-owned), pre-execution readiness (20 checks, <code>G1-14</code>), and web launch readiness (<code>WL-01</code>–<code>WL-20</code> behind <code>WR-01</code> and <code>PD-09</code>).</p>
+        </article>
+        <article class="extras-card">
+          <h3>Scope contract &amp; change requests</h3>
+          <p><code>docs/00-index.md</code> §1.1 records allowed paths, read-only areas, forbidden actions, approved dependencies, and data boundaries. Out-of-scope work becomes a <code>CR-xx</code> change request that needs user approval.</p>
+        </article>
+        <article class="extras-card">
+          <h3>Append-only project memory</h3>
+          <p>ADRs, lessons learned, constraints, open risks, known issues, and session handoffs — evidence-linked, with no secrets or PII, read at the start of every session.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quality" aria-labelledby="quality-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Quality workflow</p>
+          <h2 id="quality-title">Guards that keep AI agents inside the plan.</h2>
+          <p>Checks run before code is written and before a phase is called done, so gaps surface as tasks and decisions — not surprises.</p>
+        </div>
+        <div class="quality-grid">
+        <article class="quality-card">
+          <h3>Scope guard</h3>
+          <p>The agent-facing contract lists allowed paths, read-only areas, forbidden actions, and approved dependencies. Out-of-scope work stops the phase and becomes a <code>CR-xx</code> change request.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Marker discipline</h3>
+          <p><code>[Fill: ...]</code> marks a placeholder, <code>[NEEDS CLARIFICATION: ...]</code> marks a critical unknown the AI must not guess, <code>[ASSUMPTION: ...]</code> marks a non-critical default, and <code>[WAIVED: ...]</code> is recorded in <code>docs/00-index.md</code>.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Clarify</h3>
+          <p>Scans filled documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options in batches of at most 3, then writes answers back.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Deterministic checks</h3>
+          <p><code>validate-docs.sh</code> checks required files, unresolved placeholders, code fences, required Mermaid and hard-rule anchors, scope contract, checklists, memory handoff, relative links, and <code>.env</code> hygiene. <code>preflight.sh</code> blocks Phase 4 until execution-ready.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Converge</h3>
+          <p>Before a phase is marked Done — and once more before Gate 2 — code, tests, and docs are compared with the phase intent, and remaining gaps are appended as <code>CT-xx</code> tasks. Existing tasks are never rewritten.</p>
+        </article>
+        <article class="quality-card">
+          <h3>User verification</h3>
+          <p>After documents and phase plan are ready, the AI stops and presents the mandatory verification list in <code>docs/00-index.md</code> §2. Coding starts only after explicit user sign-off.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="security" id="security" aria-labelledby="security-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Security built in</p>
+          <h2 id="security-title">Security gates that block deploy — not an afterthought.</h2>
+          <p>Hard rules the agent cannot bypass. No deploy until Gate 2 passes, and no phase is done until Gate 3 passes.</p>
+        </div>
+        <div class="rule-grid">
+        <article class="rule">
+          <h3>Backup 3-2-1-1-0</h3>
+          <p>3 copies of data, 2 different media types, 1 offsite, 1 immutable or offline, and <strong>0 errors</strong> in the latest restore test.</p>
+        </article>
+        <article class="rule">
+          <h3>Separate production and backup access</h3>
+          <p>Different credentials, roles, and accounts for production and backup. One key must never control both.</p>
+        </article>
+        <article class="rule">
+          <h3>MFA everywhere</h3>
+          <p>Privileged accounts, cloud consoles, repository hosting, and backup systems require MFA/2FA.</p>
+        </article>
+        <article class="rule">
+          <h3>Separate service and user accounts</h3>
+          <p>Service accounts are non-human, least-privilege, and rotatable. User accounts stay separate — no shared logins.</p>
+        </article>
+        <article class="rule">
+          <h3>Secrets never enter git</h3>
+          <p><code>.env</code> and secrets never enter git. Use a secret manager, keep <code>.env.example</code>, and run secret scanning in CI.</p>
+        </article>
+        <article class="rule">
+          <h3>Database integrity</h3>
+          <p>Normalize to 3NF minimum (BCNF where practical). Every denormalization needs a documented reason.</p>
+        </article>
+        <article class="rule">
+          <h3>Pre-deploy gate</h3>
+          <p>Reduce attack surface, harden access, visibility &amp; recovery. Gate 2 evidence is required before deploy.</p>
+        </article>
+        <article class="rule">
+          <h3>Web launch readiness</h3>
+          <p>For web UIs, 20 evidence-based checks (<code>WL-01</code>–<code>WL-20</code>) cover real-device UX, CTAs, contact, helpful 404, contrast, forms, privacy policy, SEO/share metadata, <code>robots.txt</code>/noindex, sitemap submission, analytics, and cross-browser testing.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Install</p>
+          <h2 id="install-title">One clone away. No runtime dependencies.</h2>
+          <p>Copy the skill folder into your harness&#x27;s skills directory. Full table and project-local options are in the README.</p>
+        </div>
+        <div class="install-grid">
+        <article class="install-card">
+          <h3>OpenCode</h3>
+          <span class="label">Global (all projects)</span>
+          <pre><code>git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.config/opencode/skills/project-blueprint</code></pre>
+          <p>Project-local: clone into <code>.opencode/skills/project-blueprint</code>.</p>
+        </article>
+        <article class="install-card">
+          <h3>Claude Code</h3>
+          <span class="label">Global (all projects)</span>
+          <pre><code>git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.claude/skills/project-blueprint</code></pre>
+          <p>Other harnesses copy the folder into their skills directory.</p>
+        </article>
+          <article class="install-card wide">
+            <h3>Other harnesses</h3>
+            <p>Copy this folder into the harness skills directory — any harness that supports <code>SKILL.md</code> with YAML frontmatter.</p>
+            <ul class="harness-list">
+          <li><strong>Codex</strong> <code>~/.codex/skills/</code></li>
+          <li><strong>Cursor</strong> <code>~/.cursor/skills/</code> or <code>~/.agents/skills/</code></li>
+          <li><strong>GitHub Copilot</strong> <code>~/.copilot/skills/</code> or <code>~/.agents/skills/</code></li>
+          <li><strong>Gemini CLI</strong> <code>~/.gemini/skills/</code> or <code>~/.agents/skills/</code></li>
+          <li><strong>Antigravity</strong> <code>~/.gemini/config/skills/</code> (or <code>.agents/skills/</code> in the workspace)</li>
+            </ul>
+            <p><a href="https://github.com/ZeeMaicee/project-blueprint#install">Full install table in the README →</a></p>
+          </article>
+        </div>
+        <div class="usage-card">
+          <h3>Try it with a prompt</h3>
+          <ul class="prompt-list">
+          <li>Start a new project: inventory management app for small businesses.</li>
+          <li>Write a PRD, ERD, and architecture for this project.</li>
+          <li>Break development into phases and start phase 1.</li>
+          <li>Verify deploy readiness for this app.</li>
+          </ul>
+          <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. In any discovery round, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-title">Questions before you blueprint.</h2>
+          <p>Short answers about license, requirements, supported harnesses, and how the workflow behaves.</p>
+        </div>
+        <div class="faq-list">
+        <details>
+          <summary>Is Project Blueprint free?</summary>
+          <p>Yes. It is open source under the MIT License, so you can use, modify, and distribute it, including for commercial projects.</p>
+        </details>
+        <details>
+          <summary>Do I need Node.js or Python?</summary>
+          <p>No. The scaffold, validator, and preflight scripts only need bash, perl (preinstalled on macOS and most Linux distributions), and git for the tracked-secrets check. An internet connection is only needed to clone the repository and to install optional third-party skills.</p>
+        </details>
+        <details>
+          <summary>Which AI coding tools are supported?</summary>
+          <p>OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any harness that supports SKILL.md with YAML frontmatter. When a harness has no structured question tool, discovery and clarify fall back to a numbered plain-text list.</p>
+        </details>
+        <details>
+          <summary>Will it start writing code immediately?</summary>
+          <p>No. It first produces the documents and phase plan, then stops for mandatory user verification before coding. After sign-off it executes one phase at a time, and deploy is blocked until the security gates pass.</p>
+        </details>
+        <details>
+          <summary>Can I skip questions or use recommended defaults?</summary>
+          <p>Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed.</p>
+        </details>
+        <details>
+          <summary>Does it handle privacy, payment, or health data compliance?</summary>
+          <p>Discovery asks about sensitive data and compliance rules (UU PDP / GDPR, PCI-DSS, HIPAA) and records the answers in the project documents. It helps structure requirements and security gates, but it is not a legal certification or audit.</p>
+        </details>
+        <details>
+          <summary>Can I use my own tech stack?</summary>
+          <p>Yes. Discovery asks about frontend, backend, database, auth, hosting, CI/CD, monitoring, and backup preferences, with recommended options you can accept or override.</p>
+        </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Project Blueprint — MIT License © 2026 Ziaro Massyahid</span>
+      <nav class="footer-links" aria-label="Footer">
+          <a href="https://github.com/ZeeMaicee/project-blueprint">GitHub</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/README.md">README</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/issues">Issues</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/SECURITY.md">Security</a>
+          <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/LICENSE">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.4] - 2026-12-17
+
+### Added
+
+- Bilingual landing site under `site/`, deployed to GitHub Pages at <https://zeemaicee.github.io/project-blueprint/> — English and Indonesian pages, canonical URLs, `hreflang` alternates, Open Graph/Twitter metadata, a 1200×630 social image, `SoftwareSourceCode` + `FAQPage` JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`, and a helpful 404 page.
+- `.github/workflows/pages.yml` for GitHub Pages deployment and `tests/check-site.pl` for static SEO/asset checks; the checker also runs in `tests/smoke.sh` and CI.
+- Website links in `README.md` and `README.id.md`, plus `site/` and `pages.yml` in the repo-structure sections.
+
+### Changed
+
+- CI syntax checks now cover both Perl test scripts.
+
 ## [1.4.3] - 2026-12-17
 
 ### Changed

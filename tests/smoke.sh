@@ -58,6 +58,24 @@ grep -q "default untuk sisanya" "$ROOT/references/question-tools.md" || fail "qu
 grep -q "default untuk sisanya" "$ROOT/SKILL.md" || fail "SKILL.md should include the Indonesian default fast-path hint"
 pass "fast path supports per-round and remaining-round defaults in English and Indonesian (no extra options)"
 
+# ---------------------------------------------------------------------------
+echo "== Landing site: SEO and static assets =="
+if ! perl "$ROOT/tests/check-site.pl" "$ROOT/site" >"$TMP/site.txt" 2>&1; then
+  cat "$TMP/site.txt" >&2
+  fail "landing site violates the SEO/static asset checks"
+fi
+pass "landing site passes canonical, social, JSON-LD, sitemap, robots, and llms.txt checks"
+
+BADTMP="$TMP/bad-site"
+mkdir -p "$BADTMP"
+cp -R "$ROOT/site/." "$BADTMP/"
+perl -0pi -e 's{<link rel="canonical" href="[^"]+">}{}' "$BADTMP/index.html"
+if perl "$ROOT/tests/check-site.pl" "$BADTMP" >"$TMP/site-bad.txt" 2>&1; then
+  fail "site checker should reject a page without a canonical URL"
+fi
+grep -q "canonical URL mismatch" "$TMP/site-bad.txt" || fail "site checker should report missing canonical URL"
+pass "site checker rejects pages with missing canonical URLs"
+
 BADBANK="$TMP/bad-bank.md"
 cat >"$BADBANK" <<'EOF'
 ## Round 1A — Too many

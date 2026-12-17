@@ -20,6 +20,8 @@ jobs:
           bash -n scripts/validate-docs.sh
           bash -n scripts/preflight.sh
           bash -n tests/smoke.sh
+          perl -c tests/check-question-bank.pl
+          perl -c tests/check-site.pl
       - name: ShellCheck
         run: shellcheck scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
       - name: Smoke tests

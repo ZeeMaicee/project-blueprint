@@ -1,0 +1,48 @@
+# Project Blueprint
+
+> Portable Agent Skill (SKILL.md) that turns a project idea into a documented, secure, sequentially executable plan — before code is written. It generates 14 project documents, AGENTS.md, a 21-document vibe coding agent pack, three checklists, and a phased execution plan guarded by mandatory security gates.
+
+Works with OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any harness that supports SKILL.md with YAML frontmatter. Free and open source under the MIT License.
+
+## Key links
+
+- [Website (English)](https://zeemaicee.github.io/project-blueprint/)
+- [Website (Bahasa Indonesia)](https://zeemaicee.github.io/project-blueprint/id/)
+- [GitHub repository](https://github.com/ZeeMaicee/project-blueprint)
+- [README (English)](https://github.com/ZeeMaicee/project-blueprint/blob/master/README.md)
+- [README (Bahasa Indonesia)](https://github.com/ZeeMaicee/project-blueprint/blob/master/README.id.md)
+- [SKILL.md](https://github.com/ZeeMaicee/project-blueprint/blob/master/SKILL.md)
+- [Changelog](https://github.com/ZeeMaicee/project-blueprint/blob/master/CHANGELOG.md)
+- [Releases](https://github.com/ZeeMaicee/project-blueprint/releases)
+- [License (MIT)](https://github.com/ZeeMaicee/project-blueprint/blob/master/LICENSE)
+
+## Core capabilities
+
+- Phase 0 discovery: interactive questions in rounds of at most three, plain-language options, and a `default` / `default for the rest` shortcut for recommended options. Sensitive data, compliance, timeline, and deploy target are never guessed.
+- 14 project documents plus index: BRD, PRD, SRS, SAD, HLD, LLD, DDD/ERD, API spec, UI/UX spec, TDD, test plan, deployment plan, operations runbook, and disaster recovery plan.
+- 21-document vibe coding agent pack plus index: project rules, architecture, orchestrator, planner, architect, backend, frontend, QA, debug, security, DevOps, reporter, agent communication, project memory, workflow, repository structure, coding standard, testing standard, deployment index, and roadmap.
+- Three checklists: requirements quality (reviewer-owned), pre-execution readiness (20 checks, G1-14), and web launch readiness (WL-01–WL-20, WR-01 and PD-09).
+- Deterministic checks: `scripts/validate-docs.sh` checks required files, unresolved placeholders, code fences, required anchors, scope contract, checklists, memory handoff, relative links, and `.env` hygiene; `scripts/preflight.sh` blocks Phase 4 until the project is execution-ready.
+- Mandatory security gates: backup 3-2-1-1-0, separate production and backup access, MFA/2FA, separated service and user accounts, secrets never in git, 3NF/BCNF database normalization, pre-deploy and post-deploy gates.
+
+## Install
+
+OpenCode (global):
+
+```sh
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.config/opencode/skills/project-blueprint
+```
+
+Claude Code:
+
+```sh
+git clone https://github.com/ZeeMaicee/project-blueprint.git \
+  ~/.claude/skills/project-blueprint
+```
+
+Other harnesses copy the folder into their skills directory (`~/.codex/skills/`, `~/.cursor/skills/`, `~/.copilot/skills/`, `~/.gemini/skills/`, `~/.gemini/config/skills/`, or `.agents/skills/` in the workspace). Full table and usage examples are in the README.
+
+## Requirements
+
+`bash` and `perl` for the scaffold, validator, and preflight scripts, plus `git` for the tracked-secrets check. No Node.js or Python runtime is required.
