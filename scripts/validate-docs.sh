@@ -16,6 +16,7 @@
 #     outside fenced code blocks and inline code
 #   - balanced Markdown code fences
 #   - required Mermaid diagrams and hard-rule anchors (3-2-1-1-0, MFA, RTO/RPO, 3NF, erDiagram)
+#   - scope contract (§1.1), execution readiness (§2.5), pre-execution checklist, memory handoff
 #   - relative Markdown links to other .md files resolve
 #   - .env is git-ignored, .env.example exists, no .env-like file is tracked
 #
@@ -155,6 +156,7 @@ for tpl in "$VIBE_DIR"/*.md; do
 done
 
 check_required "docs/checklists/requirements.md" 0
+check_required "docs/checklists/pre-execution.md" 0
 
 echo "== Required content =="
 
@@ -167,6 +169,10 @@ check_contains "docs/14-drp.md" "RPO" "DRP defines RPO" 1
 check_contains "docs/07-ddd.md" "3NF" "DDD addresses 3NF/BCNF normalization" 1
 check_contains "docs/07-ddd.md" "erDiagram" "DDD contains an ERD (Mermaid erDiagram)" 1
 check_contains "docs/agents/15-workflow.md" '```mermaid' "Workflow contains Mermaid diagrams" 0
+check_contains "docs/00-index.md" "1.1 Scope boundaries" "Index defines the agent-facing scope contract (§1.1)" 0
+check_contains "docs/00-index.md" "2.5 Execution readiness" "Index records execution readiness (§2.5)" 0
+check_contains "docs/checklists/pre-execution.md" "G1-14" "Pre-execution checklist is linked to G1-14" 0
+check_contains "docs/agents/14-project-memory.md" "Session handoff" "Project memory has a session handoff log" 0
 
 echo "== Markdown files =="
 

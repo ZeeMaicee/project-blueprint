@@ -9,6 +9,7 @@ Run after each phase's implementation (before marking the phase Done), and run a
 - Active phase file `docs/phases/phase-NN-*.md` — scope, tasks, acceptance criteria, security checks.
 - `docs/03-srs.md` (FR/NFR, acceptance criteria), `docs/07-ddd.md` (entities, constraints), `docs/08-api-spec.md` (endpoints, contracts), `docs/10-tdd.md`, `docs/11-test-plan.md` (`TC-xx`).
 - `docs/agents/00-project-rules.md` (hard rules) and `references/security-gates.md`.
+- `docs/agents/14-project-memory.md` — accepted decisions, known issues, and open questions that affect the phase.
 - The current codebase and test suite.
 
 ## Steps
@@ -36,7 +37,7 @@ Run after each phase's implementation (before marking the phase Done), and run a
 8. **Verdict:**
    - `Converged` — zero open CRITICAL/HIGH/MEDIUM gaps (LOW items logged only).
    - `Not converged` — remaining items appended; the phase stays `In progress`; Gate 2 is blocked.
-9. **Docs wrong instead of code?** Do not silently change code or docs. Raise the conflict to the user/architect as a change request and record it in `docs/agents/14-project-memory.md` and the decision log.
+9. **Docs wrong instead of code?** Do not silently change code or docs. Raise the conflict to the user/architect as a change request (`CR-xx`, see `references/scope-guard.md`) and record it in `docs/agents/14-project-memory.md` and the decision log.
 
 ## Severity
 
@@ -51,6 +52,6 @@ Run after each phase's implementation (before marking the phase Done), and run a
 
 - Chat summary: counts by status/severity and the verdict.
 - Phase file: `## Convergence` section appended only when gaps exist.
-- Update the tracker (`docs/00-index.md` §4) and `docs/agents/14-project-memory.md`.
-- Gate 2 evidence: link the final `Converged` run in `docs/12-deployment-plan.md` or the phase file evidence table (`VR-11`).
+- Update the tracker (`docs/00-index.md` §4) and `docs/agents/14-project-memory.md` per `references/memory-protocol.md`: record decisions, lessons, and known issues discovered here, plus a session handoff (`SH-xx`) when the phase ends.
+- Gate 2 evidence: link the final `Converged` run in `docs/12-deployment-plan.md` or the phase file evidence table (`VR-11`); confirm the memory audit (`VR-12`) before deploy.
 - Mark the phase Done only when the verdict is `Converged`, or the user explicitly accepts remaining items in writing (owner + expiry).

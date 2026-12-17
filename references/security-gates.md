@@ -19,6 +19,7 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 | G1-11 | User has read and verified the mandatory pre-coding documents (see `docs/00-index.md` §2) | Sign-off table in `docs/00-index.md` |
 | G1-12 | Consistency check passed: `validate-docs.sh` reports no `ERROR`; the analysis report has zero open CRITICAL/HIGH findings; zero unresolved `[NEEDS CLARIFICATION]` on critical items | Validator output + report path (see `references/consistency-check.md`) |
 | G1-13 | Requirements-quality checklist reviewed and signed off by the user (unchecked items fixed or waived in `docs/00-index.md` §2.4) | `docs/checklists/requirements.md` |
+| G1-14 | Pre-execution checklist complete with evidence, the active phase passes the Definition of Ready, and the user confirmed execution readiness | `docs/checklists/pre-execution.md`; `docs/00-index.md` §2.5 |
 
 ## Gate 2 — Pre-deploy gate (blocks deployment)
 
@@ -64,6 +65,7 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 | VR-09 | If `security-audit` integration is enabled: audit report attached; critical/high findings fixed or accepted with owner + expiry | Report path / evidence table |
 | VR-10 | User has verified `12-deployment-plan.md` and the pre-deploy checklist | Sign-off table in `docs/00-index.md` |
 | VR-11 | Converge verdict for every phase is `Converged`, and a final full-codebase pass before Gate 2 shows no open CRITICAL/HIGH/MEDIUM gaps (or they are accepted in writing with owner + expiry) | `Convergence` section in `docs/phases/phase-NN-*.md`; summary linked in `docs/12-deployment-plan.md` |
+| VR-12 | Memory audit passed: last handoff current, ADRs/lessons have status + evidence, open items have owners/due dates, archive is tidy, no secrets or PII | `docs/agents/14-project-memory.md` §12; audit note in `docs/12-deployment-plan.md` |
 
 **Rule**: any failing item blocks deployment. Record the exception, owner, and expiry only if the user explicitly accepts the risk in writing.
 
@@ -90,6 +92,7 @@ Copy this into `docs/12-deployment-plan.md` or the phase file and fill it before
 | Gate 2 | HA-01 | | | |
 | Gate 2 | VR-05 | | | |
 | Gate 2 | VR-11 | | | |
+| Gate 2 | VR-12 | | | |
 
 ## Sign-off
 

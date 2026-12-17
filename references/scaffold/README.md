@@ -19,10 +19,11 @@
 
 | Document | Purpose |
 |---|---|
-| `docs/00-index.md` | Brief, trackers, gates |
+| `docs/00-index.md` | Brief, scope boundaries (§1.1), trackers, gates |
 | `docs/01-brd.md` → `docs/14-drp.md` | Full project documentation |
 | `docs/checklists/requirements.md` | Reviewer-owned requirements-quality checklist |
-| `docs/agents/` | Vibe coding pack: agent roles, workflow, standards |
+| `docs/checklists/pre-execution.md` | Execution-readiness checklist before the first line of code (`G1-14`) |
+| `docs/agents/` | Vibe coding pack: agent roles, workflow, standards, project memory |
 | `docs/phases/` | Phase plan and progress |
 
 Start with `docs/00-index.md`, then `docs/agents/00-project-rules.md` and `docs/agents/15-workflow.md`.
@@ -45,6 +46,8 @@ The user must read and verify these documents before the AI starts coding (see `
 Before UI phases: `docs/09-uiux-spec.md`. Before QA: `docs/11-test-plan.md`. Before deploy: `docs/12-deployment-plan.md`.
 
 Before sign-off, clarify and consistency checks must be clean (no unresolved critical markers, no open CRITICAL/HIGH findings), and you review the requirements-quality checklist `docs/checklists/requirements.md`. Record decisions and waivers in `docs/00-index.md` §2.3–§2.4.
+
+Before the first line of code, the agent completes `docs/checklists/pre-execution.md` with evidence, you confirm execution readiness (`docs/00-index.md` §2.5, `G1-14`), and `scripts/preflight.sh` passes. Scope boundaries in `docs/00-index.md` §1.1 define what agents may touch; out-of-scope work needs a `CR-xx` change request approved by you.
 
 ## Tech stack
 

@@ -29,6 +29,9 @@ Full mode is the default. If the user explicitly asks for a subset, generate onl
 9. **Optional integrations are opt-in**: ask via the interactive question tool in discovery Round 4, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files.
 10. **User verifies before coding**: after the documents are filled (and the phase plan is ready), present the mandatory verification list in `docs/00-index.md` §2 and wait for the user's explicit sign-off. Never start Phase 4 without it.
 11. **No silent guessing**: while filling documents, mark critical unknowns (auth, sensitive data, money, compliance, retention, backup/DR) with `[NEEDS CLARIFICATION: <question>]` and non-critical defaults with `[ASSUMPTION: <statement>]`. Resolve clarifications before user sign-off; never guess a critical requirement.
+12. **Scope guard**: the agent-facing scope contract lives in `docs/00-index.md` §1.1 (allowed paths, forbidden actions, approved dependencies). No code outside the approved scope; out-of-scope work becomes a `CR-xx` change request that needs user approval. See `references/scope-guard.md`.
+13. **Execution readiness**: no Phase 4 work until `docs/checklists/pre-execution.md` is complete with evidence, the active phase passes the Definition of Ready, the preflight passes, and the user confirms `G1-14`. A checklist is not a substitute for user sign-off.
+14. **Project memory**: read `docs/agents/14-project-memory.md` at the start of every session/phase and write a session handoff before ending one. Append-only, evidence-linked, no secrets or PII. See `references/memory-protocol.md`.
 
 ## Workflow
 
@@ -73,6 +76,7 @@ Rules:
 - Security requirements belong in SRS and SAD, not only in the gate checklist.
 - The 14 project documents remain the canonical source. `docs/agents/02-architecture.md` and `docs/agents/19-deployment.md` are indexes/pointers to the canonical docs — do not duplicate their content.
 - Keep `docs/agents/` consistent with the project docs and fill its status tracker.
+- Fill `docs/00-index.md` §1.1 scope boundaries from the BRD/PRD and the discovery answers, and create the initial entries in `docs/agents/14-project-memory.md` (project invariants, first ADRs, glossary, constraints, initial handoff) following `references/memory-protocol.md`.
 - If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If it is not enabled, fill the template from the project brief only.
 
 ### Phase 2.5 — Clarify and consistency check
@@ -102,17 +106,26 @@ When the documents and phase plan are ready, stop and ask the user to read and v
 
 Confirm the consistency check is clean first. Present the list with a one-line reason per document, wait for the user's explicit confirmation, and record the sign-off in `docs/00-index.md` §2.3 (waivers and resolved clarifications in §2.4). If the user requests changes, update the documents, rerun clarify/consistency checks, and re-confirm. Do not start Phase 4 until the pre-coding documents are marked verified and Gate 1 passes.
 
+Then complete execution readiness:
+
+1. Fill `docs/checklists/pre-execution.md` with evidence for the active phase (mark `N/A` with a reason only when an item truly does not apply).
+2. Confirm the phase passes the Definition of Ready in `references/phase-planning.md` (dependencies, tests-first plan, test baseline, rollback, memory read).
+3. Run `bash <skill-base-dir>/scripts/preflight.sh <project-dir>` and fix every `ERROR`.
+4. Ask the user to confirm the completed checklist and record it in `docs/00-index.md` §2.5 (`G1-14`).
+
 ### Phase 4 — Sequential execution
 
+- Before dispatching the first task: run the preflight, read `docs/agents/14-project-memory.md` (last handoff, open questions, relevant ADRs), and confirm the active phase's Definition of Ready.
 - Execute exactly one phase per iteration, following the agent roles in `docs/agents/03-orchestrator.md` and the loop in `docs/agents/15-workflow.md`.
-- Start only when the previous phase is Done, the plan's acceptance criteria pass, and the user verification checklist in `docs/00-index.md` §2.1 is marked verified.
+- Start only when the previous phase is Done, the plan's acceptance criteria pass, the user verification checklist in `docs/00-index.md` §2.1 is marked verified, and `G1-14` is confirmed.
+- Enforce the scope contract (`docs/00-index.md` §1.1). Stop out-of-scope work, record a `CR-xx`, and ask the user.
 - If `ui-ux-pro-max` is enabled, load it for UI phases. If `security-audit` is enabled, use its diff review mode for changes when practical.
 - Before marking a phase Done, run the converge check in `references/converge.md`: assess code, tests, and docs against the phase's intent, append remaining gaps to the phase file as `CT-xx` tasks (append-only), and re-check until the verdict is `Converged` or the user explicitly accepts the remaining items in writing.
-- After each phase: run tests, record evidence, update `docs/00-index.md` and `docs/agents/14-project-memory.md`, summarize the result, and ask to proceed.
+- After each phase: run tests, record evidence, update `docs/00-index.md` and `docs/agents/14-project-memory.md` (decisions, lessons, session handoff), summarize the result, and ask to proceed.
 
 ### Phase 5 — Pre-deploy gate
 
-Run Gate 2 in `references/security-gates.md`: reduce attack surface, harden access, visibility & recovery, plus the 3-2-1-1-0 backup design, MFA, account separation, secret scanning, and the final converge verdict across all phases (`VR-11`).
+Run Gate 2 in `references/security-gates.md`: reduce attack surface, harden access, visibility & recovery, plus the 3-2-1-1-0 backup design, MFA, account separation, secret scanning, the final converge verdict across all phases (`VR-11`), and the memory audit (`VR-12`).
 
 If `security-audit` is enabled, run its audit workflow and attach the report as Gate 2 evidence (fix or explicitly accept critical/high findings). If it cannot run, say so and fall back to the built-in checklist.
 
@@ -120,7 +133,7 @@ Any failing item blocks deployment.
 
 ### Phase 6 — Post-deploy gate
 
-Run Gate 3: restore drill with 0 errors, monitoring and alerting verified, runbook and DRP updated with real values, backup access confirmed separate.
+Run Gate 3: restore drill with 0 errors, monitoring and alerting verified, runbook and DRP updated with real values, backup access confirmed separate. Record the deploy result, restore evidence, and remaining risks in project memory.
 
 Record the evidence in the runbook and DRP.
 
@@ -149,7 +162,8 @@ Record the evidence in the runbook and DRP.
     ├── 13-operations-runbook.md
     ├── 14-drp.md
     ├── checklists/
-    │   └── requirements.md
+    │   ├── requirements.md
+    │   └── pre-execution.md
     ├── agents/
     │   ├── README.md
     │   ├── 00-project-rules.md
@@ -177,7 +191,10 @@ Record the evidence in the runbook and DRP.
 | `references/clarify.md` | Marker semantics, ambiguity scan, targeted clarify questions (Phase 2.5) |
 | `references/consistency-check.md` | Read-only cross-document analysis report format and severity (Phase 2.5) |
 | `references/converge.md` | Read-only docs ↔ code ↔ tests convergence check with append-only tasks (Phase 4, Gate 2) |
+| `references/scope-guard.md` | Scope contract, forbidden actions, change-request protocol, scope-creep signals |
+| `references/memory-protocol.md` | Read/write protocol, entry types, handoff format, compaction, memory audit |
 | `references/checklists/requirements.md` | Reviewer-owned requirements-quality checklist (scaffolded to `docs/checklists/`) |
+| `references/checklists/pre-execution.md` | Execution-readiness checklist before the first line of code (scaffolded to `docs/checklists/`) |
 | `references/security-baseline.md` | Security rules and architecture requirements |
 | `references/security-gates.md` | Gate 1–3 checklists and evidence |
 | `references/phase-planning.md` | Phase file format, task format, and tracker rules |
@@ -186,7 +203,8 @@ Record the evidence in the runbook and DRP.
 | `references/document-templates/` | 15 ready-to-fill document templates |
 | `scripts/scaffold.sh` | Generate the project documentation scaffold |
 | `scripts/validate-docs.sh` | Deterministic checks: placeholders, fences, links, diagrams, secrets hygiene |
+| `scripts/preflight.sh` | Deterministic execution-readiness check before Phase 4 |
 
 ## Portability
 
-This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`) with no harness-specific tools, so it works in any harness that supports Agent Skills (`SKILL.md`).
+This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`, `scripts/preflight.sh`) with no harness-specific tools, so it works in any harness that supports Agent Skills (`SKILL.md`).

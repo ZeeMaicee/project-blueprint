@@ -7,20 +7,20 @@ English | [Bahasa Indonesia](README.id.md)
 
 A portable Agent Skill that turns a project idea into a documented, secure, sequentially executable plan — **before** code is written.
 
-It generates a complete documentation suite, an `AGENTS.md` for AI agents, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. Works with OpenCode, Claude Code, and any harness that supports the `SKILL.md` format.
+It generates a complete documentation suite, an `AGENTS.md` for AI agents, a scope contract, a pre-execution readiness checklist, an evidence-linked project memory, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. Works with OpenCode, Claude Code, and any harness that supports the `SKILL.md` format.
 
 ## What it does
 
 | Phase | Output |
 |---|---|
 | 0. Discovery | Project brief, confirmed tech stack, constraints, compliance |
-| 1. Scaffold | `docs/` skeleton, checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
-| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with marker discipline (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`) |
+| 1. Scaffold | `docs/` skeleton, 2 checklists, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with marker discipline (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) and initial project memory |
 | 2.5. Clarify & consistency check | Up to 5 targeted clarify questions, deterministic `validate-docs.sh`, read-only consistency report, reviewer requirements checklist |
-| 3. Phase plan | Numbered phase files with traceable tasks (`T-001 [P] [FR-xx] [path]`), tests-first order, checkpoints, MVP-first slices |
-| 4. Execution | One phase at a time; converge check appends remaining gaps as `CT-xx` tasks before a phase is Done |
-| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict |
-| 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified |
+| 3. Phase plan | Numbered phase files with traceable tasks (`T-001 [P] [FR-xx] [path]`), tests-first order, checkpoints, MVP-first slices; Definition of Ready, pre-execution checklist (`G1-14`), `preflight.sh` |
+| 4. Execution | One phase at a time; scope guard with `CR-xx` change requests; memory read/handoff per session; converge check appends remaining gaps as `CT-xx` tasks before a phase is Done |
+| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict, memory audit (`VR-12`) |
+| 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified, deploy recorded in memory |
 
 ## Generated documents
 
@@ -42,7 +42,7 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, a rev
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
 
-Scaffold also creates the reviewer-owned requirements-quality checklist at `docs/checklists/requirements.md`.
+Scaffold also creates the reviewer-owned requirements-quality checklist at `docs/checklists/requirements.md` and the agent-owned, user-confirmed execution-readiness checklist at `docs/checklists/pre-execution.md`.
 
 ## Vibe coding pack
 
@@ -65,7 +65,7 @@ Generated into `docs/agents/` alongside the project documents. It keeps multi-ag
 | 12 | DevOps agent | `agents/11-devops-agent.md` |
 | 13 | Reporter agent | `agents/12-reporter-agent.md` |
 | 14 | Agent communication | `agents/13-agent-communication.md` |
-| 15 | Project memory | `agents/14-project-memory.md` |
+| 15 | Project memory (ADRs, lessons, constraints, session handoffs, archive) | `agents/14-project-memory.md` |
 | 16 | Workflow | `agents/15-workflow.md` |
 | 17 | Repository structure | `agents/16-repository-structure.md` |
 | 18 | Coding standard | `agents/17-coding-standard.md` |
@@ -79,17 +79,23 @@ Generated into `docs/agents/` alongside the project documents. It keeps multi-ag
 
 Three checks run before code is written and before a phase is called done:
 
+- **Scope guard** — `references/scope-guard.md` defines the skill's own scope, the agent-facing scope contract in `docs/00-index.md` §1.1 (allowed paths, read-only areas, forbidden actions, approved dependencies), scope-creep signals, and the `CR-xx` change-request protocol.
 - **Marker discipline** — `[Fill: ...]` is a placeholder to replace, `[NEEDS CLARIFICATION: <question>]` marks a critical unknown the AI must not guess, `[ASSUMPTION: <statement>]` marks a non-critical default. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
 - **Clarify** — scans the filled documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options, then writes the answers back.
-- **Consistency check** — `scripts/validate-docs.sh` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, relative Markdown links, and `.env` hygiene. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
+- **Consistency check** — `scripts/validate-docs.sh` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, scope contract, execution-readiness record, checklists, memory handoff, relative Markdown links, and `.env` hygiene. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
+- **Preflight** — `scripts/preflight.sh` deterministically checks execution readiness before the first line of code: validator clean, scope contract present, checklist complete and signed off, active phase has traceable tasks/AC/SC, memory handoff present. It never replaces the user's confirmation.
 - **Converge** — before a phase is marked Done (and once more before Gate 2), compares code, tests, and docs with the phase intent and appends remaining gaps as `CT-xx` tasks. Existing tasks are never rewritten.
+- **Project memory** — `references/memory-protocol.md` defines how agents read memory at session start, write decisions/lessons/handoffs, keep entries evidence-linked, compact/archive old entries, and audit memory before Gate 2 (`VR-12`).
 
 ```sh
 # Deterministic document checks on a generated project
 bash scripts/validate-docs.sh /path/to/project
+
+# Execution-readiness check before Phase 4
+bash scripts/preflight.sh /path/to/project
 ```
 
-See [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/converge.md`](references/converge.md), and [`references/checklists/requirements.md`](references/checklists/requirements.md).
+See [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), and [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md).
 
 ## User verification before coding
 
@@ -102,7 +108,13 @@ The generated project includes a verification checklist in `docs/00-index.md` §
 | Before QA | `11-test-plan.md` |
 | Before deploy (Gate 2) | `12-deployment-plan.md` |
 
-Sign-off is recorded in `docs/00-index.md` §2.3; waivers are recorded in §2.4. If the user requests changes, the documents are updated, re-checked, and re-confirmed. Gate 1 checks this sign-off (`G1-11`), the consistency check (`G1-12`), and the requirements checklist (`G1-13`); Gate 2 checks the deployment sign-off (`VR-10`) and the converge verdict (`VR-11`).
+Sign-off is recorded in `docs/00-index.md` §2.3; waivers are recorded in §2.4. If the user requests changes, the documents are updated, re-checked, and re-confirmed. Gate 1 checks this sign-off (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), and execution readiness (`G1-14`, recorded in §2.5 after the pre-execution checklist is complete and confirmed). Gate 2 checks the deployment sign-off (`VR-10`), the converge verdict (`VR-11`), and the memory audit (`VR-12`).
+
+## Scope guard and project memory
+
+- **Scope guard** (`references/scope-guard.md`): the agent-facing contract in `docs/00-index.md` §1.1 lists in/out scope, non-goals, allowed paths, read-only areas, forbidden actions, approved dependencies, and data boundaries. Out-of-scope work stops the phase and becomes a `CR-xx` change request that needs user approval before documents, phase file, and memory are updated.
+- **Execution readiness** (`references/checklists/pre-execution.md`): 20 agent-owned, user-confirmed checks across scope, documents/gates, phase readiness, environment/secrets, and evidence/stop conditions — the blocking checklist behind `G1-14`.
+- **Project memory** (`references/memory-protocol.md`): `docs/agents/14-project-memory.md` is layered into invariants, ADRs, lessons learned, glossary, constraints/assumptions with expiry, open questions/risks, known issues, session handoffs, environment notes, archive, and a health check. Append-only, evidence-linked, no secrets or PII.
 
 ## Security built in
 
@@ -192,7 +204,8 @@ project-blueprint/
 │   └── workflows/ci.yml
 ├── scripts/
 │   ├── scaffold.sh
-│   └── validate-docs.sh
+│   ├── validate-docs.sh
+│   └── preflight.sh
 ├── tests/
 │   └── smoke.sh
 └── references/
@@ -200,12 +213,15 @@ project-blueprint/
     ├── clarify.md
     ├── consistency-check.md
     ├── converge.md
+    ├── scope-guard.md
+    ├── memory-protocol.md
     ├── security-baseline.md
     ├── security-gates.md
     ├── phase-planning.md
     ├── integrations.md
     ├── checklists/
-    │   └── requirements.md
+    │   ├── requirements.md
+    │   └── pre-execution.md
     ├── vibe-coding/
     │   ├── README.md
     │   └── 00-project-rules.md ... 20-roadmap.md
@@ -223,9 +239,9 @@ project-blueprint/
 
 ```sh
 # Syntax check
-bash -n scripts/scaffold.sh scripts/validate-docs.sh tests/smoke.sh
+bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
 
-# Smoke tests (scaffold + validator, needs bash, perl, git)
+# Smoke tests (scaffold + validator + preflight, needs bash, perl, git)
 bash tests/smoke.sh
 
 # Markdown lint (optional locally, enforced in CI)

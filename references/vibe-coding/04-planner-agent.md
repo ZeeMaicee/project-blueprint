@@ -20,6 +20,7 @@ Turns requirements into small, sequential, testable phases. Owns the phase files
 - Write tasks using the traceable task format (`T-001 [P] [FR-xx] [path] ...`).
 - Define acceptance criteria and security checks per phase.
 - Keep `docs/agents/20-roadmap.md` and `docs/00-index.md` in sync.
+- Keep the active phase's Definition of Ready and memory handoff current.
 - Flag dependencies, risks, and unclear requirements to the orchestrator.
 
 ## 3. Phase sizing rules
@@ -106,6 +107,7 @@ Checkpoint: all security checks below pass.
 | AC-01 | | |
 | SC-01 | | |
 | Converge | Verdict: _pending_ | |
+| Memory handoff | `SH-xx` written | |
 
 ## Notes
 
@@ -114,7 +116,17 @@ Checkpoint: all security checks below pass.
 <!-- A "## Convergence" section is appended by the converge check only when gaps exist. -->
 ```
 
-## 6. Standard order
+## 6. Definition of Ready (before a phase starts)
+
+- [ ] Previous phase is `Done` (or no dependency for Phase 01).
+- [ ] Phase file has scope, traceable tasks, measurable acceptance criteria, and security checks.
+- [ ] Tests-first plan and current test baseline are recorded.
+- [ ] Rollback/restore steps are known; no destructive migration without a verified backup.
+- [ ] `docs/checklists/pre-execution.md` is complete and user-confirmed (`G1-14`).
+- [ ] `docs/agents/14-project-memory.md` has been read and the last handoff is current.
+- [ ] Open questions/risks that block the phase are resolved or explicitly accepted.
+
+## 7. Standard order
 
 1. Repo setup, CI, environments
 2. Database schema + migrations
@@ -126,7 +138,7 @@ Checkpoint: all security checks below pass.
 8. Backup + restore drill
 9. Deploy (Gate 2) + post-deploy (Gate 3)
 
-## 7. Done criteria
+## 8. Done criteria
 
 - [ ] Phase files created and linked from the tracker
 - [ ] Every task has a trace tag, exact file path(s), `[P]` only when truly parallel, and a checkpoint per group
@@ -136,3 +148,4 @@ Checkpoint: all security checks below pass.
 - [ ] Dependencies and order are explicit
 - [ ] Roadmap updated
 - [ ] Converge check returns `Converged` before any phase is marked Done (`CT-xx` gaps appended, never rewritten)
+- [ ] Memory updated with a current session handoff (`SH-xx`)

@@ -10,14 +10,37 @@ Instructions for AI coding agents working on this repository. Read this first.
 
 All planning and design documents live in `docs/`. Read them in order before coding:
 
-1. `docs/00-index.md` — brief, trackers, gates
-2. `docs/01-brd.md` → `docs/14-drp.md` — full documentation suite
-3. `docs/agents/00-project-rules.md` — rules for every agent
-4. `docs/agents/15-workflow.md` — the execution loop and gates
-5. `docs/agents/20-roadmap.md` — milestones and phase mapping
-6. `docs/phases/` — the active phase and its acceptance criteria
+1. `docs/00-index.md` — brief, scope boundaries (§1.1), trackers, gates
+2. `docs/agents/14-project-memory.md` — last handoff, open questions, relevant ADRs
+3. `docs/01-brd.md` → `docs/14-drp.md` — full documentation suite
+4. `docs/agents/00-project-rules.md` — rules for every agent
+5. `docs/agents/15-workflow.md` — the execution loop and gates
+6. `docs/agents/20-roadmap.md` — milestones and phase mapping
+7. `docs/phases/` — the active phase and its acceptance criteria
 
 If code and docs disagree, stop and ask the user which one is correct. Do not silently pick one.
+
+## Scope boundaries
+
+The agent-facing scope contract is `docs/00-index.md` §1.1. Read it before editing anything.
+
+- Only edit paths listed as allowed. Treat everything else as read-only.
+- Do not add dependencies, services, data stores, or paid resources without explicit user approval.
+- Do not access production, run destructive database commands, force-push, or change infrastructure outside the active phase.
+- Do not change documents to match code, and do not weaken tests, acceptance criteria, or security checks to make work pass.
+- Out-of-scope work stops the phase. Record a `CR-xx` in the phase file (or `docs/00-index.md` §8), assess impact, and ask the user before implementing.
+- Never store secrets, tokens, credentials, or personal data in the repository, memory, or logs.
+
+## Before you write code
+
+No Phase 4 work starts until:
+
+1. `docs/checklists/pre-execution.md` is complete with evidence and confirmed by the user (`docs/00-index.md` §2.5, `G1-14`).
+2. The active phase passes the Definition of Ready in `docs/agents/04-planner-agent.md` / `references/phase-planning.md`.
+3. `bash scripts/preflight.sh .` passes (or the skill's `scripts/preflight.sh <project-dir>`).
+4. You have read the last session handoff in `docs/agents/14-project-memory.md`.
+
+Before ending any session, append a session handoff to `docs/agents/14-project-memory.md`, even if the phase is unfinished.
 
 ## Vibe coding pack
 
@@ -27,7 +50,7 @@ If code and docs disagree, stop and ask the user which one is correct. Do not si
 
 Before coding starts, the user must read and verify the mandatory documents listed in `docs/00-index.md` §2.1: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`). The user also reviews the reviewer-owned checklist `docs/checklists/requirements.md`.
 
-- Do not start coding (Phase 4) until those documents are marked verified in the sign-off table, the checklist is reviewed, and the consistency check is clean (zero open CRITICAL/HIGH findings).
+- Do not start coding (Phase 4) until those documents are marked verified in the sign-off table, the checklist is reviewed, the consistency check is clean (zero open CRITICAL/HIGH findings), and execution readiness is confirmed (`docs/00-index.md` §2.5, `G1-14`).
 - Before UI phases, confirm `docs/09-uiux-spec.md`; before QA, confirm `docs/11-test-plan.md`; before deploy, confirm `docs/12-deployment-plan.md`.
 - If the user requests changes, update the documents, re-run clarify and the consistency check, and re-confirm.
 - Never assume approval; wait for the user's explicit confirmation.
@@ -42,10 +65,11 @@ Before coding starts, the user must read and verify the mandatory documents list
 ## Workflow rules
 
 - Execute **one phase at a time**, in order. Start only when the previous phase is Done.
-- Before coding: read the active phase file and its acceptance criteria. Tasks use the traceable format `T-001 [P] [FR-xx] [path] ...`; tests first; P1/MVP slices first.
+- Before coding: run the preflight, read the active phase file and its acceptance criteria, and read the last memory handoff. Tasks use the traceable format `T-001 [P] [FR-xx] [path] ...`; tests first; P1/MVP slices first.
 - After coding: run tests, record evidence, update the phase file and `docs/00-index.md`.
 - Before marking a phase Done, run the converge check: append remaining gaps as `CT-xx` tasks (append-only) until the verdict is `Converged` or the user accepts the remaining items in writing.
-- Do not mark work done without passing acceptance criteria, security checks, and the converge check.
+- Before ending a session: append a session handoff (`SH-xx`) and update decisions, lessons, issues, and open questions in project memory.
+- Do not mark work done without passing acceptance criteria, security checks, the converge check, and a current memory handoff.
 - Ask before expanding scope.
 
 ## Security rules (non-negotiable)
@@ -82,3 +106,5 @@ Before coding starts, the user must read and verify the mandatory documents list
 - Do not edit `docs/00-index.md` history rows; append new ones.
 - Do not delete documentation to "clean up".
 - Do not run destructive database commands without a verified backup.
+- Do not write code outside the scope contract or start Phase 4 without `G1-14`.
+- Do not store secrets, tokens, credentials, PII, or customer data in project memory.

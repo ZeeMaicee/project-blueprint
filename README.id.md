@@ -7,20 +7,20 @@
 
 Agent Skill portabel yang mengubah ide proyek menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
 
-Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Bisa dipakai di OpenCode, Claude Code, dan harness apa pun yang mendukung format `SKILL.md`.
+Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, kontrak scope, checklist kesiapan eksekusi, project memory yang terhubung bukti, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Bisa dipakai di OpenCode, Claude Code, dan harness apa pun yang mendukung format `SKILL.md`.
 
 ## Yang dilakukan
 
 | Fase | Output |
 |---|---|
 | 0. Discovery | Project brief, tech stack terkonfirmasi, constraint, compliance |
-| 1. Scaffold | Kerangka `docs/`, checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
-| 2. Documents | 14 dokumen proyek + 21 dokumen vibe coding agent pack, terisi penuh, dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`) |
+| 1. Scaffold | Kerangka `docs/`, 2 checklist, `AGENTS.md`, `.env.example`, `.gitignore` |
+| 2. Documents | 14 dokumen proyek + 21 dokumen vibe coding agent pack, terisi penuh, dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) dan project memory awal |
 | 2.5. Clarify & consistency check | Maks 5 pertanyaan klarifikasi terarah, `validate-docs.sh` deterministik, laporan konsistensi read-only, checklist requirement milik reviewer |
-| 3. Phase plan | File fase bernomor dengan task yang bisa dilacak (`T-001 [P] [FR-xx] [path]`), urutan tests-first, checkpoint, slice MVP-first |
-| 4. Execution | Satu fase dalam satu waktu; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
-| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir |
-| 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi |
+| 3. Phase plan | File fase bernomor dengan task yang bisa dilacak (`T-001 [P] [FR-xx] [path]`), urutan tests-first, checkpoint, slice MVP-first; Definition of Ready, checklist pre-execution (`G1-14`), `preflight.sh` |
+| 4. Execution | Satu fase dalam satu waktu; scope guard dengan change request `CR-xx`; baca/tulis handoff memory per sesi; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
+| 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir, audit memory (`VR-12`) |
+| 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi, hasil deploy dicatat di memory |
 
 ## Dokumen yang dihasilkan
 
@@ -42,7 +42,7 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ch
 | 13 | Operations Runbook | `13-operations-runbook.md` |
 | 14 | Disaster Recovery Plan | `14-drp.md` |
 
-Scaffold juga membuat checklist kualitas requirement milik reviewer di `docs/checklists/requirements.md`.
+Scaffold juga membuat checklist kualitas requirement milik reviewer di `docs/checklists/requirements.md` dan checklist kesiapan eksekusi milik agent (dikonfirmasi user) di `docs/checklists/pre-execution.md`.
 
 ## Vibe coding pack
 
@@ -65,7 +65,7 @@ Dihasilkan ke `docs/agents/` bersama dokumen proyek. Pack ini menjaga vibe codin
 | 12 | DevOps agent | `agents/11-devops-agent.md` |
 | 13 | Reporter agent | `agents/12-reporter-agent.md` |
 | 14 | Komunikasi agent | `agents/13-agent-communication.md` |
-| 15 | Project memory | `agents/14-project-memory.md` |
+| 15 | Project memory (ADR, pelajaran, constraint, handoff sesi, arsip) | `agents/14-project-memory.md` |
 | 16 | Workflow | `agents/15-workflow.md` |
 | 17 | Struktur repositori | `agents/16-repository-structure.md` |
 | 18 | Coding standard | `agents/17-coding-standard.md` |
@@ -79,17 +79,23 @@ Dihasilkan ke `docs/agents/` bersama dokumen proyek. Pack ini menjaga vibe codin
 
 Tiga pemeriksaan berjalan sebelum kode ditulis dan sebelum sebuah fase dinyatakan selesai:
 
+- **Scope guard** — `references/scope-guard.md` mendefinisikan scope skill sendiri, kontrak scope untuk agent di `docs/00-index.md` §1.1 (path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui), sinyal scope creep, dan protokol change request `CR-xx`.
 - **Disiplin marker** — `[Fill: ...]` adalah placeholder yang harus diganti, `[NEEDS CLARIFICATION: <question>]` menandai hal kritikal yang tidak boleh ditebak AI, `[ASSUMPTION: <statement>]` menandai default non-kritikal. Item yang di-waive ditulis ulang sebagai `[WAIVED: ...]` dan dicatat di `docs/00-index.md` §2.4.
 - **Clarify** — memindai dokumen terisi dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan, lalu menulis jawabannya kembali ke dokumen.
-- **Consistency check** — `scripts/validate-docs.sh` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, link Markdown relatif, dan kebersihan `.env`. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
+- **Consistency check** — `scripts/validate-docs.sh` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, kontrak scope, catatan kesiapan eksekusi, checklist, handoff memory, link Markdown relatif, dan kebersihan `.env`. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
+- **Preflight** — `scripts/preflight.sh` memeriksa kesiapan eksekusi secara deterministik sebelum baris kode pertama: validator bersih, kontrak scope ada, checklist lengkap dan ditandatangani, fase aktif punya task/AC/SC yang bisa dilacak, handoff memory ada. Script ini tidak pernah menggantikan konfirmasi user.
 - **Converge** — sebelum fase dinyatakan Done (dan sekali lagi sebelum Gate 2), membandingkan kode, test, dan dokumen dengan intent fase lalu menambahkan gap sebagai task `CT-xx`. Task lama tidak pernah ditulis ulang.
+- **Project memory** — `references/memory-protocol.md` mengatur cara agent membaca memory di awal sesi, menulis keputusan/pelajaran/handoff, menjaga entri terhubung bukti, memadatkan/mengarsipkan entri lama, dan mengaudit memory sebelum Gate 2 (`VR-12`).
 
 ```sh
 # Cek deterministik dokumen pada proyek hasil generate
 bash scripts/validate-docs.sh /path/to/project
+
+# Cek kesiapan eksekusi sebelum Phase 4
+bash scripts/preflight.sh /path/to/project
 ```
 
-Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/converge.md`](references/converge.md), dan [`references/checklists/requirements.md`](references/checklists/requirements.md).
+Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), dan [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md).
 
 ## Verifikasi user sebelum coding
 
@@ -102,7 +108,13 @@ Proyek hasil generate menyertakan checklist verifikasi di `docs/00-index.md` §2
 | Sebelum QA | `11-test-plan.md` |
 | Sebelum deploy (Gate 2) | `12-deployment-plan.md` |
 
-Sign-off dicatat di `docs/00-index.md` §2.3; waiver di §2.4. Kalau user minta perubahan, dokumen diperbarui, dicek ulang, lalu dikonfirmasi ulang. Gate 1 memeriksa sign-off ini (`G1-11`), consistency check (`G1-12`), dan checklist requirement (`G1-13`); Gate 2 memeriksa sign-off deployment (`VR-10`) dan verdict converge (`VR-11`).
+Sign-off dicatat di `docs/00-index.md` §2.3; waiver di §2.4. Kalau user minta perubahan, dokumen diperbarui, dicek ulang, lalu dikonfirmasi ulang. Gate 1 memeriksa sign-off ini (`G1-11`), consistency check (`G1-12`), checklist requirement (`G1-13`), dan kesiapan eksekusi (`G1-14`, dicatat di §2.5 setelah checklist pre-execution lengkap dan dikonfirmasi). Gate 2 memeriksa sign-off deployment (`VR-10`), verdict converge (`VR-11`), dan audit memory (`VR-12`).
+
+## Scope guard dan project memory
+
+- **Scope guard** (`references/scope-guard.md`): kontrak untuk agent di `docs/00-index.md` §1.1 memuat in/out scope, non-goal, path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui, dan batas data. Pekerjaan di luar scope menghentikan fase dan menjadi change request `CR-xx` yang butuh persetujuan user sebelum dokumen, file fase, dan memory diperbarui.
+- **Kesiapan eksekusi** (`references/checklists/pre-execution.md`): 20 item milik agent yang dikonfirmasi user, mencakup scope, dokumen/gate, kesiapan fase, environment/secret, serta bukti/kondisi berhenti — checklist yang menjadi syarat `G1-14`.
+- **Project memory** (`references/memory-protocol.md`): `docs/agents/14-project-memory.md` berlapis: invariant, ADR, pelajaran, glossary, constraint/asumsi dengan kedaluwarsa, pertanyaan/risiko terbuka, known issues, handoff sesi, catatan environment, arsip, dan health check. Append-only, terhubung bukti, tanpa secret atau PII.
 
 ## Keamanan bawaan
 
@@ -192,7 +204,8 @@ project-blueprint/
 │   └── workflows/ci.yml
 ├── scripts/
 │   ├── scaffold.sh
-│   └── validate-docs.sh
+│   ├── validate-docs.sh
+│   └── preflight.sh
 ├── tests/
 │   └── smoke.sh
 └── references/
@@ -200,12 +213,15 @@ project-blueprint/
     ├── clarify.md
     ├── consistency-check.md
     ├── converge.md
+    ├── scope-guard.md
+    ├── memory-protocol.md
     ├── security-baseline.md
     ├── security-gates.md
     ├── phase-planning.md
     ├── integrations.md
     ├── checklists/
-    │   └── requirements.md
+    │   ├── requirements.md
+    │   └── pre-execution.md
     ├── vibe-coding/
     │   ├── README.md
     │   └── 00-project-rules.md ... 20-roadmap.md
@@ -223,9 +239,9 @@ project-blueprint/
 
 ```sh
 # Cek sintaks
-bash -n scripts/scaffold.sh scripts/validate-docs.sh tests/smoke.sh
+bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
 
-# Smoke test (scaffold + validator, butuh bash, perl, git)
+# Smoke test (scaffold + validator + preflight, butuh bash, perl, git)
 bash tests/smoke.sh
 
 # Lint Markdown (opsional di lokal, dijalankan di CI)

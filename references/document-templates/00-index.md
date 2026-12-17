@@ -20,7 +20,24 @@
 | Compliance | [Fill: e.g. UU PDP, GDPR, PCI-DSS, none] |
 | Timeline | [Fill: milestones/dates] |
 
-### Tech stack decisions
+### 1.1 Scope boundaries
+
+Agent-facing scope contract. The canonical business scope stays in `01-brd.md` §4 and `02-prd.md` §2; this table is what agents read before editing anything.
+
+| Boundary | Content |
+|---|---|
+| In scope (v1) | [Fill: features, users, outcomes included] |
+| Out of scope (v1) | [Fill: explicitly excluded] |
+| Non-goals | [Fill: what the project will not become] |
+| Allowed paths | [Fill: directories/files the agent may edit] |
+| Read-only areas | [Fill: docs/infra/generated files agents may read but not modify] |
+| Forbidden actions | [Fill: production access, destructive DB, force-push, secret changes, deleting docs] |
+| Approved dependencies/services | [Fill: approved libraries, APIs, cloud services, data stores] |
+| Data boundaries | [Fill: PII, sensitive data, retention, what must never enter logs/memory] |
+
+Change requests are recorded as `CR-xx` in the active phase file (or §8 for cross-phase changes) and approved by the user before implementation. See `docs/agents/00-project-rules.md` for the agent rules.
+
+### 1.2 Tech stack decisions
 
 | Layer | Choice | Reason |
 |---|---|---|
@@ -33,7 +50,7 @@
 | Observability | [Fill] | [Fill] |
 | Backup/DR | [Fill] | [Fill] |
 
-### Integrations
+### 1.3 Integrations
 
 | Skill | Status | Used in | Notes |
 |---|---|---|---|
@@ -42,7 +59,7 @@
 
 ## 2. User verification checklist
 
-The user must read and verify the documents below. The AI must not start coding (Phase 4) until the mandatory pre-coding documents are marked verified here and Gate 1 passes (including the consistency check `G1-12` and the requirements checklist `G1-13`). Ask the user to read them and record their decision in the sign-off table.
+The user must read and verify the documents below. The AI must not start coding (Phase 4) until the mandatory pre-coding documents are marked verified here, Gate 1 passes (including the consistency check `G1-12`, the requirements checklist `G1-13`, and execution readiness `G1-14`), and `docs/checklists/pre-execution.md` is complete and confirmed. Ask the user to read them and record their decision in the sign-off table.
 
 Before asking for sign-off, run the clarify pass (`references/clarify.md`) and the consistency check (`references/consistency-check.md` plus `scripts/validate-docs.sh`). Marker semantics: `[Fill: ...]` is a template placeholder to replace, `[NEEDS CLARIFICATION: <question>]` is a critical unknown that must be answered or waived, and `[ASSUMPTION: <statement>]` is a non-critical default the user should confirm.
 
@@ -93,6 +110,17 @@ The user also reviews the reviewer-owned requirements-quality checklist `docs/ch
 |---|---|---|---|---|
 | | | | | |
 
+### 2.5 Execution readiness (before Phase 4)
+
+Complete `docs/checklists/pre-execution.md` and confirm it before the first line of code. Record the evidence here (`G1-14`).
+
+| Check | Evidence | Confirmed by | Date |
+|---|---|---|---|
+| Pre-execution checklist complete | `docs/checklists/pre-execution.md` | | |
+| Active phase passes Definition of Ready | `docs/phases/phase-01-*.md` | | |
+| Test baseline and rollback defined | Phase file evidence table | | |
+| Memory read and last handoff current | `docs/agents/14-project-memory.md` | | |
+
 ## 3. Document tracker
 
 | # | Document | File | Status | Owner | Updated |
@@ -114,7 +142,7 @@ The user also reviews the reviewer-owned requirements-quality checklist `docs/ch
 
 Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`.
 
-Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md` (status: `Draft` → `Reviewed`; see §2).
+Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md` (status: `Draft` → `Reviewed`; see §2). Execution-readiness checklist: `docs/checklists/pre-execution.md` (see §2.5).
 
 ## 4. Phase tracker
 
@@ -122,7 +150,7 @@ Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md`
 |---|---|---|---|---|---|
 | 01 | phases/phase-01-*.md | Not started | | | |
 
-Status values: `Not started`, `In progress`, `Blocked`, `Done`. Phase 01 stays `Not started` until the user sign-off in §2.3 is complete.
+Status values: `Not started`, `In progress`, `Blocked`, `Done`. Phase 01 stays `Not started` until the user sign-off in §2.3 is complete and the pre-execution checklist in §2.5 is confirmed (`G1-14`). Before starting any phase, run the preflight check.
 
 ## 5. Security gates
 
@@ -138,6 +166,8 @@ Status values: `Not started`, `In progress`, `Blocked`, `Done`. Phase 01 stays `
 |---|---|---|---|---|
 | ADR-01 | [Fill] | [Fill] | [Fill] | {{DATE}} |
 
+Full decision records live in `docs/agents/14-project-memory.md` (context, options, consequences, status, evidence). This table is only a summary; keep them consistent.
+
 ## 7. Vibe coding pack
 
 Agent orchestration documents live in `docs/agents/`. Start with `00-project-rules.md` and `15-workflow.md`; the pack index and status tracker are in `docs/agents/README.md`.
@@ -147,6 +177,7 @@ Agent orchestration documents live in `docs/agents/`. Start with `00-project-rul
 | Pack index | `docs/agents/README.md` |
 | Rules | `docs/agents/00-project-rules.md` |
 | Workflow | `docs/agents/15-workflow.md` |
+| Memory | `docs/agents/14-project-memory.md` |
 | Roadmap | `docs/agents/20-roadmap.md` |
 
 ## 8. Change log
@@ -154,3 +185,9 @@ Agent orchestration documents live in `docs/agents/`. Start with `00-project-rul
 | Date | Change | By |
 |---|---|---|
 | {{DATE}} | Initial scaffold | Project Blueprint |
+
+### Cross-phase change requests
+
+| ID | Date | Request | Impact | Decision | Approved by | Applied in |
+|---|---|---|---|---|---|---|
+| CR-01 | [Fill] | [Fill] | [Fill] | [Fill] | [Fill] | [Fill] |

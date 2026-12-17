@@ -40,6 +40,7 @@ expect_fail() {
 echo "== CLI help =="
 bash "$ROOT/scripts/scaffold.sh" --help >/dev/null
 bash "$ROOT/scripts/validate-docs.sh" --help >/dev/null
+bash "$ROOT/scripts/preflight.sh" --help >/dev/null
 pass "help flags exit 0"
 
 # ---------------------------------------------------------------------------
@@ -52,6 +53,7 @@ assert_file "$PROJECT/AGENTS.md"
 assert_file "$PROJECT/.env.example"
 assert_file "$PROJECT/.gitignore"
 assert_file "$PROJECT/docs/checklists/requirements.md"
+assert_file "$PROJECT/docs/checklists/pre-execution.md"
 assert_file "$PROJECT/docs/phases/.gitkeep"
 
 doc_count="$(find "$PROJECT/docs" -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')"
@@ -61,15 +63,19 @@ agent_count="$(find "$PROJECT/docs/agents" -maxdepth 1 -type f -name '*.md' | wc
 [[ "$agent_count" == "22" ]] || fail "expected 22 agent documents, got $agent_count"
 
 assert_contains "$PROJECT/README.md" "# Demo App"
-assert_contains "$PROJECT/docs/00-index.md" "Demo App"
-assert_contains "$PROJECT/AGENTS.md" "Demo App"
+assert_contains "$PROJECT/AGENTS.md" "Scope boundaries"
+assert_contains "$PROJECT/AGENTS.md" "Before you write code"
+assert_contains "$PROJECT/docs/00-index.md" "Scope boundaries"
+assert_contains "$PROJECT/docs/00-index.md" "Execution readiness"
+assert_contains "$PROJECT/docs/agents/14-project-memory.md" "Session handoff log"
+assert_contains "$PROJECT/docs/checklists/pre-execution.md" "G1-14"
 assert_not_contains "$PROJECT/README.md" "{{PROJECT_NAME}}"
 assert_not_contains "$PROJECT/docs/00-index.md" "{{DATE}}"
 
 if grep -rqF '{{' "$PROJECT" --include='*.md'; then
   fail "unsubstituted {{...}} placeholder left after scaffold"
 fi
-pass "scaffold renders 15 docs + 22 agent docs + checklist"
+pass "scaffold renders 15 docs + 22 agent docs + 2 checklists"
 
 # ---------------------------------------------------------------------------
 echo "== Scaffold: skip existing and FORCE=1 =="
@@ -138,6 +144,11 @@ expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
 cp "$TMP/srs.bak" "$SRS"
 pass "unresolved [NEEDS CLARIFICATION] is caught"
 
+mv "$PROJECT/docs/checklists/pre-execution.md" "$TMP/pre-execution.bak"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+mv "$TMP/pre-execution.bak" "$PROJECT/docs/checklists/pre-execution.md"
+pass "missing pre-execution checklist is caught"
+
 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validate-docs should pass again after restoring"
 pass "restored project passes again"
 
@@ -160,6 +171,88 @@ echo "== Validate: syntax errors exit non-zero =="
 expect_fail bash "$ROOT/scripts/validate-docs.sh" "$TMP/does-not-exist" --quiet
 expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --bogus-flag
 pass "usage errors exit non-zero"
+
+# ---------------------------------------------------------------------------
+echo "== Preflight: execution readiness =="
+PREFLIGHT="$ROOT/scripts/preflight.sh"
+
+expect_fail bash "$PREFLIGHT" "$PROJECT" --quiet
+pass "fresh scaffold is NOT READY"
+
+# Complete the checklist, add an active phase, then preflight must pass.
+perl -pi -e 's/^- \[ \]/- [x]/' "$PROJECT/docs/checklists/pre-execution.md"
+
+PHASE="$PROJECT/docs/phases/phase-01-setup.md"
+cat >"$PHASE" <<'EOF'
+# Phase 01 — Setup
+
+| Field | Value |
+|---|---|
+| Status | In progress |
+| Depends on | — |
+| Goal | Repository skeleton |
+
+## Scope
+
+- In scope: repository setup
+- Out of scope: features
+
+## Tasks
+
+- [ ] T-001 [FR-01] [`README.md`] Create the repository README
+
+## Acceptance criteria
+
+- [ ] AC-01 README exists
+
+## Security checks
+
+- [ ] SC-01 No secrets in the repository
+
+## Verification evidence
+
+| Check | Command / evidence | Result |
+|---|---|---|
+| AC-01 | `test -f README.md` | pass |
+EOF
+
+bash "$PREFLIGHT" "$PROJECT" >"$TMP/preflight-pass.txt" 2>&1 || {
+  cat "$TMP/preflight-pass.txt" >&2
+  fail "preflight should pass on a ready project"
+}
+grep -q "Result: READY" "$TMP/preflight-pass.txt" || fail "expected READY result"
+pass "ready project passes preflight"
+
+# Unchecked checklist item blocks readiness.
+cp "$PROJECT/docs/checklists/pre-execution.md" "$TMP/pre-execution-ready.bak"
+perl -pi -e 's/^- \[x\] PRE-001/- [ ] PRE-001/' "$PROJECT/docs/checklists/pre-execution.md"
+expect_fail bash "$PREFLIGHT" "$PROJECT" --quiet
+cp "$TMP/pre-execution-ready.bak" "$PROJECT/docs/checklists/pre-execution.md"
+pass "unchecked pre-execution item blocks Phase 4"
+
+# Phase missing trace tags blocks readiness.
+cp "$PHASE" "$TMP/phase.bak"
+perl -pi -e 's/\[FR-01\]/[FR-xx]/' "$PHASE"
+expect_fail bash "$PREFLIGHT" "$PROJECT" --quiet
+cp "$TMP/phase.bak" "$PHASE"
+pass "phase without trace tags blocks readiness"
+
+# Missing scope contract blocks readiness.
+cp "$PROJECT/docs/00-index.md" "$TMP/index.bak"
+perl -pi -e 's/### 1\.1 Scope boundaries/### Scope removed/' "$PROJECT/docs/00-index.md"
+expect_fail bash "$PREFLIGHT" "$PROJECT" --quiet
+cp "$TMP/index.bak" "$PROJECT/docs/00-index.md"
+pass "missing scope contract blocks readiness"
+
+# Missing memory handoff blocks readiness.
+cp "$PROJECT/docs/agents/14-project-memory.md" "$TMP/memory.bak"
+perl -pi -e 's/^\| SH-001/| XX-001/' "$PROJECT/docs/agents/14-project-memory.md"
+expect_fail bash "$PREFLIGHT" "$PROJECT" --quiet
+cp "$TMP/memory.bak" "$PROJECT/docs/agents/14-project-memory.md"
+pass "missing memory handoff blocks readiness"
+
+bash "$PREFLIGHT" "$PROJECT" --quiet >/dev/null || fail "preflight should pass again after restoring"
+pass "restored ready project passes preflight again"
 
 echo
 echo "All smoke tests passed."

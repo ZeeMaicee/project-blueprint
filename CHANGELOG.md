@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-17
+
+### Added
+
+- **Scope guard** (`references/scope-guard.md`): skill scope, agent-facing scope contract (`docs/00-index.md` §1.1 — in/out scope, non-goals, allowed paths, read-only areas, forbidden actions, approved dependencies, data boundaries), scope-creep signals, and the `CR-xx` change-request protocol.
+- **Pre-execution checklist** (`references/checklists/pre-execution.md`): 20 agent-owned, user-confirmed readiness items across scope, documents/gates, phase readiness, environment/secrets, and evidence/stop conditions, scaffolded to `docs/checklists/pre-execution.md`.
+- **Execution readiness record** `docs/00-index.md` §2.5 and Gate 1 item **`G1-14`**; Definition of Ready per phase in `references/phase-planning.md` and `references/vibe-coding/04-planner-agent.md`.
+- **`scripts/preflight.sh`**: deterministic execution-readiness check (validator clean, scope contract, checklist complete, active phase traceable, memory handoff) before Phase 4.
+- **Memory protocol** (`references/memory-protocol.md`): read/write triggers, entry types and IDs, status values, quality bar, session handoff format, compaction/archive rules, review cadence, health check, anti-patterns.
+- **Project memory template rewrite** (`references/vibe-coding/14-project-memory.md`): invariants, ADRs with context/options/rationale/consequences/status/evidence, lessons learned with applied-in field, glossary, constraints/assumptions with expiry, open questions/risks, known issues, session handoff log, environment notes, archive, and memory health check.
+- **Gate 2 item `VR-12`**: memory audit before deployment.
+- Scaffold `AGENTS.md` gains **Scope boundaries** and **Before you write code** sections plus memory read/handoff rules.
+
+### Changed
+
+- `SKILL.md`: new hard rules 12–14 (scope guard, execution readiness, project memory); Phase 2 fills scope boundaries and initial memory; Phase 3 adds execution-readiness steps; Phase 4 reads memory and runs preflight; Phase 5 adds `VR-12`; Phase 6 records deploy results in memory.
+- `references/vibe-coding/00-project-rules.md`, `03-orchestrator.md`, `04-planner-agent.md`, `15-workflow.md`, `references/scaffold/AGENTS.md`, `references/scaffold/README.md`, `references/vibe-coding/README.md`: scope contract, preflight/`G1-14`, and memory read/handoff integrated into the workflow, gates, and Definition of Ready/Done.
+- `references/phase-planning.md`, `references/converge.md`, `references/security-gates.md`: Definition of Ready, memory handoff in DoD/handoff, `CR-xx` protocol, `G1-14`, `VR-12`.
+- `scripts/validate-docs.sh`: requires `docs/checklists/pre-execution.md` and checks the scope contract, execution-readiness record, pre-execution checklist link, and memory handoff log.
+- `tests/smoke.sh`: covers the new checklist, validator checks, and preflight pass/fail cases.
+- `README.md`, `README.id.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, CI: document the new artifacts and run `preflight.sh` checks.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

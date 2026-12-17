@@ -10,6 +10,7 @@
 #   docs/00-index.md ... docs/14-drp.md
 #   docs/agents/00-project-rules.md ... docs/agents/20-roadmap.md
 #   docs/checklists/requirements.md
+#   docs/checklists/pre-execution.md
 #   docs/phases/
 #   AGENTS.md
 #   .env.example
@@ -120,9 +121,12 @@ Project name : $PROJECT_NAME
 Date         : $DOC_DATE
 
 Next steps:
-  1. Fill the "Project brief" section in docs/00-index.md.
+  1. Fill the "Project brief" and "Scope boundaries" (1.1) in docs/00-index.md.
   2. Complete the documents in order (01-brd -> 14-drp).
-  3. Complete the vibe coding pack in docs/agents/ (start with 00-project-rules.md).
+  3. Complete the vibe coding pack in docs/agents/ (start with 00-project-rules.md;
+     record initial decisions and the first handoff in 14-project-memory.md).
   4. Run clarify and consistency checks before asking for user sign-off.
   5. Create docs/phases/phase-NN-*.md and update the trackers.
+  6. Complete docs/checklists/pre-execution.md, get the user to confirm G1-14,
+     and run scripts/preflight.sh <project-dir> before the first line of code.
 EOF

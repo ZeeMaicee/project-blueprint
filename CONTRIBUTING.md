@@ -13,7 +13,7 @@ Thanks for considering a contribution to Project Blueprint.
 Requirements: `bash`, `perl`, `git`. Markdown lint additionally needs Node.js/npx.
 
 ```sh
-bash -n scripts/scaffold.sh scripts/validate-docs.sh tests/smoke.sh
+bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
 bash tests/smoke.sh
 npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
 ```
