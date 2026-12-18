@@ -4,11 +4,33 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-18
+
+This release addresses all 21 findings in [issue #2](https://github.com/ZeeMaicee/project-blueprint/issues/2).
+
+### Added
+
+- Run `preflight.sh --prepare` after Stage 4 approval to check the active phase and evidence before asking for G1-14 confirmation. Only the final run can return `READY`.
+- Add 220 regression assertions covering Full, Lean and Custom projects, all four stages, negative cases and bilingual site checks.
+
+### Changed
+
+- Lean retains the operations runbook. Lean and Custom allow only documented omissions. Scaffolding detects conflicting modes on reruns.
+- Record approvals in the index and defer launch and restore results until due. Recheck consistency before Stage 4 approval, coding and Gate 2.
+- Ask for the deployment provider and region. Require explicit permission for each optional integration and preserve machine-readable labels during translation.
+- Require CI before GitHub Pages deployment. Validate HTML, XML, language links and the visible FAQ against structured data.
+
 ### Fixed
 
-- Protect required files through every stage, validate Git ignore behavior and tracked paths, reject unsafe or unreadable files and share Markdown parsing between the validator and digest.
-- Keep the Lean runbook and restrict optional omissions. Separate preflight preparation from final sign-off. Require recorded decisions, checklist evidence and a traceable phase before coding.
-- Clarify integration consent, localization, mandatory security controls and the review schedule. Test all four stages in Full, Lean and Custom, including Stage 3 digest counts. Verify bilingual FAQs and language links before Pages deployment.
+- Block readiness on rejected or missing approvals, incomplete PRE or reviewer checklists, missing evidence, invalid phases and unfinished dependencies.
+- Protect required files from exclusions. Apply checks cumulatively by stage, support recursive includes and reject empty CLI values.
+- Share Markdown parsing across the validator and digest. Correct four placeholder variants, code delimiters, reference links and paths containing spaces.
+- Resolve scripts from the installed skill directory, use portable skill metadata and correct the documented PRE count to 28.
+
+### Security
+
+- Prevent symlink traversal, report unreadable files and check Git worktrees, tracked secret paths, effective ignore rules and index failures.
+- Require separate production and backup accounts. Mandatory controls cannot be waived. An unavailable enabled audit blocks deployment.
 
 ## [1.8.0] - 2026-12-18
 
