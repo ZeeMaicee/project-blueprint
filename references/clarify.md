@@ -17,9 +17,9 @@ Use three distinct markers while filling documents:
 Rules:
 
 - Never silently guess a critical item — write `[NEEDS CLARIFICATION: ...]` instead.
-- For non-critical gaps, choose the most reasonable default and mark it `[ASSUMPTION: ...]`. Copy every assumption and key decision into the table in `docs/00-index.md` §2.4 Decisions to confirm so the user can initial it; run `bash <skill-base-dir>/scripts/review-digest.sh <project-dir> --stage <N>` to list every assumption, open clarification, and unresolved placeholder in the current stage's documents. Scans cover blueprint-managed Markdown only (`docs/` plus scaffold-marked root `README.md`/`AGENTS.md`); use `.blueprintignore` or `--exclude` for legacy Markdown under `docs/`, and `--include` for an extra file.
+- For non-critical gaps, choose the most reasonable default and mark it `[ASSUMPTION: ...]`. Copy every assumption and key decision into the table in `docs/00-index.md` §2.4 Decisions to confirm so the user can initial it; run `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` to list every assumption, open clarification, and unresolved placeholder in the current stage's documents. Scans cover blueprint-managed Markdown only (`docs/` plus scaffold-marked root `README.md`/`AGENTS.md`); use `.blueprintignore` or `--exclude` for legacy Markdown under `docs/`, and `--include` for an extra file.
 - When a marker is resolved, replace it with the answer. Record architectural answers in the `docs/00-index.md` decision log and `docs/agents/14-project-memory.md`.
-- Before that stage's user sign-off, unresolved `[NEEDS CLARIFICATION]` markers in the stage's documents must be zero, or the user explicitly waives each one and it is rewritten as `[WAIVED: <reason> — approved by <name> on <date>]` and recorded in `docs/00-index.md` §2.4.
+- Resolve every critical unknown before sign-off. Hard rules, mandatory security controls, required approvals and applicable gate checks cannot be waived. Only residual risks outside those requirements may be accepted by the user in writing with an owner and expiry.
 
 ## Ambiguity scan
 
@@ -42,7 +42,7 @@ Load the filled documents (progressive disclosure: `00-index`, `02-prd`, `03-srs
 
 - Maximum **5 questions per clarify run** (impact × uncertainty ranking). Ask only what materially changes architecture, data model, security, test design, UX, or operations.
 - Skip anything already answered in discovery or in the documents; skip wording preferences.
-- Use the harness's structured question tool when available, following the portable protocol in `references/question-tools.md`: batches of at most 3 questions per call (for 5 questions, ask 3 then 2), header ≤12 characters, 2–3 options (2–4 for multi-select), recommended option first, free text always allowed. Without a tool, use a numbered list in chat (one message with up to 5 questions).
+- Use the harness's structured question tool when available, following the portable protocol in `references/question-tools.md`: batches of at most 3 questions per call (for 5 questions, ask 3 then 2), header ≤12 characters, 2–3 options (2–4 for multi-select), recommended option first, free text always allowed. Without a tool, use a numbered list in chat (at most 3 per message, then the remaining 2 after the reply).
 - Question quality:
   - Write a real interrogative ending in `?`, in plain language, self-contained — never a topic label or ID as the question.
   - Add a one-line "Why it matters" sentence before the options.
@@ -61,4 +61,4 @@ Load the filled documents (progressive disclosure: `00-index`, `02-prd`, `03-srs
 
 ## Handoff
 
-Next: run the deterministic checks for that stage (`bash <skill-base-dir>/scripts/validate-docs.sh <project-dir> --stage <N>` and `review-digest.sh <project-dir> --stage <N>`), then run the consistency check (`references/consistency-check.md`) before Stage 4 sign-off and present the stage for user verification (`docs/00-index.md` §2.3).
+Run the scoped validator and digest before presenting each stage. Before Stage 4 sign-off, before coding, and before Gate 2, run the full validator and digest without `--stage` plus the manual consistency review. Repeat after relevant changes. Resolve all errors and open CRITICAL/HIGH findings.

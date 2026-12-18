@@ -15,9 +15,9 @@ Align every phase with `docs/agents/20-roadmap.md` and follow the agent loop in 
 7. **Staged user sign-off first.** Phase 01 cannot start until all four stages in `docs/00-index.md` §2.3 are Approved (Stage 1 business scope, Stage 2 requirements & architecture, Stage 3 quality & delivery, Stage 4 execution pack), Decisions to confirm (§2.4) are initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows, and execution readiness is confirmed in §2.5 (`G1-14`). Before creating the phase plan, Stage 3 must be Approved; before starting any later stage, the documents required for it (§2.2: `05-hld`, `06-lld`, `09-uiux-spec`, `10-tdd`, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`) must be verified if they changed.
 8. **Definition of Ready before dispatch.** No phase starts until it passes the Definition of Ready below: dependencies Done, scope contract current, phase file complete, test baseline recorded, rollback known, checklist complete, memory read.
 9. **Every task is traceable and executable.** A task names its requirement (or acceptance criterion / security check) and the exact file path(s) it touches.
-10. **Tests first.** The first task of each story slice writes failing tests; implementation follows. Tests are never optional unless the user explicitly waives them in `docs/00-index.md` §2.4.
+10. **Tests first.** The first task of each story slice writes failing tests; implementation follows. Acceptance and security checks cannot be waived.
 11. **MVP first.** P1/MVP story slices come before P2/P3. Demo the slice, then extend.
-12. **Converge before Done.** Before a phase is marked Done, run the converge check in `references/converge.md`. Append remaining gaps as `CT-xx` tasks (append-only) and re-check until the verdict is `Converged` or the user explicitly accepts the remaining items in writing.
+12. **Converge before Done.** Before a phase is marked Done, run the converge check in `references/converge.md`. Append remaining gaps as `CT-xx` tasks (append-only) and re-check until the verdict is `Converged`.
 13. **Existing assets first.** When Round 1C reported existing design, documents, or code, record the as-is baseline (`04-sad.md` §1.1, `09-uiux-spec.md` §9, `11-test-plan.md` §1.1) before planning changes. Existing design files, reference docs, and untouched code paths stay read-only until a phase lists them as allowed; never redesign or rewrite them from scratch without explicit user approval.
 
 ## Definition of Ready (per phase)
@@ -28,13 +28,16 @@ A phase may start only when every item is true. The planner prepares it; the orc
 - [ ] `docs/00-index.md` §1.1 scope boundaries are current, and the phase is inside them.
 - [ ] Mandatory documents are marked `Verified` for all four stages (Approved in `docs/00-index.md` §2.3); `G1-11`–`G1-13` pass.
 - [ ] For projects with a web UI, the web launch requirements are documented (`G1-15`); otherwise `N/A — no web UI` is recorded.
-- [ ] `docs/checklists/pre-execution.md` is complete, evidence recorded, and confirmed by the user (`G1-14`).
+- [ ] PRE evidence is prepared for this phase. User confirmation follows preparation.
 - [ ] Phase file has goal, scope, traceable tasks, measurable acceptance criteria, and security checks.
 - [ ] Tests-first plan and the current test baseline are recorded, so regressions are detectable.
 - [ ] Rollback/restore steps are known; no destructive migration without a verified backup.
-- [ ] Open questions/risks that block the phase are resolved or explicitly accepted with owner + expiry.
+- [ ] Open questions/risks that block the phase are resolved.
 - [ ] `docs/agents/14-project-memory.md` was read and the last session handoff is current.
-- [ ] Preflight passes: `bash scripts/preflight.sh .`
+
+Set `SKILL_DIR` to the absolute directory containing the loaded Project Blueprint `SKILL.md` and `PROJECT_DIR` to the project root containing `docs/00-index.md`. Resolve `scripts/` and `references/` under the skill, and `docs/` under the project. The scaffold prints both paths. Set `STAGE` to 1–4 and `PHASE` to the actual filename, for example `phase-01-setup.md`.
+
+After Stage 4 approval, prepare the PRE checklist and §2.5 evidence for the active phase. Run `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare`. On `PREPARED`, obtain the user's G1-14 confirmation, record PRE sign-off, §2.5 and §2.6, then record Gate 1 as Passed with dated G1-12 report evidence. Require `READY` from `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` before coding.
 
 ## Standard phase order
 
@@ -83,7 +86,7 @@ Create `docs/phases/phase-NN-<slug>.md`:
 | Field | Value |
 |---|---|
 | Status | Not started |
-| Depends on | Phase NN |
+| Depends on | None |
 | Goal | One sentence describing the shippable outcome |
 | Stories / requirements | US1 (P1), FR-01, FR-02 |
 
@@ -133,9 +136,9 @@ Checkpoint: all security checks below pass.
 
 | Check | Command / evidence | Result |
 |---|---|---|
-| AC-01 | | |
-| SC-01 | | |
-| Converge | Verdict: _pending_ | |
+| AC-01 | Run the named acceptance test | Planned |
+| SC-01 | Run the secret scan | Planned |
+| Converge | Review all open gaps | Planned |
 
 ## Notes
 
@@ -144,12 +147,14 @@ Checkpoint: all security checks below pass.
 <!-- A "## Convergence" section is appended by references/converge.md only when gaps exist. -->
 ```
 
+Set `Depends on` to `None` or comma-separated earlier phases such as `Phase 01, Phase 02`. Keep every earlier phase `Done` in both §4 and its file. Replace all sample commands before preparation and update `Planned` with the observed results during execution.
+
 ## Tracker protocol
 
-`docs/00-index.md` holds the phase tracker. Update it:
+Update the status in both the phase file and the `docs/00-index.md` §4 tracker.
 
 - **Before starting**: set Status to `In progress` and record the start date. For Phase 01, first confirm all four stages in `docs/00-index.md` §2.3 are Approved and `G1-14` is confirmed.
-- **After finishing**: run the converge check (`references/converge.md`) first. Set Status to `Done` only when the verdict is `Converged` (or the user explicitly accepted the remaining items in writing), record the completion date, and link the evidence.
+- **After finishing**: run the converge check (`references/converge.md`) first. Set Status to `Done` only when the verdict is `Converged`, record the completion date, and link the evidence.
 - **On block**: set Status to `Blocked` and write the blocker in the phase file.
 - Never mark a phase `Done` without passing its acceptance criteria, security checks, and the converge check.
 
@@ -160,7 +165,7 @@ Checkpoint: all security checks below pass.
 - [ ] Security checks pass
 - [ ] Tests run and pass
 - [ ] For web UIs: touched pages pass web launch checks (`docs/checklists/web-launch.md`) with evidence, or `N/A — no web UI` is recorded
-- [ ] Converge verdict is `Converged`, or remaining items are explicitly accepted by the user in writing (owner + expiry, recorded in `docs/00-index.md` §2.4)
+- [ ] Converge verdict is `Converged`, (owner + expiry, recorded in `docs/00-index.md` §2.4)
 - [ ] Documentation updated (docs that the phase affects)
 - [ ] Memory updated: decisions, lessons, open questions, and a current session handoff (`SH-xx`)
 - [ ] Tracker updated with evidence

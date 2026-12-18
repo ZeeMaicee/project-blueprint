@@ -2,7 +2,7 @@
 
 Use this in Phase 0. Ask in the user's language, in rounds that fit the portable question contract in `references/question-tools.md`.
 
-**Opening hint:** at the start of discovery, tell the user once (in their language) that they can reply `default` at any round to accept the recommended options for that round, or `default for the rest` to accept them for all remaining rounds. For Indonesian, for example: "Kapan aja kamu bisa balas `default` untuk pakai rekomendasi di round ini, atau `default untuk sisanya` untuk semua round berikutnya." Questions without a recommended option (for example existing design/docs/code, sensitive data, compliance, timeline, or deploy target) still need their explicit answer.
+**Opening hint:** at the start of discovery, tell the user once (in their language) that they can reply `default` outside Round 4 to accept the recommended options for that round, or `default for the rest` to accept them for all remaining rounds. For Indonesian, for example: "Di luar Round 4, kamu bisa balas `default` untuk pakai rekomendasi di round ini, atau `default untuk sisanya` untuk semua round berikutnya." Questions without a recommended option (for example existing design/docs/code, sensitive data, compliance, timeline, or deploy target) still need their explicit answer.
 
 ## How to ask
 
@@ -10,10 +10,10 @@ Use this in Phase 0. Ask in the user's language, in rounds that fit the portable
 2. **One round = one tool call.** Every round below holds at most 3 questions, the strictest per-call limit (Codex). Wait for the answers, then run the next round.
 3. **Portable limits:** header ≤12 characters, 2–3 options for single-select questions, 2–4 options for multi-select questions, option label 1–5 words, recommended option first with `(Recommended)`, and a one-line description per option. **Plain language:** never leave a bare acronym or technical term as the only clue — put a short gloss in the label (for example `Data privacy (UU PDP / GDPR)`, `Card payments (PCI-DSS)`, `Health data (HIPAA)`) and spell out the meaning in the description; some UIs show only the label.
 4. **Translate** every header, question, option label, and description into the user's language.
-5. **Free text is always allowed.** OpenCode, Claude Code, Antigravity, Cursor, and Copilot add a free-text option automatically, so never add an `Other` option yourself. On Codex, add an `Other` option only when you need a free-text escape, or omit `options` for a free-form question.
+5. **Free text is always allowed.** Inspect the active tool schema. Never append `Other`. Where free text is unavailable, use the numbered text fallback. Recheck limits after translation.
 6. **Multi-select questions** (marked in the heading): pass the harness multi-select flag (`multiple`, `multiSelect`, `is_multi_select`, `allow_multiple` / `allowMultiple`). On tools without multi-select (Codex, Cline/Roo/Kilo), ask that round as a plain-text checklist.
 7. **No structured tool, or the tool fails?** Ask the same round as a numbered plain-text list (format in `references/question-tools.md`) and accept free-form answers.
-8. **Fast path ("default"):** if the user types `default`, `recommended`, or `use recommended defaults` (or the equivalent in their language — for Indonesian: `default`, `rekomendasi`, or `pakai rekomendasi`), choose the `(Recommended)` option for every question in that round that has one. If they say `default for the rest` / `use recommended defaults for the rest` (Indonesian: `default untuk sisanya` or `pakai rekomendasi untuk sisanya`), apply it to all remaining rounds as well. Never invent an answer for a question without a `(Recommended)` option — ask it explicitly or record it as open in `docs/00-index.md`. Show every applied default in the confirmation summary.
+8. **Fast path ("default"):** if the user types `default`, `recommended`, or `use recommended defaults` (or the equivalent in their language — for Indonesian: `default`, `rekomendasi`, or `pakai rekomendasi`), choose the `(Recommended)` option for every question in that round that has one. If they say `default for the rest` / `use recommended defaults for the rest` (Indonesian: `default untuk sisanya` or `pakai rekomendasi untuk sisanya`), apply it to all remaining rounds except Round 4. Never invent an answer for a question without a `(Recommended)` option — ask it explicitly or record it as open in `docs/00-index.md`. Show every applied default in the confirmation summary.
 9. **Never invent answers** for data sensitivity, compliance, budget, timeline, or deploy target. If the user skips a question, re-ask it or mark it open in `docs/00-index.md`.
 10. **Free-text questions** (problem statement, custom features) still get preset options, but invite the user to type their own answer.
 
@@ -28,15 +28,15 @@ Ask this first, before any business or technical question: the answer decides wh
 - options:
   - `Full blueprint (Recommended)` — All 14 project documents, the 21-doc agent pack, full discovery, and all gates.
   - `Lean mode` — Core documents only for small or solo projects; security gates stay mandatory.
-  - `Custom subset` — Pick exactly which documents to generate; the rest are marked N/A.
+  - `Custom subset` — Choose which optional documents to include while retaining core evidence.
 
 **Small-project recommendation:** when the project is clearly small or solo (one developer, single app, no compliance regime, tight timeline), move `Lean mode` first and mark it `(Recommended)` instead of `Full blueprint`, so the fewer generated documents are realistically read in full; explain the trade-off (core set only, skipped docs marked `N/A`, upgrade later via `CR-xx`). Otherwise keep `Full blueprint (Recommended)`. Record the chosen mode and reason in the summary. All security gates and user verification stay mandatory in every mode.
 
 Mode behavior:
 
 - **Full blueprint** — Every round below (1A–5D, Round 6), all 14 project documents + index, the 21-document agent pack + index. The `default` fast path picks this option when it is the recommended one.
-- **Lean mode** — Keep Rounds 1A–1C, 2A–2B, 3A–3C, 5C–5D (only for web UIs), and Round 6. Skip Round 4 and record both optional skills as `No — lean mode` in the Integrations table. Skip Rounds 5A–5B and record the defaults in the Project brief: Team size `Solo`, Repo layout `Monorepo (one repo)`, Environments `Dev + production`, Release strategy `Simple recreate`. Generate only the core documents + index (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`*, `09-uiux-spec`*, `11-test-plan`, `12-deployment-plan`, `14-drp`) and the core agent pack (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`); `05-hld`, `06-lld`, `10-tdd`, and `13-operations-runbook` are marked `N/A`. All three checklists, user verification, and every security gate stay mandatory. (* `08-api-spec` and `09-uiux-spec` are `N/A` only when the project has no API or UI.)
-- **Custom subset** — Ask which documents the user wants (plain text is fine) and mark the rest `N/A` in the tracker; the security-relevant documents (`03-srs`, `04-sad`, `07-ddd`, `14-drp` when applicable) and all gates stay mandatory unless the user explicitly accepts the risk in `docs/00-index.md` §2.4.
+- **Lean mode** — Keep Rounds 1A–1C, 2A–2B, 3A–3C, 5C–5D (only for web UIs), and Round 6. Skip Round 4 and record both optional skills as `No — lean mode` in the Integrations table. Skip Rounds 5A–5B and record the defaults in the Project brief: Team size `Solo`, Repo layout `Monorepo (one repo)`, Environments `Dev + production`, Release strategy `Simple recreate`. Generate only the core documents + index (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`*, `09-uiux-spec`*, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`, `14-drp`) and the core agent pack (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`); `05-hld`, `06-lld`, and `10-tdd` are marked `N/A`. All three checklists, user verification, and every security gate stay mandatory. (* `08-api-spec` and `09-uiux-spec` are `N/A` only when the project has no API or UI.)
+- **Custom subset** — Start with Full and record `Custom subset`. Only 05, 06, 10, 08 (no API) and 09 (no UI) may be omitted. Keep the full agent pack and all gates. A smaller set remains a draft and cannot authorize coding.
 
 Record the chosen mode in the Project brief row `Project mode` of `docs/00-index.md`.
 
@@ -73,7 +73,7 @@ Record the chosen mode in the Project brief row `Project mode` of `docs/00-index
 
 ### Q1.4 — Target release
 
-- header: `Release`
+- header: `Timeline`
 - question: `When is the target for v1?`
 - options:
   - `Under 1 month` — Ship v1 within four weeks.
@@ -186,7 +186,7 @@ If the user has no preference, propose one stack based on the project type with 
 - options:
   - `Next.js (React) (Recommended)` — React framework with server rendering; good default for web apps.
   - `React (Vite single-page)` — Single-page app that runs in the browser; simpler hosting.
-  - `Vue / Nuxt / SvelteKit` — Alternative component-based frameworks.
+  - `Vue / Nuxt / SvelteKit (web frameworks)` — Alternative component-based frameworks.
 
 If the project is mobile, ask `Which mobile framework do you want?` with `React Native (Expo) (Recommended)`, `Flutter`, and `Native (Swift/Kotlin)` instead. If the project is API/CLI only, skip this question and record "None — API/backend only".
 
@@ -259,6 +259,8 @@ If the project is mobile, ask `Which mobile framework do you want?` with `React 
 
 ## Round 4 — Optional skill integrations
 
+**Exclude Round 4 from all defaults.** Neither `default` nor `default for the rest`, silence, preselection or auto-reply grants permission. Get a separate explicit yes per skill before installing or using it. Check existing installations first and request separate permission to update or replace one. Retain the existing design unless the user explicitly requests changes.
+
 Ask after the tech stack rounds and before delivery. See `references/integrations.md` for install steps, prerequisites, and how each skill is used in the workflow. Ask both questions in one call (2 questions). Skip Q4.1 for API-only/CLI projects and record "Not relevant" in `docs/00-index.md`. In Lean mode, skip this round and record both integrations as `No — lean mode` in `docs/00-index.md`.
 
 ### Q4.1 — UI/UX Pro Max (only if the project has a UI)
@@ -266,20 +268,20 @@ Ask after the tech stack rounds and before delivery. See `references/integration
 - header: `UI/UX skill`
 - question: `Should we install and use the ui-ux-pro-max skill for interface design?`
 - options:
-  - `Yes, install & use (Recommended)` — Install into your AI tool's skills folder; use it for 09-uiux-spec.md and UI phases.
-  - `Yes, already installed` — Verify the existing installation and use it as-is.
   - `No, skip` — Build 09-uiux-spec.md from the built-in template only.
+  - `Yes, install & use` — Install for 09-uiux-spec.md and UI phases.
+  - `Yes, already installed` — Verify the existing installation and use it as-is.
 
-**Existing-design variant (Q1.6 is `Screen designs or mockups` or `Design system or brand`):** move `No, skip` first and mark it `(Recommended)` with the description `Keep the existing design as source of truth; build 09-uiux-spec.md from it.` If the user still chooses an install option, use `ui-ux-pro-max` only for UX, accessibility, and stack guidance — never to replace the existing design system or brand. Record the choice in the Integrations table (`Skipped — existing design` when skipped for this reason).
+**Existing-design variant (Q1.6 is `Screen designs or mockups` or `Design system or brand`):** keep `No, skip` first and mark it `(Recommended)` with the description `Keep the existing design as source of truth; build 09-uiux-spec.md from it.` If the user still chooses an install option, use `ui-ux-pro-max` only for UX, accessibility, and stack guidance — never to replace the existing design system or brand. Record the choice in the Integrations table (`Skipped — existing design` when skipped for this reason).
 
 ### Q4.2 — Security Audit (always)
 
 - header: `Security`
 - question: `Should we install and use the Cloudflare security-audit skill for security reviews?`
 - options:
-  - `Yes, install & use (Recommended)` — Install into your AI tool's skills folder; use it for the security threat review and Gate 2 audit evidence.
-  - `Yes, already installed` — Verify the existing installation and use it as-is.
   - `No, skip` — Use the built-in Gate 2 checklist only.
+  - `Yes, install & use` — Install for the threat review and Gate 2 audit.
+  - `Yes, already installed` — Verify the existing installation and use it as-is.
 
 ## Round 5A — Team and environments
 
@@ -321,7 +323,7 @@ In Lean mode, skip Rounds 5A–5B and record these defaults in the Project brief
 - options:
   - `Simple recreate (Recommended)` — Stop, replace, start; simplest for small apps.
   - `Rolling` — Replace instances gradually with no downtime.
-  - `Blue-green / canary` — Two side-by-side environments or a gradual rollout to a small share of users.
+  - `Blue-green / canary (gradual rollout)` — Two side-by-side environments or a gradual rollout to a small share of users.
 
 ## Round 5C — Web visibility and conversion (only if the project has a web UI)
 
@@ -371,10 +373,11 @@ Ask in normal chat (free-form):
 
 1. Project name (display name and folder name)?
 2. Where should the project folder be created?
+3. What is the exact deployment target, including provider and region, or is there no deployment planned?
 
 ## Output
 
-Record all answers in the "Project brief" section of `docs/00-index.md`, including the `Project mode` row, the tech stack decision table, and the Integrations table (status of `ui-ux-pro-max` and `security-audit`, or `No — lean mode`). Record the Round 1C answers in the brief's `Design source` and `Existing docs & code` rows and in the scope boundaries (§1.1), and use them to fill the as-is baseline sections (`04-sad.md` §1.1, `09-uiux-spec.md` §9–§14, `11-test-plan.md` §1.1) — or write `None — new design` / `None — new project`. In Lean mode, also record the defaulted Team size, Repo layout, Environments, and Release strategy answers from Round 5A–5B. Record the Round 5C–5D answers in the brief's Web presence, Primary conversion goal, Contact channel, and Analytics rows (or "N/A — no web UI") and use them to fill `09-uiux-spec.md` §4–§6 and §14–§15, `03-srs.md` NFR-13–NFR-16, and `11-test-plan.md` §9, then confirm the summary with the user before scaffolding. Questions, option labels, and documents are written in the user's language (for example Indonesian input produces Indonesian documents); keep template headings in canonical English and filenames unchanged.
+Record all answers in the "Project brief" section of `docs/00-index.md`, including the `Project mode` row, the tech stack decision table, and the Integrations table (status of `ui-ux-pro-max` and `security-audit`, or `No — lean mode`). Record the Round 1C answers in the brief's `Design source` and `Existing docs & code` rows and in the scope boundaries (§1.1), and use them to fill the as-is baseline sections (`04-sad.md` §1.1, `09-uiux-spec.md` §9–§14, `11-test-plan.md` §1.1) — or write `None — new design` / `None — new project`. In Lean mode, also record the defaulted Team size, Repo layout, Environments, and Release strategy answers from Round 5A–5B. Record the Round 5C–5D answers in the brief's Web presence, Primary conversion goal, Contact channel, and Analytics rows (or "N/A — no web UI") and use them to fill `09-uiux-spec.md` §4–§6 and §14–§15, `03-srs.md` NFR-13–NFR-16, and `11-test-plan.md` §9, then confirm the summary with the user before scaffolding. Questions, option labels, and documents are written in the user's language (for example Indonesian input produces Indonesian documents); keep template headings, table headers, field labels, status values, markers, IDs and filenames unchanged.
 
 ## Tech stack decision table
 

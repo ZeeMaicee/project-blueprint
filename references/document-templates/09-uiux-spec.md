@@ -107,7 +107,7 @@ Every screen must define:
 | Loading | [Fill: skeleton/spinner] |
 | Empty | [Fill: message + action] |
 | Error | [Fill: message + retry] |
-| Success | [Fill; for form success include what was received, response time, and next step] |
+| Success | [Fill: for form success include what was received, response time, and next step] |
 | 404 Not found | [Fill: short explanation + link to home + search when the site has search + contact/primary CTA; never bare error text] |
 
 ## 9. Design sources and wireframes

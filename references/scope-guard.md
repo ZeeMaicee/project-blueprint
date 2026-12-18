@@ -88,10 +88,7 @@ Stop and ask when you notice:
 Before the first line of code in Phase 4:
 
 1. Confirm all four stages in `docs/00-index.md` §2.3 are Approved in order (Stage 1 business scope → Stage 2 requirements & architecture → Stage 3 quality & delivery → Stage 4 execution pack), with the documents required for each stage marked `Verified` or `N/A`.
-2. Complete `docs/checklists/pre-execution.md` with evidence.
-3. Confirm the active phase passes the Definition of Ready in `references/phase-planning.md`.
-4. Record user confirmation and Gate `G1-14` evidence in `docs/00-index.md` §2.5.
-5. Run `bash scripts/preflight.sh <project-dir>` and fix every error.
-6. Read `docs/agents/14-project-memory.md` before starting.
+2. Read the last memory handoff and verify phase dependencies, test baseline and rollback plan.
+3. After Stage 4 approval, prepare the PRE checklist and §2.5 evidence for the active phase. Run `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare`. On `PREPARED`, obtain the user's G1-14 confirmation, record PRE sign-off, §2.5 and §2.6, then record Gate 1 as Passed with dated G1-12 report evidence. Require `READY` from `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` before coding.
 
 The checklist and preflight are not a substitute for staged user sign-off. The user still confirms the documents stage by stage (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), and execution readiness (`G1-14`). Never present all 14 documents at once; wait for explicit approval of each stage before filling the next.

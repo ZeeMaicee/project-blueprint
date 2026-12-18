@@ -51,7 +51,7 @@ Additional rules:
 
 ### Production vs backup separation
 
-- Different credentials, roles, and preferably different accounts.
+- Different credentials, roles, and different accounts.
 - Production access must not be able to delete or disable backups.
 - Backup access must not be able to modify production.
 - Break-glass procedure documented and tested.

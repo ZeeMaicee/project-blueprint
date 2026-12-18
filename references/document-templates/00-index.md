@@ -8,6 +8,8 @@
 | Status | Draft |
 | Owner | [Fill: name/role] |
 
+Set `SKILL_DIR` to the absolute directory containing the loaded Project Blueprint `SKILL.md` and `PROJECT_DIR` to the project root containing `docs/00-index.md`. Resolve `scripts/` and `references/` under the skill, and `docs/` under the project. The scaffold prints both paths. Set `STAGE` to 1–4 and `PHASE` to the actual filename, for example `phase-01-setup.md`.
+
 ## 1. Project brief
 
 | Item | Value |
@@ -61,14 +63,16 @@ Change requests are recorded as `CR-xx` in the active phase file (or §8 for cro
 
 | Skill | Status | Used in | Notes |
 |---|---|---|---|
-| ui-ux-pro-max | Not asked | 09-uiux-spec.md, UI phases | Yes / Already installed / No / Not relevant / Skipped — existing design |
-| security-audit | Not asked | Gate 1 threat model, Gate 2 audit | Yes / Already installed / No |
+| ui-ux-pro-max | Not asked | 09-uiux-spec.md, UI phases | Yes / Already installed / No / No — lean mode / Not relevant / Skipped — existing design |
+| security-audit | Not asked | Gate 1 threat model, Gate 2 audit | Yes / Already installed / No / No — lean mode |
 
 ## 2. User verification checklist
 
+Start §2.4, §2.6, §3, §6 and project memory in Stage 1. Leave the change-request table empty until a change is requested. Keep canonical headings, table headers, field labels and status values unchanged. Use YYYY-MM-DD for all approvals. Update §3 to `Approved` when the user verifies an applicable document. Only agent or validator rows may use `Agent-checked` at final preflight.
+
 The user verifies documents in **four ordered stages**. The AI must not fill a later stage's documents until the previous stage is signed off, must never present all 14 documents at once, and must not start coding (Phase 4) or any related stage until all four stages are Approved in the sign-off table (§2.3), every assumption and key decision in §2.4 Decisions to confirm is initialed by the user, and the verification coverage map (§2.6) has no unexplained `Pending` rows required for coding. Gate 1 passes only when the consistency check `G1-12`, the reviewer-owned requirements checklist `G1-13`, and execution readiness `G1-14` are complete and `docs/checklists/pre-execution.md` is confirmed.
 
-Before each stage sign-off, run the clarify pass (`references/clarify.md`) on that stage's documents, the review digest (`scripts/review-digest.sh <project-dir> --stage <N>`), and the deterministic validator (`scripts/validate-docs.sh <project-dir> --stage <N>`); the full consistency check (`references/consistency-check.md`) runs before Stage 4 sign-off and again before coding if documents change. Marker semantics: `[Fill: ...]` is a template placeholder to replace, `[NEEDS CLARIFICATION: <question>]` is a critical unknown that must be answered or waived, and `[ASSUMPTION: <statement>]` is a non-critical default the user must confirm in §2.4 Decisions to confirm. Deterministic scans cover blueprint-managed Markdown only: `docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker `<!-- project-blueprint:scaffold -->`; repo-owned Markdown such as `CHANGELOG.md` and `vendor/` is not scanned. Use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file explicitly.
+Before each stage sign-off, run the clarify pass (`references/clarify.md`) on that stage's documents, the review digest (`bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"`), and the deterministic validator (`bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage "$STAGE"`); the full consistency check (`references/consistency-check.md`) runs before Stage 4 sign-off, before coding, and before Gate 2. Marker semantics: `[Fill: ...]` is a template placeholder to replace, `[NEEDS CLARIFICATION: <question>]` is a critical unknown that must be answered, and `[ASSUMPTION: <statement>]` is a non-critical default the user must confirm in §2.4 Decisions to confirm. Deterministic scans cover blueprint-managed Markdown only: `docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker `<!-- project-blueprint:scaffold -->`; repo-owned Markdown such as `CHANGELOG.md` and `vendor/` is not scanned. Use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file explicitly.
 
 ### 2.1 Staged user verification (blocking before coding)
 
@@ -96,7 +100,7 @@ Fill and present one stage at a time:
 | Stage 4 — Execution pack | 18 | Phase plan (`docs/phases/phase-*.md`) | Phase order, scope, traceable tasks, acceptance criteria, and security checks | |
 | Stage 4 — Execution pack | 19 | `docs/checklists/requirements.md` | Reviewer-owned requirements-quality sign-off (`G1-13`) | |
 
-Stage order is enforced: do not fill any Stage 2–4 document until Stage 1 is Approved; do not fill Stage 3 documents until Stage 2 is Approved; do not create the phase plan or finalize the execution pack (Stage 4) until Stage 3 is Approved. In Lean mode and Custom subset, documents marked `N/A` in the tracker are skipped; the stages and gates still apply to the generated, applicable documents. If a later stage changes an earlier document, update it and re-confirm its sign-off before coding.
+Stage order is enforced: do not fill any Stage 2–4 document until Stage 1 is Approved; do not fill Stage 3 documents until Stage 2 is Approved; do not create the phase plan or finalize the execution pack (Stage 4) until Stage 3 is Approved. Initialize project memory in Stage 1 and complete it in Stage 4. In Lean mode and Custom subset, documents marked `N/A` in the tracker are skipped; the stages and gates still apply to the generated, applicable documents. If a later stage changes an earlier document, update it and re-confirm its sign-off before coding.
 
 ### 2.2 Mandatory before the related stage
 
@@ -107,7 +111,7 @@ Stage order is enforced: do not fill any Stage 2–4 document until Stage 1 is A
 | `10-tdd.md` | Coding / technical phases (re-confirm if changed after Stage 3) | Technical design decisions, algorithms, data structures, and implementation constraints |
 | `11-test-plan.md` | QA / phase testing (re-confirm if changed after Stage 3) | Test expectations, compatibility matrix, and exit criteria |
 | `12-deployment-plan.md` | Deployment (Gate 2; re-confirm if changed after Stage 3) | Release steps, rollback, pre-deploy checklist |
-| `13-operations-runbook.md` | Deployment (Gate 2, with `12-deployment-plan.md`) | Monitoring, alerts, backup/restore operations, rollback, and incident procedures |
+| `13-operations-runbook.md` | Deployment (Gate 2, re-confirm if changed after Stage 3) | Monitoring, alerts, backup/restore operations, rollback, and incident procedures |
 | `docs/checklists/web-launch.md` | Deployment (Gate 2, projects with a web UI) | Mobile, link, 404, contrast, form, privacy, SEO, analytics, and cross-browser checks (`WR-01`) |
 
 ### 2.3 Sign-off
@@ -151,7 +155,7 @@ Stage decisions: `Pending`, `Approved`, `Changes requested`. Document decisions:
 
 ### 2.4 Waivers, resolved clarifications, and decisions to confirm
 
-The user also reviews the reviewer-owned requirements-quality checklist `docs/checklists/requirements.md`. Record every waived item, accepted risk, or resolved critical ambiguity here. A waived `[NEEDS CLARIFICATION]` marker must be rewritten in the document as `[WAIVED: reason — approved by <name> on <date>]`.
+Hard rules, mandatory security controls, required approvals and applicable gate checks cannot be waived. Only residual risks outside those requirements may be accepted by the user in writing with an owner and expiry. Record resolved clarifications and eligible exceptions here. Use the exact CHK ID for each eligible waiver, with `owner NAME` and `expiry YYYY-MM-DD` in Resolution. Resolve critical unknowns before approval.
 
 | ID / Location | Item | Resolution | Approved by | Date |
 |---|---|---|---|---|
@@ -159,7 +163,7 @@ The user also reviews the reviewer-owned requirements-quality checklist `docs/ch
 
 #### Decisions to confirm
 
-List every `[ASSUMPTION: ...]` marker from the documents and every key non-obvious decision (scope, stack, auth, data, integrations, deploy, security, existing-asset handling) here for explicit user confirmation. Run `bash <skill-base-dir>/scripts/review-digest.sh <project-dir> --stage <N>` to print every assumption, open clarification, and unresolved placeholder for the current stage (use `--include` for extra files). The user initials each row; an assumption without initials is not approved and blocks sign-off.
+List every `[ASSUMPTION: ...]` marker from the documents and every key non-obvious decision (scope, stack, auth, data, integrations, deploy, security, existing-asset handling) here for explicit user confirmation. Run `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` to print every assumption, open clarification, and unresolved placeholder for the current stage (use `--include` for extra files). The user initials each row; an assumption without initials is not approved and blocks sign-off.
 
 | ID | Decision / assumption | Source (file §) | User initials | Date |
 |---|---|---|---|---|
@@ -167,18 +171,18 @@ List every `[ASSUMPTION: ...]` marker from the documents and every key non-obvio
 
 ### 2.5 Execution readiness (before Phase 4)
 
-Complete `docs/checklists/pre-execution.md` and confirm it before the first line of code. Record the evidence here (`G1-14`).
+After Stage 4 approval, prepare the PRE checklist and §2.5 evidence for the active phase. Run `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare`. On `PREPARED`, obtain the user's G1-14 confirmation, record PRE sign-off, §2.5 and §2.6, then record Gate 1 as Passed with dated G1-12 report evidence. Require `READY` from `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` before coding.
 
 | Check | Evidence | Confirmed by | Date |
 |---|---|---|---|
-| Pre-execution checklist complete | `docs/checklists/pre-execution.md` | | |
-| Active phase passes Definition of Ready | `docs/phases/phase-01-*.md` | | |
-| Test baseline and rollback defined | Phase file evidence table | | |
-| Memory read and last handoff current | `docs/agents/14-project-memory.md` | | |
+| Pre-execution checklist complete | `docs/checklists/pre-execution.md` | Not yet due | Not yet due |
+| Active phase passes Definition of Ready | `docs/phases/phase-01-*.md` | Not yet due | Not yet due |
+| Test baseline and rollback defined | Phase file evidence table | Not yet due | Not yet due |
+| Memory read and last handoff current | `docs/agents/14-project-memory.md` | Not yet due | Not yet due |
 
 ### 2.6 Verification coverage map
 
-Every generated file, who verifies it, and when. `User` = the user reads and signs off in §2.3; `Agent` = the AI fills and self-checks the file; `Validator` = deterministic checks (`scripts/validate-docs.sh`, `scripts/preflight.sh`) plus the consistency check. Update each row as verification completes. In Lean mode, mark skipped rows `N/A — lean mode`. Before coding, every row must be `Verified`, `Agent-checked`, or `N/A — lean mode` — no unexplained `Pending` rows. Status values: `Pending`, `Verified`, `Agent-checked`, `Changes requested`, `N/A — lean mode`.
+Every generated file, who verifies it, and when. `User` = the user reads and signs off in §2.3; `Agent` = the AI fills and self-checks the file; `Validator` = deterministic checks (`scripts/validate-docs.sh`, `scripts/preflight.sh`) plus the consistency check. Update each row as verification completes. Status values: `Pending`, `Verified`, `Agent-checked`, `Changes requested`, `Not yet due`, `N/A — lean mode`, `N/A — custom subset`, `N/A — no UI`, `N/A — no API`, `N/A — no web UI`. Use `Not yet due` only for rows whose due point is later than the current stage (`docs/checklists/pre-execution.md` until Stage 4 approval; `docs/checklists/web-launch.md` until deployment). Use `N/A — lean mode` or `N/A — custom subset` for skipped 05/06/10 documents and `N/A — lean mode` for omitted Lean agent files. Only `N/A — no UI` for 09 and `N/A — no API` for 08 are valid conditional omissions. Keep both in Full. Before coding, every row due by then must be `Verified`, `Agent-checked`, or a valid `N/A` status — no unexplained `Pending`, `Changes requested`, or expired `Not yet due` rows.
 
 | File | Who verifies | Required before / when | Status |
 |---|---|---|---|
@@ -198,8 +202,8 @@ Every generated file, who verifies it, and when. `User` = the user reads and sig
 | `docs/13-operations-runbook.md` | User | Stage 3 approval | Pending |
 | `docs/14-drp.md` | User | Stage 3 approval | Pending |
 | `docs/checklists/requirements.md` | User | Stage 4 approval | Pending |
-| `docs/checklists/pre-execution.md` | User + Agent | Before coding (G1-14) | Pending |
-| `docs/checklists/web-launch.md` | User + Agent | Before deploy (Gate 2, web UI) | Pending |
+| `docs/checklists/pre-execution.md` | User + Agent | Before coding (G1-14) | Not yet due |
+| `docs/checklists/web-launch.md` | User + Agent | Before deploy (Gate 2, web UI) | Not yet due |
 | `docs/agents/README.md` | Agent | Stage 4 approval | Pending |
 | `docs/agents/00-project-rules.md` | User + Validator | Stage 4 approval | Pending |
 | `docs/agents/01-system-overview.md` | Agent + Validator | Stage 4 approval | Pending |
@@ -247,7 +251,7 @@ Every generated file, who verifies it, and when. `User` = the user reads and sig
 | 13 | Operations Runbook | 13-operations-runbook.md | Draft | | |
 | 14 | Disaster Recovery Plan | 14-drp.md | Draft | | |
 
-Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`. `N/A` in Lean mode marks documents that were not generated; upgrade to the Full blueprint through a `CR-xx` change request when they are needed.
+Status values: `Draft`, `In review`, `Approved`, `Outdated`, `N/A`. `N/A` is allowed only in Lean mode and Custom subset, and only for the optional documents `05-hld.md`, `06-lld.md`, `08-api-spec.md`, `09-uiux-spec.md`, and `10-tdd.md`. Core security and gate evidence documents (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`, `14-drp`) are never `N/A`; in Full blueprint no document is `N/A`. A Custom subset without the minimum core evidence may remain a draft and cannot open coding. Upgrade through an approved `CR-xx` change request when skipped documents are needed.
 
 Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md` (status: `Draft` → `Reviewed`; see §2). Execution-readiness checklist: `docs/checklists/pre-execution.md` (see §2.5). Web launch checklist: `docs/checklists/web-launch.md` (Gate 2 `WR-01`, Gate 3 `PD-09`; mark `N/A` for projects with no web UI).
 
@@ -257,7 +261,7 @@ Reviewer-owned requirements-quality checklist: `docs/checklists/requirements.md`
 |---|---|---|---|---|---|
 | 01 | phases/phase-01-*.md | Not started | | | |
 
-Status values: `Not started`, `In progress`, `Blocked`, `Done`. Phase 01 stays `Not started` until the user sign-off in §2.3 is complete and the pre-execution checklist in §2.5 is confirmed (`G1-14`). Before starting any phase, run the preflight check.
+Status values: `Not started`, `In progress`, `Blocked`, `Done`. Replace each wildcard with the actual filename and match the phase file status. Phase 01 stays `Not started` until the user sign-off in §2.3 is complete and the pre-execution checklist in §2.5 is confirmed (`G1-14`). Before starting any phase, run the preflight check.
 
 ## 5. Security gates
 
@@ -266,6 +270,8 @@ Status values: `Not started`, `In progress`, `Blocked`, `Done`. Phase 01 stays `
 | Gate 1 — Design | Coding starts | Not started | | |
 | Gate 2 — Pre-deploy (incl. web launch `WR-01` when a web UI exists) | Deployment | Not started | | |
 | Gate 3 — Post-deploy (incl. live web re-check `PD-09`) | Done | Not started | | |
+
+Gate status values: `Not started`, `In progress`, `Passed`, `Failed`. Record `Passed` with evidence and date only when every item in the gate passes. Gate 1 is recorded `Passed` after the user confirms `G1-14` in §2.5 and the full consistency check (`G1-12`) passes; the final `preflight.sh` run then confirms readiness. Gate 2 and Gate 3 are verified later and remain `Not started` until then.
 
 ## 6. Decision log (ADR summary)
 
@@ -297,4 +303,4 @@ Agent orchestration documents live in `docs/agents/`. Start with `00-project-rul
 
 | ID | Date | Request | Impact | Decision | Approved by | Applied in |
 |---|---|---|---|---|---|---|
-| CR-01 | [Fill] | [Fill] | [Fill] | [Fill] | [Fill] | [Fill] |
+| | | | | | | |

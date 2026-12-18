@@ -1,19 +1,22 @@
 # {{PROJECT_NAME}}
 
+Set `SKILL_DIR` to the absolute directory containing the loaded Project Blueprint `SKILL.md` and `PROJECT_DIR` to the project root containing `docs/00-index.md`. Resolve `scripts/` and `references/` under the skill, and `docs/` under the project. The scaffold prints both paths. Set `STAGE` to 1–4 and `PHASE` to the actual filename, for example `phase-01-setup.md`.
+
+Before Stage 4 sign-off, before coding, and before Gate 2, run the full validator and digest without `--stage` plus the manual consistency review. Repeat after relevant changes. Resolve all errors and open CRITICAL/HIGH findings.
+
+After Stage 4 approval, prepare the PRE checklist and §2.5 evidence for the active phase. Run `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare`. On `PREPARED`, obtain the user's G1-14 confirmation, record PRE sign-off, §2.5 and §2.6, then record Gate 1 as Passed with dated G1-12 report evidence. Require `READY` from `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` before coding.
+
+Hard rules, mandatory security controls, required approvals and applicable gate checks cannot be waived. Only residual risks outside those requirements may be accepted by the user in writing with an owner and expiry.
+
 [Fill: one-paragraph description of what this project is and who it serves.]
 
 ## Quick start
 
-```sh
-# Install
-[Fill]
-
-# Run development
-[Fill]
-
-# Run tests
-[Fill]
-```
+| Step | Command |
+|---|---|
+| Install | [Fill: installation command] |
+| Run development | [Fill: development command] |
+| Run tests | [Fill: test command] |
 
 ## Documentation
 
@@ -41,11 +44,11 @@ You verify the documents in **four ordered stages** (see `docs/00-index.md` §2.
 | 3 — Quality & delivery | `docs/10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Technical design, test expectations, release/rollback, operations, RTO/RPO, backup and restore procedure |
 | 4 — Execution pack | Core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`), `AGENTS.md`, the phase plan (`docs/phases/phase-*.md`), and `docs/checklists/requirements.md` | Agent rules, workflow, phase order, traceable tasks, acceptance criteria, security checks, and requirements quality (`G1-13`) |
 
-Before implementation phases: `docs/05-hld.md` and `docs/06-lld.md`. Before UI phases: `docs/09-uiux-spec.md` (including existing design sources in §9, if any). Before QA: `docs/11-test-plan.md`. Before deploy: `docs/12-deployment-plan.md` and `docs/13-operations-runbook.md`, plus the web launch checklist `docs/checklists/web-launch.md` for projects with a web UI (it covers real-phone mobile checks, links, 404, contrast, forms, privacy policy, titles/meta/OG/favicon, robots.txt/sitemap, analytics, and cross-browser testing). Re-confirm any of these if changed after their stage.
+Follow §2.2 of `docs/00-index.md`. Re-confirm changed documents in §2.3 before their related work. Check `05-hld.md` and `06-lld.md` before implementation, `09-uiux-spec.md` before UI work, `10-tdd.md` before technical coding, `11-test-plan.md` before QA, and `12-deployment-plan.md` and `13-operations-runbook.md` before Gate 2. Confirm `docs/checklists/web-launch.md` at Gate 2 for web UIs. Skip only valid `N/A` rows.
 
-The verification coverage map in `docs/00-index.md` §2.6 lists every generated file and who verifies it (user, agent, or validator). Every `[ASSUMPTION]` and key decision is listed in §2.4 Decisions to confirm and must be initialed by you; run `scripts/review-digest.sh <project-dir> --stage <N>` from the skill to print all markers for the current stage before sign-off.
+The verification coverage map in `docs/00-index.md` §2.6 lists every generated file and who verifies it (user, agent, or validator). Every `[ASSUMPTION]` and key decision is listed in §2.4 Decisions to confirm and must be initialed by you; run `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` from the skill to print all markers for the current stage before sign-off.
 
-Before each stage sign-off, clarify must resolve critical markers and the scoped validator must pass (`scripts/validate-docs.sh <project-dir> --stage <N>`; no unresolved placeholders or errors). Before Stage 4 approval, the full consistency check must have zero open CRITICAL/HIGH findings, and you review the requirements-quality checklist `docs/checklists/requirements.md`. Record approvals in `docs/00-index.md` §2.3 and decisions/waivers in §2.4. Deterministic scans cover blueprint-managed Markdown (`docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker), so repo-owned files such as `CHANGELOG.md` and `vendor/` are not flagged; use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file explicitly.
+Before each stage sign-off, clarify must resolve critical markers and the scoped validator must pass (`bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage "$STAGE"`; no unresolved placeholders or errors). Before Stage 4 approval, the full consistency check must have zero open CRITICAL/HIGH findings, and you review the requirements-quality checklist `docs/checklists/requirements.md`. Record approvals in `docs/00-index.md` §2.3 and decisions/waivers in §2.4. Deterministic scans cover blueprint-managed Markdown (`docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker), so repo-owned files such as `CHANGELOG.md` and `vendor/` are not flagged; use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file explicitly.
 
 Before the first line of code, the agent completes `docs/checklists/pre-execution.md` with evidence, you confirm execution readiness (`docs/00-index.md` §2.5, `G1-14`), and `scripts/preflight.sh` passes. Scope boundaries in `docs/00-index.md` §1.1 define what agents may touch; out-of-scope work needs a `CR-xx` change request approved by you.
 

@@ -1,5 +1,13 @@
 # 15 — Workflow
 
+Set `SKILL_DIR` to the absolute directory containing the loaded Project Blueprint `SKILL.md` and `PROJECT_DIR` to the project root containing `docs/00-index.md`. Resolve `scripts/` and `references/` under the skill, and `docs/` under the project. The scaffold prints both paths. Set `STAGE` to 1–4 and `PHASE` to the actual filename, for example `phase-01-setup.md`.
+
+Before Stage 4 sign-off, before coding, and before Gate 2, run the full validator and digest without `--stage` plus the manual consistency review. Repeat after relevant changes. Resolve all errors and open CRITICAL/HIGH findings.
+
+After Stage 4 approval, prepare the PRE checklist and §2.5 evidence for the active phase. Run `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare`. On `PREPARED`, obtain the user's G1-14 confirmation, record PRE sign-off, §2.5 and §2.6, then record Gate 1 as Passed with dated G1-12 report evidence. Require `READY` from `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` before coding.
+
+Hard rules, mandatory security controls, required approvals and applicable gate checks cannot be waived. Only residual risks outside those requirements may be accepted by the user in writing with an owner and expiry.
+
 | Field | Value |
 |---|---|
 | Project | {{PROJECT_NAME}} |
@@ -23,10 +31,11 @@ flowchart TD
     U3 --> E[Stage 4: phase plan + agent pack]
     E --> C4[Full consistency check]
     C4 --> U4[Stage 4 sign-off]
-    U4 --> U5[Preflight + G1-14]
-    U5 --> F[Gate 1 - design]
-    F --> G[Phase loop]
-    G --> H[Gate 2 - pre-deploy]
+    U4 --> Prep[Full consistency and prepare PRE]
+    Prep --> User[Confirm G1-14 and record Gate 1]
+    User --> U5[Final preflight READY]
+    U5 --> G[Phase loop]
+    G --> H[Full consistency and Gate 2 - pre-deploy]
     H --> I[Deploy]
     I --> J[Gate 3 - post-deploy]
     J --> K[Operations + memory]
@@ -41,7 +50,8 @@ flowchart LR
     B --> C{Design change?}
     C -- Yes --> D[Architect updates design]
     C -- No --> E[Backend / Frontend implement tests first]
-    D --> E
+    D --> Recheck[Re-confirm changed design and rerun checks]
+    Recheck --> E
     E --> F[QA tests]
     F --> G[Security review]
     G --> G2[Converge check]
@@ -71,11 +81,11 @@ The user verifies documents in **four ordered stages** recorded in `docs/00-inde
 | Stage 3 — Quality & delivery | `10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Creating the phase plan and execution pack (Stage 4) |
 | Stage 4 — Execution pack | `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`, `AGENTS.md`, the phase plan (`docs/phases/phase-*.md`), and the reviewer checklist `docs/checklists/requirements.md` | Coding (Phase 4), after execution readiness |
 
-Before each stage sign-off, run clarify and the scoped deterministic checks (`validate-docs.sh <project-dir> --stage <N>` and `review-digest.sh <project-dir> --stage <N>`): no unresolved placeholder or error may remain in the stage's documents, and critical `[NEEDS CLARIFICATION]` markers must be resolved or waived. Deterministic scans cover blueprint-managed Markdown only (`docs/` plus scaffold-marked root `README.md`/`AGENTS.md`); use `.blueprintignore` or `--exclude` for legacy Markdown under `docs/`, and `--include` to scan an extra file.
+Before each stage sign-off, run clarify and the scoped deterministic checks (`bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage "$STAGE"` and `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"`): no unresolved placeholder or error may remain in the stage's documents, and critical `[NEEDS CLARIFICATION]` markers must be resolved or waived. Deterministic scans cover blueprint-managed Markdown only (`docs/` plus scaffold-marked root `README.md`/`AGENTS.md`); use `.blueprintignore` or `--exclude` for legacy Markdown under `docs/`, and `--include` to scan an extra file.
 
 Before Stage 4 approval, run the full consistency check (`validate-docs.sh` and `review-digest.sh` without `--stage`): no `ERROR` and zero open CRITICAL/HIGH findings. Record each stage and document decision in `docs/00-index.md` §2.3, waivers and resolved clarifications in §2.4, and initial every `[ASSUMPTION]` and key decision in §2.4 Decisions to confirm. If changes are requested, update that stage's documents, re-run clarify and the relevant checks, re-confirm, and update the sign-off rows.
 
-Before the related stage (re-confirm if changed after its stage): `05-hld.md` and `06-lld.md` before implementation phases; `09-uiux-spec.md` before UI phases; `11-test-plan.md` before QA; `12-deployment-plan.md` and `13-operations-runbook.md` before deployment / Gate 2; `docs/checklists/web-launch.md` before deployment for projects with a web UI (`N/A — no web UI` otherwise).
+Follow §2.2 of `docs/00-index.md`. Re-confirm changed documents in §2.3 before their related work. Check `05-hld.md` and `06-lld.md` before implementation, `09-uiux-spec.md` before UI work, `10-tdd.md` before technical coding, `11-test-plan.md` before QA, and `12-deployment-plan.md` and `13-operations-runbook.md` before Gate 2. Confirm `docs/checklists/web-launch.md` at Gate 2 for web UIs. Skip only valid `N/A` rows.
 
 Do not start Phase 4 until all four stages are Approved in §2.3, every `[ASSUMPTION]`/key decision in §2.4 is initialed, the §2.6 verification coverage map has no unexplained `Pending` rows, the consistency check is clean, `docs/checklists/pre-execution.md` is complete and confirmed (§2.5, `G1-14`), and Gate 1 passes.
 
@@ -107,7 +117,7 @@ Stop and ask the user when:
 - [ ] Tests pass
 - [ ] Security checks pass
 - [ ] For web UIs: touched pages pass web launch checks (`docs/checklists/web-launch.md`) with evidence, or `N/A — no web UI` is recorded
-- [ ] Converge check verdict is `Converged` (gaps fixed or explicitly accepted in writing)
+- [ ] Converge check verdict is `Converged` (all mandatory gaps fixed)
 - [ ] Evidence recorded
 - [ ] Memory updated with a current session handoff (`SH-xx`)
 - [ ] Tracker and memory updated

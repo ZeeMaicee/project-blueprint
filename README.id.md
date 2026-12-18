@@ -29,10 +29,10 @@ Discovery Round 0 menanyakan `How much documentation should this project get?` (
 | Mode | Yang didapat | Discovery | Security gate & verifikasi user |
 |---|---|---|---|
 | **Full blueprint** (Recommended, default) | 14 dokumen proyek + index, agent pack 21 dokumen + index, 3 checklist | Semua round (1A–5D + 6) | Wajib |
-| **Lean mode** | Dokumen inti + index: `00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`*, `09-uiux-spec`*, `11-test-plan`, `12-deployment-plan`, `14-drp`; agent pack inti (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`). Dokumen yang dilewati (`05-hld`, `06-lld`, `10-tdd`, `13-operations-runbook`) ditandai `N/A` di `00-index.md`. | Round inti saja; Round 4 dan 5A–5B dilewati dan dicatat dengan default: tanpa skill opsional, solo, monorepo, dev + production, simple recreate | Wajib |
-| **Custom subset** | Hanya dokumen yang dipilih user; sisanya ditandai `N/A` | Sesuai kebutuhan | Wajib — dokumen terkait keamanan dan gate butuh waiver eksplisit di `00-index.md` §2.4 |
+| **Lean mode** | Dokumen inti + index: `00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`*, `09-uiux-spec`*, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`, `14-drp`; agent pack inti (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`). Dokumen yang dilewati (`05-hld`, `06-lld`, `10-tdd`) ditandai `N/A` di `00-index.md`. | Round inti saja; Round 4 dan 5A–5B dilewati dan dicatat dengan default: tanpa skill opsional, solo, monorepo, dev + production, simple recreate | Wajib |
+| **Custom subset** | Mulai dari Full dan pilih `Custom subset`. Hanya 05, 06, 10, 08 (tanpa API) dan 09 (tanpa UI) yang boleh `N/A` | Sesuai kebutuhan | Wajib di semua mode. Tanpa bukti inti, hasil tetap draf |
 
-\* `08-api-spec` dan `09-uiux-spec` ditandai `N/A` kalau proyek tidak punya API/UI. Untuk proyek yang jelas kecil atau solo, Round 0 memindahkan `Lean mode` ke urutan pertama dan menandainya `(Recommended)` supaya dokumen yang dihasilkan realistis dibaca habis; selain itu `Full blueprint` tetap direkomendasikan. Lean mode bersifat deterministik: `scripts/scaffold.sh <dir> "<Nama>" --mode lean` menghasilkan set lean, dan `validate-docs.sh` membaca `Project mode` dari `00-index.md` sehingga hanya mewajibkan dokumen yang dihasilkan mode tersebut. Upgrade dari Lean ke Full nanti berupa change request `CR-xx` yang menambahkan dokumen yang dilewati.
+\* Dalam Lean atau Custom, tandai 08 sebagai `N/A` bila tidak ada API dan 09 bila tidak ada UI. Perbarui §2.3, §2.6 dan §3 bersamaan. Full tetap menyertakan keduanya dengan keterangan bila tidak berlaku. Untuk proyek yang jelas kecil atau solo, Round 0 memindahkan `Lean mode` ke urutan pertama dan menandainya `(Recommended)` supaya dokumen yang dihasilkan realistis dibaca habis; selain itu `Full blueprint` tetap direkomendasikan. Lean mode bersifat deterministik: `scripts/scaffold.sh <dir> "<Nama>" --mode lean` menghasilkan set lean, dan `validate-docs.sh` membaca `Project mode` dari `00-index.md` sehingga hanya mewajibkan dokumen yang dihasilkan mode tersebut. Upgrade dari Lean ke Full nanti berupa change request `CR-xx` yang menambahkan dokumen yang dilewati.
 
 ## Bahasa
 
@@ -107,7 +107,7 @@ Dihasilkan ke `docs/agents/` bersama dokumen proyek. Pack ini menjaga vibe codin
 Pemeriksaan ini berjalan sebelum tiap sign-off tahap, sebelum kode ditulis, dan sebelum sebuah fase dinyatakan selesai:
 
 - **Scope guard** — `references/scope-guard.md` mendefinisikan scope skill sendiri, kontrak scope untuk agent di `docs/00-index.md` §1.1 (path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui), sinyal scope creep, dan protokol change request `CR-xx`.
-- **Disiplin marker** — `[Fill: ...]` adalah placeholder yang harus diganti, `[NEEDS CLARIFICATION: <question>]` menandai hal kritikal yang tidak boleh ditebak AI, `[ASSUMPTION: <statement>]` menandai default non-kritikal. Item yang di-waive ditulis ulang sebagai `[WAIVED: ...]` dan dicatat di `docs/00-index.md` §2.4. Setiap `[ASSUMPTION]` dan keputusan kunci dicantumkan di §2.4 **Decisions to confirm** dan diparaf user; asumsi tanpa paraf memblokir sign-off.
+- **Disiplin marker** — `[Fill: ...]` adalah placeholder yang harus diganti, `[NEEDS CLARIFICATION: <question>]` menandai hal kritikal yang tidak boleh ditebak AI, `[ASSUMPTION: <statement>]` menandai default non-kritikal. Hanya pengecualian nonwajib dengan penanggung jawab dan tanggal kedaluwarsa yang boleh ditulis sebagai `[WAIVED: ...]` dan dicatat di `docs/00-index.md` §2.4. Setiap `[ASSUMPTION]` dan keputusan kunci dicantumkan di §2.4 **Decisions to confirm** dan diparaf user; asumsi tanpa paraf memblokir sign-off.
 - **Review digest** — `scripts/review-digest.sh <project-dir> [--stage <1-4>]` mencetak semua `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, dan placeholder tersisa pada tahap berjalan supaya tidak ada yang ditebak diam-diam sebelum sign-off. Pakai `--include` untuk file atau direktori tambahan, `--exclude` untuk pola glob, dan `.blueprintignore` untuk pengecualian permanen.
 - **Cakupan scan** — scan deterministik hanya mencakup Markdown milik blueprint: `docs/` (tanpa `docs/design/*` dan direktori vendor/build) plus `README.md` dan `AGENTS.md` root selama membawa `<!-- project-blueprint:scaffold -->`. Markdown milik repo seperti `CHANGELOG.md`, `vendor/`, dan file root lama tidak dipindai; tambahkan `.blueprintignore` atau `--exclude` untuk file lama di `docs/`, atau `--include` untuk memindai file ekstra secara sengaja.
 - **Clarify** — berjalan pada dokumen tiap tahap dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan (dalam batch maksimal 3 pertanyaan), lalu menulis jawabannya kembali ke dokumen.
@@ -116,22 +116,29 @@ Pemeriksaan ini berjalan sebelum tiap sign-off tahap, sebelum kode ditulis, dan 
 - **Converge** — sebelum fase dinyatakan Done (dan sekali lagi sebelum Gate 2), membandingkan kode, test, dan dokumen dengan intent fase lalu menambahkan gap sebagai task `CT-xx`. Task lama tidak pernah ditulis ulang.
 - **Project memory** — `references/memory-protocol.md` mengatur cara agent membaca memory di awal sesi, menulis keputusan/pelajaran/handoff, menjaga entri terhubung bukti, memadatkan/mengarsipkan entri lama, dan mengaudit memory sebelum Gate 2 (`VR-12`).
 
+Jalankan pemeriksaan penuh sebelum persetujuan Stage 4, sebelum coding, dan sebelum Gate 2. Ulangi setelah perubahan. Hanya Markdown tambahan yang boleh dikecualikan. Pertahankan heading, nama kolom, label, ID, dan status standar saat menerjemahkan isi. Round 4 selalu memerlukan persetujuan eksplisit terpisah untuk tiap integrasi. Jawaban `default` tidak memberi izin. Di Lean, catat `No — lean mode` untuk keduanya.
+
+Gunakan `SKILL_DIR` dan `PROJECT_DIR` dari output scaffold. Sesuaikan nama fase dengan file sebenarnya.
+
 ```sh
 # Cek deterministik dokumen pada proyek hasil generate
-bash scripts/validate-docs.sh /path/to/project
+bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR"
 
 # Cek ter-scope sebelum sign-off Stage 1
-bash scripts/validate-docs.sh /path/to/project --stage 1
-bash scripts/review-digest.sh /path/to/project --stage 1
+bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage 1
+bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage 1
 
 # Cetak semua [ASSUMPTION], klarifikasi terbuka, dan placeholder tersisa
-bash scripts/review-digest.sh /path/to/project
+bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR"
 
 # Pindai file tambahan atau lewati Markdown lama di docs/
-bash scripts/review-digest.sh /path/to/project --include notes/legacy.md --exclude "docs/legacy/*"
+bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --include notes/legacy.md --exclude "docs/legacy/*"
 
 # Cek kesiapan eksekusi sebelum Phase 4
-bash scripts/preflight.sh /path/to/project
+PHASE=phase-01-setup.md
+bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare
+# Setelah PREPARED, catat konfirmasi G1-14, §2.5, §2.6 dan Gate 1 beserta bukti G1-12.
+bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"
 ```
 
 Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md), dan [`references/checklists/web-launch.md`](references/checklists/web-launch.md).
@@ -155,6 +162,7 @@ Sebelum tahap terkait (konfirmasi ulang kalau berubah setelah tahapnya):
 |---|---|
 | Sebelum fase implementasi | `05-hld.md`, `06-lld.md` |
 | Sebelum fase UI | `09-uiux-spec.md` (termasuk sumber desain yang sudah ada di §9) |
+| Sebelum coding teknis | `10-tdd.md` |
 | Sebelum QA | `11-test-plan.md` |
 | Sebelum deploy (Gate 2) | `12-deployment-plan.md`, `13-operations-runbook.md`, dan, untuk proyek dengan UI web, `docs/checklists/web-launch.md` (`WR-01`) |
 
@@ -165,7 +173,7 @@ Gate 1 memeriksa sign-off bertahap (`G1-11`), consistency check (`G1-12`), check
 ## Scope guard dan project memory
 
 - **Scope guard** (`references/scope-guard.md`): kontrak untuk agent di `docs/00-index.md` §1.1 memuat in/out scope, non-goal, path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui, dan batas data. Pekerjaan di luar scope menghentikan fase dan menjadi change request `CR-xx` yang butuh persetujuan user sebelum dokumen, file fase, dan memory diperbarui.
-- **Kesiapan eksekusi** (`references/checklists/pre-execution.md`): 20 item milik agent yang dikonfirmasi user, mencakup scope, dokumen/gate, kesiapan fase, environment/secret, serta bukti/kondisi berhenti — checklist yang menjadi syarat `G1-14`.
+- **Kesiapan eksekusi** (`references/checklists/pre-execution.md`): 28 item milik agent yang dikonfirmasi user, mencakup scope, dokumen/gate, kesiapan fase, environment/secret, serta bukti/kondisi berhenti — checklist yang menjadi syarat `G1-14`.
 - **Kesiapan web launch** (`references/checklists/web-launch.md`): 20 item berbasis bukti (`WL-01`–`WL-20`) mencakup UX di HP asli, tujuan halaman/CTA spesifik, penempatan kontak, tautan berfungsi, halaman 404 membantu, kontras, social proof asli, formulir dan pesan konfirmasi, halaman kebijakan privasi, judul/meta description/Open Graph/favicon/alt text, `robots.txt`/noindex, submit sitemap, event analytics, serta uji lintas perangkat/browser — gate kondisional di balik `WR-01` (Gate 2) dan `PD-09` (Gate 3).
 - **Project memory** (`references/memory-protocol.md`): `docs/agents/14-project-memory.md` berlapis: invariant, ADR, pelajaran, glossary, constraint/asumsi dengan kedaluwarsa, pertanyaan/risiko terbuka, known issues, handoff sesi, catatan environment, arsip, dan health check. Append-only, terhubung bukti, tanpa secret atau PII.
 
@@ -200,7 +208,7 @@ Discovery dan clarify memakai tool pertanyaan terstruktur yang disediakan harnes
 | Claude Code | `AskUserQuestion` | `multiSelect` |
 | Codex CLI / IDE | `request_user_input` | — (checklist teks; tool bisa dibatasi mode plan) |
 | Cursor | `AskQuestion` | `allow_multiple` / `allowMultiple` |
-| GitHub Copilot (VS Code) | `askQuestions` / `ask_user` | `multiSelect` |
+| GitHub Copilot (VS Code) | `askQuestions` / `vscode_askQuestions` | `multiSelect` |
 | Gemini CLI | `ask_user` | `multiSelect` |
 | Antigravity | `ask_question` | `is_multi_select` |
 | Cline / Roo / Kilo | `ask_followup_question` | — (satu pertanyaan per call) |
@@ -247,7 +255,7 @@ Salin folder ini ke direktori skill harness (harness apa pun yang mendukung `SKI
 
 | Harness | Direktori skill global |
 |---|---|
-| Codex | `~/.codex/skills/` |
+| Codex | `~/.agents/skills/` |
 | Cursor | `~/.cursor/skills/` atau `~/.agents/skills/` |
 | GitHub Copilot | `~/.copilot/skills/` atau `~/.agents/skills/` |
 | Gemini CLI | `~/.gemini/skills/` atau `~/.agents/skills/` |
@@ -267,11 +275,11 @@ Panggil skill dengan bahasa natural, misalnya:
 - "Pecah development jadi fase dan mulai fase 1."
 - "Verifikasi kesiapan deploy aplikasi ini."
 
-Atau jalankan scaffold manual:
+Untuk menjalankan scaffold secara manual, arahkan `SKILL_DIR` ke folder yang berisi `SKILL.md` dan `PROJECT_DIR` ke lokasi proyek. Pilih satu mode.
 
 ```sh
-bash scripts/scaffold.sh /path/to/project "Nama Proyek"
-bash scripts/scaffold.sh /path/to/project "Nama Proyek" --mode lean
+bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "Nama Proyek" --mode full
+# Untuk Lean, gunakan --mode lean sejak awal.
 ```
 
 ## Struktur repo
@@ -291,7 +299,9 @@ project-blueprint/
 │       └── pages.yml
 ├── scripts/
 │   ├── lib/
-│   │   └── BlueprintScan.pm
+│   │   ├── BlueprintScan.pm
+│   │   ├── scan_docs.pl
+│   │   └── preflight_checks.pl
 │   ├── scaffold.sh
 │   ├── validate-docs.sh
 │   ├── review-digest.sh
@@ -305,6 +315,7 @@ project-blueprint/
 │   └── llms.txt
 ├── tests/
 │   ├── smoke.sh
+│   ├── regression.pl
 │   ├── check-question-bank.pl
 │   └── check-site.pl
 └── references/
@@ -341,10 +352,8 @@ project-blueprint/
 
 ```sh
 # Cek sintaks
-bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/review-digest.sh scripts/preflight.sh tests/smoke.sh
-perl -c scripts/lib/BlueprintScan.pm
-perl -c tests/check-question-bank.pl
-perl -c tests/check-site.pl
+for file in scripts/*.sh tests/*.sh; do bash -n "$file" || exit 1; done
+for file in scripts/lib/*.pm scripts/lib/*.pl tests/*.pl; do perl -Iscripts/lib -c "$file" || exit 1; done
 
 # Smoke test (scaffold + validator + review digest + preflight + bank soal + landing site, butuh bash, perl, git)
 bash tests/smoke.sh

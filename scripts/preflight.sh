@@ -3,72 +3,103 @@
 # Project Blueprint — deterministic execution-readiness preflight
 #
 # Usage:
-#   preflight.sh <project-dir> [--phase <file>] [--quiet]
+#   preflight.sh <project-dir> [--phase <file>] [--prepare] [--quiet]
 #
 # Exit codes:
-#   0  ready for Phase 4 (warnings allowed)
+#   0  ready for Phase 4 (final), or preparation checks pass with --prepare
 #   1  not ready (errors found)
-#   2  usage error or missing prerequisite
+#   2  usage error or missing prerequisite (including a missing validator)
 #
-# This script checks only deterministic facts. It never replaces the user's
-# sign-off or the agent's judgement.
+# The final run is the blocking check before the first line of code. It
+# verifies the staged sign-off records, required answers, execution
+# readiness, coverage map, and Gate 1 evidence. --prepare runs the same
+# deterministic checks before the user is asked to confirm G1-14 and before
+# Gate 1 is recorded Passed; only the not-yet-due user confirmation fields
+# (§2.5, pre-execution User row, and Gate 1 status) may still be pending.
 #
-# Deterministic checks:
-#   - required readiness files exist
-#   - validate-docs.sh reports no ERROR
-#   - docs/00-index.md has the scope contract (§1.1) and execution-readiness
-#     record (§2.5, G1-14)
-#   - docs/checklists/pre-execution.md has no unchecked item and is signed off
-#   - the active phase file has scope sections, traceable tasks, acceptance
-#     criteria, security checks, and an evidence table
-#   - docs/agents/14-project-memory.md has a session handoff and a health check
-#
-# Manual, non-deterministic checks live in references/checklists/pre-execution.md.
+# This script checks deterministic records only. It never replaces the user's
+# sign-off or the agent's substantive review.
 
 set -euo pipefail
 
 ERRORS=0
 WARNINGS=0
 QUIET=0
+PREPARE=0
 PHASE_ARG=""
 
 usage() {
   cat <<'EOF'
-Usage: preflight.sh <project-dir> [--phase <file>] [--quiet]
+Usage: preflight.sh <project-dir> [--phase <file>] [--prepare] [--quiet]
 
 Checks that a generated project is ready for Phase 4 (first line of code).
-Exit code 0 = ready, 1 = errors found, 2 = usage error.
+Exit code 0 = ready (or prepared with --prepare), 1 = errors found, 2 = usage
+error or missing prerequisite.
 
 Options:
-  --phase <file>  Phase file to check, relative to the project or docs/phases.
-                  Defaults to the only phase file, or the one marked In progress.
-  --quiet         Print only errors and warnings.
+  --phase <file>  Canonical phase file inside the project: either
+                  docs/phases/phase-NN-slug.md or its file name phase-NN-slug.md.
+                  Defaults to the only phase file, or the unique one marked
+                  In progress. Its file and status must agree with index §4.
+  --prepare       Preparation run after Stage 4 approval: everything is checked
+                  except the final user confirmation fields (§2.5, the User
+                  (confirmed) row in the pre-execution checklist) and Gate 1
+                  being Passed with G1-12 evidence.
+  --quiet         Suppress ok lines; print errors, warnings, and the result.
+
+Final readiness requires: validator passes; all four stage approvals and all
+applicable document sign-offs are Approved/Verified with approver and date;
+§2.4 decisions are initialed and dated; §2.6 coverage has no Pending due rows;
+the pre-execution checklist (all 28 PRE items) and reviewer checklist are
+checked and signed; §2.5 and Gate 1 are confirmed with evidence; and the active
+phase is valid, not Blocked/Done, with complete traceable tasks.
 EOF
 }
 
-case "${1:-}" in
-  -h|--help|"")
+if [[ $# -lt 1 ]]; then
+  usage
+  exit 0
+fi
+
+case "$1" in
+  -h|--help)
     usage
     exit 0
     ;;
 esac
 
 TARGET="$1"
-shift || true
+shift
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --phase)
-      [[ $# -ge 2 ]] || {
-        echo "error: --phase requires a file" >&2
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "error: --phase requires a non-empty canonical phase file (docs/phases/phase-*.md)" >&2
         exit 2
-      }
+      fi
       PHASE_ARG="$2"
       shift 2
+      ;;
+    --phase=*)
+      PHASE_ARG="${1#*=}"
+      if [[ -z "$PHASE_ARG" ]]; then
+        echo "error: --phase requires a non-empty canonical phase file (docs/phases/phase-*.md)" >&2
+        exit 2
+      fi
+      shift
+      ;;
+    --prepare)
+      PREPARE=1
+      shift
       ;;
     --quiet)
       QUIET=1
       shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
       ;;
     *)
       echo "error: unknown option: $1" >&2
@@ -78,15 +109,26 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-if [[ ! -d "$TARGET" ]]; then
+if [[ ! -d "$TARGET" || "$TARGET" =~ [[:cntrl:]] ]]; then
   echo "error: project directory not found: $TARGET" >&2
   exit 2
 fi
 
-TARGET="$(cd "$TARGET" && pwd)"
-DOCS="$TARGET/docs"
+TARGET="$(cd -- "$TARGET" && pwd -P)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ ! -f "$SCRIPT_DIR/validate-docs.sh" ]]; then
+  echo "error: required validator not found next to preflight.sh: $SCRIPT_DIR/validate-docs.sh" >&2
+  exit 2
+fi
+if [[ ! -f "$SCRIPT_DIR/lib/preflight_checks.pl" ]]; then
+  echo "error: required helper not found: $SCRIPT_DIR/lib/preflight_checks.pl" >&2
+  exit 2
+fi
+command -v perl >/dev/null 2>&1 || {
+  echo "error: perl is required" >&2
+  exit 2
+}
 
 error() {
   ERRORS=$((ERRORS + 1))
@@ -104,187 +146,62 @@ ok() {
   fi
 }
 
-require_file() {
-  local rel="$1"
-  if [[ -f "$TARGET/$rel" ]]; then
-    ok "exists: $rel"
-  else
-    error "missing required file: $rel"
+# Resolve the active phase strictly inside $TARGET/docs/phases. Never consult
+# the current working directory and never follow a symlink.
+PHASE_REL=""
+PHASE_DIR="$TARGET/docs/phases"
+if [[ -n "$PHASE_ARG" ]]; then
+  case "$PHASE_ARG" in
+    *[[:cntrl:]]*|*\\*)
+      echo "error: --phase contains unsupported characters: $PHASE_ARG" >&2
+      exit 2
+      ;;
+  esac
+  if [[ "$PHASE_ARG" == /* || "$PHASE_ARG" == "~"* ]]; then
+    echo "error: --phase must be project-relative inside docs/phases: $PHASE_ARG" >&2
+    exit 2
   fi
-}
-
-echo "== Readiness files =="
-
-require_file "docs/00-index.md"
-require_file "docs/checklists/pre-execution.md"
-require_file "docs/agents/14-project-memory.md"
-require_file "docs/agents/00-project-rules.md"
+  phase_base="$PHASE_ARG"
+  case "$PHASE_ARG" in
+    */*)
+      if [[ "$PHASE_ARG" == docs/phases/* ]]; then
+        phase_base="${PHASE_ARG#docs/phases/}"
+      else
+        echo "error: --phase must be docs/phases/phase-*.md or phase-*.md: $PHASE_ARG" >&2
+        exit 2
+      fi
+      ;;
+  esac
+  if [[ -z "$phase_base" || "$phase_base" == */* || "$phase_base" == . || "$phase_base" == .. || ! "$phase_base" =~ ^phase-[0-9]{2,}-.+\.md$ ]]; then
+    echo "error: --phase must name a canonical phase-*.md file in docs/phases: $PHASE_ARG" >&2
+    exit 2
+  fi
+  if [[ -L "$TARGET/docs" || -L "$PHASE_DIR" || -L "$PHASE_DIR/$phase_base" || ! -f "$PHASE_DIR/$phase_base" ]]; then
+    echo "error: phase file is not a regular file directly under docs/phases/: $PHASE_ARG" >&2
+    exit 2
+  fi
+  PHASE_REL="docs/phases/$phase_base"
+fi
 
 echo "== Document validation =="
-
-if [[ -x "$SCRIPT_DIR/validate-docs.sh" || -f "$SCRIPT_DIR/validate-docs.sh" ]]; then
-  if validation="$(bash "$SCRIPT_DIR/validate-docs.sh" "$TARGET" --quiet 2>&1)"; then
-    ok "validate-docs.sh reports no errors"
-  else
-    error "validate-docs.sh failed:"
-    printf '%s\n' "$validation" | sed 's/^/       /'
-  fi
-else
-  warn "validate-docs.sh not found next to preflight.sh; skipped"
-fi
-
-echo "== Scope contract =="
-
-INDEX="$DOCS/00-index.md"
-if [[ -f "$INDEX" ]]; then
-  if grep -qE '^#{2,3} 1\.1 Scope boundaries' "$INDEX"; then
-    ok "00-index has the scope contract (§1.1)"
-  else
-    error "00-index is missing §1.1 Scope boundaries"
-  fi
-
-  for needle in "Allowed paths" "Read-only areas" "Forbidden actions" "Approved dependencies/services"; do
-    if grep -qF -- "$needle" "$INDEX"; then
-      ok "scope contract covers: $needle"
-    else
-      error "scope contract is missing: $needle"
-    fi
-  done
-
-  if grep -qE '^#{2,3} 2\.5 Execution readiness' "$INDEX"; then
-    ok "00-index has the execution-readiness record (§2.5)"
-  else
-    error "00-index is missing §2.5 Execution readiness"
-  fi
-
-  if grep -qF "G1-14" "$INDEX"; then
-    ok "G1-14 is recorded in 00-index"
-  else
-    error "G1-14 is not recorded in 00-index"
-  fi
-fi
-
-echo "== Pre-execution checklist =="
-
-CHECKLIST="$DOCS/checklists/pre-execution.md"
-if [[ -f "$CHECKLIST" ]]; then
-  if grep -qF "G1-14" "$CHECKLIST"; then
-    ok "checklist is linked to G1-14"
-  else
-    error "checklist does not mention G1-14"
-  fi
-
-  unchecked="$(grep -cE '^[[:space:]]*- \[ \]' "$CHECKLIST" || true)"
-  if [[ "${unchecked:-0}" -eq 0 ]]; then
-    ok "no unchecked checklist items"
-  else
-    error "$unchecked unchecked pre-execution item(s) remain"
-  fi
-
-  if grep -qE '^\|[[:space:]]*User \(confirmed\)' "$CHECKLIST"; then
-    ok "checklist has a user sign-off row"
-  else
-    error "checklist is missing the 'User (confirmed)' sign-off row"
-  fi
-fi
-
-echo "== Active phase =="
-
-PHASE=""
-if [[ -n "$PHASE_ARG" ]]; then
-  if [[ -f "$PHASE_ARG" ]]; then
-    PHASE="$PHASE_ARG"
-  elif [[ -f "$DOCS/phases/$PHASE_ARG" ]]; then
-    PHASE="$DOCS/phases/$PHASE_ARG"
-  elif [[ -f "$TARGET/$PHASE_ARG" ]]; then
-    PHASE="$TARGET/$PHASE_ARG"
-  else
-    error "phase file not found: $PHASE_ARG"
-  fi
-else
-  shopt -s nullglob
-  phase_files=("$DOCS"/phases/phase-*.md)
-  shopt -u nullglob
-
-  if [[ ${#phase_files[@]} -eq 1 ]]; then
-    PHASE="${phase_files[0]}"
-  elif [[ ${#phase_files[@]} -gt 1 ]]; then
-    in_progress=()
-    for f in "${phase_files[@]}"; do
-      if grep -qE '^\|[[:space:]]*Status[[:space:]]*\|[[:space:]]*In progress[[:space:]]*\|' "$f"; then
-        in_progress+=("$f")
-      fi
-    done
-    if [[ ${#in_progress[@]} -eq 1 ]]; then
-      PHASE="${in_progress[0]}"
-    elif [[ ${#in_progress[@]} -eq 0 ]]; then
-      error "no phase marked 'In progress'; pass --phase <file>"
-    else
-      error "multiple phases marked 'In progress'; pass --phase <file>"
-    fi
-  else
-    error "no phase file found in docs/phases/"
-  fi
-fi
-
-if [[ -n "$PHASE" ]]; then
-  rel="${PHASE#"$TARGET"/}"
-  ok "active phase: $rel"
-
-  for section in "## Scope" "## Tasks" "## Acceptance criteria" "## Security checks" "## Verification evidence"; do
-    if grep -qF -- "$section" "$PHASE"; then
-      ok "phase has '$section'"
-    else
-      error "phase is missing '$section'"
-    fi
-  done
-
-  if grep -qE '^- \[[ x]\] T-[0-9]+' "$PHASE"; then
-    ok "phase has traceable tasks (T-xxx)"
-  else
-    error "phase has no traceable tasks (T-xxx)"
-  fi
-
-  if grep -qE '\[(BR|FR|NFR|AC|SC)-[0-9]+\]' "$PHASE"; then
-    ok "phase tasks carry requirement trace tags"
-  else
-    error "phase tasks have no requirement trace tags"
-  fi
-
-  if grep -qE '^\|[[:space:]]*Status[[:space:]]*\|[[:space:]]*Done[[:space:]]*\|' "$PHASE"; then
-    warn "active phase is already marked Done"
-  fi
-fi
-
-echo "== Project memory =="
-
-MEMORY="$DOCS/agents/14-project-memory.md"
-if [[ -f "$MEMORY" ]]; then
-  if grep -qF "## 9. Session handoff log" "$MEMORY"; then
-    ok "memory has a session handoff log"
-  else
-    error "memory is missing the session handoff log"
-  fi
-
-  if grep -qE '^\|[[:space:]]*SH-[0-9]+' "$MEMORY"; then
-    ok "memory has at least one session handoff (SH-xxx)"
-  else
-    error "memory has no session handoff row (SH-xxx)"
-  fi
-
-  if grep -qF "## 12. Memory health check" "$MEMORY"; then
-    ok "memory has a health check section"
-  else
-    error "memory is missing the memory health check"
-  fi
-fi
-
-echo
-echo "Summary: $ERRORS error(s), $WARNINGS warning(s)"
-
-if [[ "$ERRORS" -gt 0 ]]; then
+V_RC=0
+V_OUT="$(bash "$SCRIPT_DIR/validate-docs.sh" "$TARGET" --quiet 2>&1)" || V_RC=$?
+while IFS= read -r line; do
+  case "$line" in
+    WARN:*) warn "validate-docs: ${line#WARN:  }" ;;
+    ERROR:*) error "validate-docs: ${line#ERROR: }" ;;
+  esac
+done <<< "$V_OUT"
+if [[ "$V_RC" -eq 1 ]]; then
+  if [[ "$ERRORS" -eq 0 ]]; then printf '%s\n' "$V_OUT" >&2; fi
   echo "Result: NOT READY"
   exit 1
+elif [[ "$V_RC" -ne 0 ]]; then
+  printf 'error: validate-docs.sh could not run (exit %s)\n%s\n' "$V_RC" "$V_OUT" >&2
+  exit 2
 fi
+ok "validate-docs.sh reports no errors"
 
-echo "Result: READY (manual user sign-off still required)"
+echo "== Readiness records =="
+exec perl -I"$SCRIPT_DIR/lib" "$SCRIPT_DIR/lib/preflight_checks.pl" \
+  "$TARGET" "$PHASE_REL" "$PREPARE" "$QUIET" "$WARNINGS"

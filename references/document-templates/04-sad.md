@@ -11,7 +11,7 @@
 | Last updated | {{DATE}} |
 | Related | SRS, HLD, LLD, DDD, DRP |
 
-> **User verification required (Stage 2 — Requirements & architecture).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before any Stage 3 document is filled; re-confirm it before its related stage (§2.2) if changed.
+> **User verification required (Stage 2 — Requirements & architecture).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before any Stage 3 document is filled; if it changes after sign-off, update it and re-confirm its sign-off in §2.3 before coding.
 
 ## 1. Architecture drivers
 
@@ -84,8 +84,8 @@ flowchart TB
 | Topic | Design |
 |---|---|
 | User auth | [Fill: provider, sessions, tokens] |
-| MFA | Required for privileged roles; [Fill method] |
-| Roles / RBAC | [Fill roles and permissions] |
+| MFA | Required for privileged roles; [Fill: MFA method] |
+| Roles / RBAC | [Fill: roles and permissions] |
 | Service accounts | [Fill: list, scope, rotation] |
 | Break-glass | [Fill: procedure, who, logging] |
 
@@ -152,9 +152,7 @@ Access separation: production credentials cannot delete or disable backups; back
 
 ## 12. Approval
 
-| Role | Name | Date | Decision |
-|---|---|---|---|
-| Architect | [Fill] | [Fill] | [Fill] |
+Reviewer role: Architect. Record the actual decision, name and date in `docs/00-index.md` §2.3 after user review. Leave the decision pending until then.
 
 ## Completion checklist
 

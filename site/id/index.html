@@ -113,7 +113,7 @@
           "name": "Apakah ada mode lean untuk proyek kecil?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint, Lean mode, atau Custom subset. Untuk proyek kecil atau solo, Round 0 merekomendasikan Lean mode supaya dokumen yang dihasilkan realistis dibaca habis. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh <dir> \"Nama\" --mode lean."
+            "text": "Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint, Lean mode, atau Custom subset. Untuk proyek kecil atau solo, Round 0 merekomendasikan Lean mode supaya dokumen yang dihasilkan realistis dibaca habis. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld dan 10-tdd (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh <dir> \"Nama\" --mode lean."
           }
         },
         {
@@ -153,7 +153,7 @@
           "name": "Bisakah melewati pertanyaan atau memakai rekomendasi default?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak."
+            "text": "Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Round 4 memerlukan izin eksplisit untuk setiap integrasi. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak."
           }
         },
         {
@@ -367,7 +367,7 @@
         <div class="extras-grid">
         <article class="extras-card">
           <h3>3 checklist berbasis bukti</h3>
-          <p>Kualitas requirement (milik reviewer), kesiapan eksekusi (20 item, <code>G1-14</code>), dan kesiapan web launch (<code>WL-01</code>–<code>WL-20</code> di balik <code>WR-01</code> dan <code>PD-09</code>).</p>
+          <p>Kualitas requirement (milik reviewer), kesiapan eksekusi (28 item, <code>G1-14</code>), dan kesiapan web launch (<code>WL-01</code>–<code>WL-20</code> di balik <code>WR-01</code> dan <code>PD-09</code>).</p>
         </article>
         <article class="extras-card">
           <h3>Kontrak scope &amp; change request</h3>
@@ -403,7 +403,7 @@
         </article>
         <article class="quality-card">
           <h3>Cek deterministik</h3>
-          <p><code>validate-docs.sh</code> memeriksa file wajib, placeholder tersisa, code fence, jangkar Mermaid dan hard rule wajib, kontrak scope, checklist, handoff memory, link relatif, dan kebersihan <code>.env</code>, dengan <code>--stage &lt;N&gt;</code> membatasi cek ke tahap sign-off berjalan. <code>review-digest.sh</code> mencetak semua asumsi, klarifikasi terbuka, dan placeholder tahap itu. <code>preflight.sh</code> memblokir Fase 4 sampai proyek siap eksekusi.</p>
+          <p><code>validate-docs.sh</code> memeriksa file wajib, placeholder tersisa, code fence, jangkar Mermaid dan hard rule wajib, kontrak scope, checklist, handoff memory, link relatif, dan kebersihan <code>.env</code>, dengan <code>--stage &lt;N&gt;</code> membatasi cek ke tahap sign-off berjalan. <code>review-digest.sh</code> mencetak semua asumsi, klarifikasi terbuka, dan placeholder tahap itu. <code>preflight.sh</code> memblokir Fase 4 sampai proyek siap eksekusi. Setelah Stage 4 disetujui, jalankan <code>preflight.sh --prepare</code>. Catat konfirmasi G1-14 dari user, lalu pastikan hasil akhir <code>READY</code> sebelum coding.</p>
         </article>
         <article class="quality-card">
           <h3>Cakupan scan aman brownfield</h3>
@@ -491,7 +491,7 @@
             <h3>Harness lain</h3>
             <p>Salin folder ini ke direktori skills harness — semua harness yang mendukung <code>SKILL.md</code> dengan YAML frontmatter.</p>
             <ul class="harness-list">
-          <li><strong>Codex</strong> <code>~/.codex/skills/</code></li>
+          <li><strong>Codex</strong> <code>~/.agents/skills/</code></li>
           <li><strong>Cursor</strong> <code>~/.cursor/skills/</code> atau <code>~/.agents/skills/</code></li>
           <li><strong>GitHub Copilot</strong> <code>~/.copilot/skills/</code> atau <code>~/.agents/skills/</code></li>
           <li><strong>Gemini CLI</strong> <code>~/.gemini/skills/</code> atau <code>~/.agents/skills/</code></li>
@@ -508,7 +508,7 @@
           <li>Pecah development jadi fase dan mulai fase 1.</li>
           <li>Verifikasi kesiapan deploy aplikasi ini.</li>
           </ul>
-          <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Kalau desain visual atau brand sudah ada, <code>ui-ux-pro-max</code> dilewati secara default supaya desain yang ada tetap jadi sumber kebenaran. Di round discovery mana pun, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya.</p>
+          <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Kalau desain visual atau brand sudah ada, <code>ui-ux-pro-max</code> dilewati secara default supaya desain yang ada tetap jadi sumber kebenaran. Di luar Round 4, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya.</p>
         </div>
       </div>
     </section>
@@ -539,7 +539,7 @@
         </details>
         <details>
           <summary>Apakah ada mode lean untuk proyek kecil?</summary>
-          <p>Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint, Lean mode, atau Custom subset. Untuk proyek kecil atau solo, Round 0 merekomendasikan Lean mode supaya dokumen yang dihasilkan realistis dibaca habis. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh &lt;dir&gt; &quot;Nama&quot; --mode lean.</p>
+          <p>Ada. Round 0 menanyakan seberapa banyak dokumentasi yang dibutuhkan proyek: Full blueprint, Lean mode, atau Custom subset. Untuk proyek kecil atau solo, Round 0 merekomendasikan Lean mode supaya dokumen yang dihasilkan realistis dibaca habis. Lean mode mempertahankan dokumen inti, agent pack inti, tiga checklist, verifikasi user, dan semua security gate, sambil melewati 05-hld, 06-lld dan 10-tdd (plus round integrasi opsional dan tim/release yang dicatat dengan default). Jalankan langsung dengan scripts/scaffold.sh &lt;dir&gt; &quot;Nama&quot; --mode lean.</p>
         </details>
         <details>
           <summary>Apakah semua file yang dihasilkan dibaca dan diverifikasi user?</summary>
@@ -559,7 +559,7 @@
         </details>
         <details>
           <summary>Bisakah melewati pertanyaan atau memakai rekomendasi default?</summary>
-          <p>Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak.</p>
+          <p>Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Round 4 memerlukan izin eksplisit untuk setiap integrasi. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak.</p>
         </details>
         <details>
           <summary>Apakah ini menangani compliance data pribadi, kartu pembayaran, atau data kesehatan?</summary>

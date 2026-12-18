@@ -2,13 +2,13 @@
 
 | Field | Value |
 |---|---|
-| Release / phase | [Fill: phase-NN or release] |
-| Prepared by | [Fill: agent/role] |
-| Date | [Fill: YYYY-MM-DD] |
-| User confirmation | [Fill: name + date] |
+| Release / phase | Not yet due |
+| Prepared by | Not yet due |
+| Date | Not yet due |
+| User confirmation | Not yet due |
 | Gate | WR-01 |
 
-> **Conditional, evidence-based gate.** Complete this checklist for any browser-accessible UI before deployment (Gate 2, item `WR-01`), and re-verify the live items after deploy (Gate 3, `PD-09`). Mark `[x]` only when the evidence exists. Mark `N/A` with a one-line reason only when an item truly does not apply to the project scope. The user confirms waivers in `docs/00-index.md` §2.4; the AI must never confirm or waive on the user's behalf. A failing applicable item blocks deployment.
+> **Conditional, evidence-based gate.** Complete this checklist for any browser-accessible UI before deployment (Gate 2, item `WR-01`), and re-verify the live items after deploy (Gate 3, `PD-09`). Mark `[x]` only when the evidence exists. Mark `N/A` with a one-line reason only when an item truly does not apply to the project scope. Only the user can accept residual risks in `docs/00-index.md` §2.4 with an owner and expiry. Mandatory checks cannot be waived. A failing applicable item blocks deployment.
 
 ## Applicability
 
@@ -16,9 +16,9 @@ Fill this table first, then use the **Applies to** column to decide which items 
 
 | Question | Answer |
 |---|---|
-| Does the project have a browser-accessible UI? | [Fill: Yes / No] |
-| Is it public-facing (visitors outside the team)? | [Fill: Yes / No] |
-| Should public pages be indexed by search engines? | [Fill: Yes / No / Mixed] |
+| Does the project have a browser-accessible UI? | Not yet due |
+| Is it public-facing (visitors outside the team)? | Not yet due |
+| Should public pages be indexed by search engines? | Not yet due |
 
 Applies-to key:
 
@@ -91,7 +91,7 @@ Record one row per item. Link screenshots, logs, URLs, or device notes — not j
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
-| Agent (prepared) | [Fill] | [Fill] | Prepared |
-| User (confirmed) | [Fill] | [Fill] | [Fill: Confirmed / Changes requested / N/A] |
+| Agent (prepared) | Not yet due | Not yet due | Prepared |
+| User (confirmed) | Not yet due | Not yet due | Not yet due |
 
 Record the gate result (`WR-01`) and the evidence summary in `docs/12-deployment-plan.md` §10. After deploy, re-check the live items (at least WL-12–WL-19) and record the result for Gate 3 (`PD-09`).

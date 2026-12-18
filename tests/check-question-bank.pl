@@ -9,12 +9,15 @@
 # Usage: perl tests/check-question-bank.pl references/discovery.md
 
 use strict;
+use utf8;
+use open qw(:std :encoding(UTF-8));
 use warnings;
 
 my $file = shift @ARGV or die "usage: $0 <discovery.md>\n";
 open my $fh, '<', $file or die "cannot open $file: $!\n";
 
-my @errors;
+my (@errors, %headers, %rounds, %ids);
+my $deploy_target = 0;
 
 my $round         = '';
 my $round_line    = 0;
@@ -37,6 +40,11 @@ sub finalize_question {
             . length($q_header) . " chars (max 12)";
     }
 
+    if (defined $q_header && $headers{lc $q_header}++) {
+        push @errors, "$file:$q_line: duplicate header '$q_header'";
+    }
+    my ($id) = $q_title =~ /^(Q\d+\.\d+)/;
+    push @errors, "$file:$q_line: invalid or duplicate question ID" unless $id && !$ids{$id}++;
     if (!defined $q_question) {
         push @errors, "$file:$q_line: $q_title: missing '- question:'";
     } elsif ($q_question !~ /\?$/) {
@@ -52,9 +60,18 @@ sub finalize_question {
         push @errors, "$file:$q_line: $q_title: $count options (max $max$kind)";
     }
 
+    my $i = 0;
     for my $opt (@q_options) {
         my ($line, $label, $desc) = @$opt;
 
+        if ($label =~ /\(Recommended\)/i) {
+            push @errors, "$file:$line: recommendation must be first and unique" if $i || $label !~ / \(Recommended\)$/;
+            push @errors, "$file:$line: no recommendation allowed for $id"
+                if $id && $id =~ /^Q(?:1\.[4678]|2\.[23]|4\.\d+)$/;
+        }
+        $i++;
+        push @errors, "$file:$line: add a gloss to '$label'"
+            if $label =~ /^(?:Vue \/ Nuxt \/ SvelteKit|Blue-green \/ canary)$/;
         if ($label =~ /^(other|select all.*)$/i) {
             push @errors, "$file:$line: $q_title: never hardcode '$label' as an option";
         }
@@ -63,7 +80,7 @@ sub finalize_question {
         if ($base =~ /[A-Z]/ && $base !~ /[a-z]/) {
             push @errors, "$file:$line: $q_title: label '$label' is a bare acronym; add a plain-language gloss";
         }
-        my @words = grep { /[A-Za-z0-9]/ } split /\s+/, $base;
+        my @words = grep { /[\p{L}\p{N}]/ } split /\s+/, $base;
         if (@words < 1 || @words > 5) {
             push @errors, "$file:$line: $q_title: label '$label' has "
                 . scalar(@words) . " words (allowed 1-5, excluding '(Recommended)')";
@@ -108,6 +125,8 @@ while (my $line = <$fh>) {
         finalize_round();
         my $heading = $1;
         if ($heading =~ /^Round\b/) {
+            my ($code) = $heading =~ /^Round\s+(\w+)/;
+            push @errors, "$file:$line_no: duplicate round $code" if defined $code && $rounds{$code}++;
             $round      = $heading;
             $round_line = $line_no;
         }
@@ -123,6 +142,7 @@ while (my $line = <$fh>) {
         next;
     }
 
+    $deploy_target = 1 if $round =~ /^Round 6\b/ && $line =~ /^\d+\..*deployment target.*provider.*region.*\?$/i;
     next unless $q_line;
 
     if ($line =~ /^- header:\s*`([^`]+)`\s*$/) {
@@ -138,6 +158,13 @@ while (my $line = <$fh>) {
 
 finalize_round();
 close $fh;
+for my $code (qw(0 1A 1B 1C 2A 2B 3A 3B 3C 4 5A 5B 5C 5D 6)) {
+    push @errors, "$file: missing round $code" unless $rounds{$code};
+}
+for my $id (qw(Q0.1 Q1.4 Q1.6 Q1.7 Q1.8 Q2.2 Q2.3 Q4.1 Q4.2)) {
+    push @errors, "$file: missing question $id" unless $ids{$id};
+}
+push @errors, "$file: missing explicit deployment target" unless $deploy_target;
 
 if (@errors) {
     print STDERR "$_\n" for @errors;

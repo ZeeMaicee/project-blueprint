@@ -16,6 +16,29 @@ my $REPO = 'https://github.com/ZeeMaicee/project-blueprint';
 my @errors;
 sub err { push @errors, $_[0] }
 
+sub visible_text {
+    my ($s) = @_;
+    utf8::decode($s) or die "invalid UTF-8";
+    $s =~ s/<[^>]*>//g;
+    $s =~ s/&lt;/</g;
+    $s =~ s/&gt;/>/g;
+    $s =~ s/&quot;/"/g;
+    $s =~ s/&#(?:39|x27);/'/g;
+    $s =~ s/&amp;/&/g;
+    $s =~ s/\s+/ /g;
+    $s =~ s/^\s+|\s+$//g;
+    return $s;
+}
+
+sub check_alternates {
+    my ($label, $markup) = @_;
+    for my $hl (qw(en id x-default)) {
+        my $expected = $BASE . ($hl eq 'id' ? 'id/' : '');
+        my @links = $markup =~ /<[\w:]+ rel="alternate" hreflang="\Q$hl\E" href="([^"]+)"/g;
+        err("$label: incorrect hreflang=$hl alternate") unless @links == 1 && $links[0] eq $expected;
+    }
+}
+
 sub slurp {
     my ($path) = @_;
     open my $fh, '<:raw', $path or do { err("cannot read $path: $!"); return '' };
@@ -55,9 +78,7 @@ for my $page (@pages) {
     err("$label: missing meta description") unless $html =~ /<meta name="description" content="([^"]{70,180})">/;
     err("$label: canonical URL mismatch") unless $html =~ /<link rel="canonical" href="\Q$page->{canonical}\E">/;
 
-    for my $hl (qw(en id x-default)) {
-        err("$label: missing hreflang=$hl alternate") unless $html =~ /<link rel="alternate" hreflang="\Q$hl\E" href="https:\/\/zeemaicee\.github\.io\/project-blueprint\/(?:id\/)?">/;
-    }
+    check_alternates($label, $html);
 
     err("$label: missing Open Graph URL") unless $html =~ /<meta property="og:url" content="\Q$page->{canonical}\E">/;
     err("$label: missing Open Graph image") unless $html =~ /<meta property="og:image" content="\Q${BASE}assets\/og.png\E">/;
@@ -83,6 +104,10 @@ for my $page (@pages) {
     my @blocks = $html =~ m{<script type="application/ld\+json">(.*?)</script>}sg;
     err("$label: expected one JSON-LD block, found " . scalar(@blocks)) unless @blocks == 1;
 
+    my @visible;
+    while ($html =~ m{<details>\s*<summary>(.*?)</summary>(.*?)</details>}sg) {
+        push @visible, [visible_text($1), visible_text($2)];
+    }
     my $faq_count = 0;
     if (@blocks) {
         my $data = eval { decode_json($blocks[0]) };
@@ -106,7 +131,11 @@ for my $page (@pages) {
                 my $entities = $faq->{mainEntity} // [];
                 $faq_count = scalar(@$entities);
                 err("$label: FAQPage needs at least 5 questions") unless $faq_count >= 5;
-                for my $q (@$entities) {
+                for my $i (0 .. $#$entities) {
+                    my $q = $entities->[$i];
+                    err("$label: FAQ content mismatch at item ".($i+1))
+                        unless $visible[$i] && ($q->{name} // '') eq $visible[$i][0]
+                            && ($q->{acceptedAnswer}{text} // '') eq $visible[$i][1];
                     err("$label: FAQ question missing name") unless ($q->{name} // '') ne '';
                     err("$label: FAQ answer missing text") unless (($q->{acceptedAnswer}{text} // '') ne '');
                 }
@@ -133,9 +162,9 @@ if (-f "$dir/sitemap.xml") {
     err("sitemap.xml: expected 2 URLs, found " . scalar(@locs)) unless @locs == 2;
     err("sitemap.xml: missing English URL") unless grep { $_ eq $BASE } @locs;
     err("sitemap.xml: missing Indonesian URL") unless grep { $_ eq "${BASE}id/" } @locs;
-    err("sitemap.xml: missing hreflang=en") unless $sitemap =~ /hreflang="en"/;
-    err("sitemap.xml: missing hreflang=id") unless $sitemap =~ /hreflang="id"/;
-    err("sitemap.xml: missing hreflang=x-default") unless $sitemap =~ /hreflang="x-default"/;
+    my @entries = $sitemap =~ m{<url>(.*?)</url>}sg;
+    err("sitemap.xml: expected two entries") unless @entries == 2;
+    check_alternates('sitemap.xml', $_) for @entries;
     err("sitemap.xml: missing lastmod") unless $sitemap =~ /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/;
 }
 

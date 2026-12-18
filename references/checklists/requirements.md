@@ -14,8 +14,8 @@
 ## How to use
 
 1. Read the referenced documents.
-2. For each item, mark `[x]` if satisfied; leave `[ ]` if not, and write the finding in the Notes section.
-3. Any unchecked item must be fixed or explicitly waived in `docs/00-index.md` §2.4 before Stage 4 approval and coding starts (Phase 4). The user reviews this checklist in Stage 4 after Stages 1–3 are Approved.
+2. Mark `[x]` after checking each item. If it is inapplicable, verify the scope and record the reason in Notes before checking it. Leave failing items unchecked.
+3. CHK-004–006, CHK-012–015, CHK-031–033, CHK-040–045, CHK-050–053 and all mandatory controls cannot be waived. Any other unchecked item must be fixed or explicitly waived in `docs/00-index.md` §2.4 before Stage 4 approval and coding starts (Phase 4). The user reviews this checklist in Stage 4 after Stages 1–3 are Approved.
 
 ## A. Completeness
 

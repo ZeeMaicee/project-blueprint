@@ -88,9 +88,7 @@ Priority values: `Must`, `Should`, `Could`, `Won't` (MoSCoW).
 
 ## 12. Approval
 
-| Role | Name | Date | Signature/decision |
-|---|---|---|---|
-| Sponsor | [Fill] | [Fill] | [Fill] |
+Reviewer role: Sponsor. Record the actual decision, name and date in `docs/00-index.md` §2.3 after user review. Leave the decision pending until then.
 
 ## Completion checklist
 

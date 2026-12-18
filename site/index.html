@@ -113,7 +113,7 @@
           "name": "Is there a lean mode for small projects?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Round 0 asks how much documentation the project needs: Full blueprint, Lean mode, or Custom subset. For small or solo projects, Round 0 recommends Lean mode so the generated documents are realistically read in full. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh <dir> \"Name\" --mode lean."
+            "text": "Yes. Round 0 asks how much documentation the project needs: Full blueprint, Lean mode, or Custom subset. For small or solo projects, Round 0 recommends Lean mode so the generated documents are realistically read in full. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld and 10-tdd (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh <dir> \"Name\" --mode lean."
           }
         },
         {
@@ -153,7 +153,7 @@
           "name": "Can I skip questions or use recommended defaults?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed."
+            "text": "Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Round 4 requires explicit permission for each integration. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed."
           }
         },
         {
@@ -367,7 +367,7 @@
         <div class="extras-grid">
         <article class="extras-card">
           <h3>3 evidence-based checklists</h3>
-          <p>Requirements quality (reviewer-owned), pre-execution readiness (20 checks, <code>G1-14</code>), and web launch readiness (<code>WL-01</code>–<code>WL-20</code> behind <code>WR-01</code> and <code>PD-09</code>).</p>
+          <p>Requirements quality (reviewer-owned), pre-execution readiness (28 checks, <code>G1-14</code>), and web launch readiness (<code>WL-01</code>–<code>WL-20</code> behind <code>WR-01</code> and <code>PD-09</code>).</p>
         </article>
         <article class="extras-card">
           <h3>Scope contract &amp; change requests</h3>
@@ -403,7 +403,7 @@
         </article>
         <article class="quality-card">
           <h3>Deterministic checks</h3>
-          <p><code>validate-docs.sh</code> checks required files, unresolved placeholders, code fences, required Mermaid and hard-rule anchors, scope contract, checklists, memory handoff, relative links, and <code>.env</code> hygiene, with <code>--stage &lt;N&gt;</code> scoping checks to the current sign-off stage. <code>review-digest.sh</code> prints every assumption, open clarification, and placeholder for that stage. <code>preflight.sh</code> blocks Phase 4 until execution-ready.</p>
+          <p><code>validate-docs.sh</code> checks required files, unresolved placeholders, code fences, required Mermaid and hard-rule anchors, scope contract, checklists, memory handoff, relative links, and <code>.env</code> hygiene, with <code>--stage &lt;N&gt;</code> scoping checks to the current sign-off stage. <code>review-digest.sh</code> prints every assumption, open clarification, and placeholder for that stage. <code>preflight.sh</code> blocks Phase 4 until execution-ready. After Stage 4 approval, run <code>preflight.sh --prepare</code>. Record the user’s G1-14 confirmation and require a final <code>READY</code> before coding.</p>
         </article>
         <article class="quality-card">
           <h3>Brownfield-safe scan scope</h3>
@@ -491,7 +491,7 @@
             <h3>Other harnesses</h3>
             <p>Copy this folder into the harness skills directory — any harness that supports <code>SKILL.md</code> with YAML frontmatter.</p>
             <ul class="harness-list">
-          <li><strong>Codex</strong> <code>~/.codex/skills/</code></li>
+          <li><strong>Codex</strong> <code>~/.agents/skills/</code></li>
           <li><strong>Cursor</strong> <code>~/.cursor/skills/</code> or <code>~/.agents/skills/</code></li>
           <li><strong>GitHub Copilot</strong> <code>~/.copilot/skills/</code> or <code>~/.agents/skills/</code></li>
           <li><strong>Gemini CLI</strong> <code>~/.gemini/skills/</code> or <code>~/.agents/skills/</code></li>
@@ -508,7 +508,7 @@
           <li>Break development into phases and start phase 1.</li>
           <li>Verify deploy readiness for this app.</li>
           </ul>
-          <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. When you already have a visual design or brand, <code>ui-ux-pro-max</code> is skipped by default so the existing design stays the source of truth. In any discovery round, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds.</p>
+          <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. When you already have a visual design or brand, <code>ui-ux-pro-max</code> is skipped by default so the existing design stays the source of truth. Outside Round 4, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds.</p>
         </div>
       </div>
     </section>
@@ -539,7 +539,7 @@
         </details>
         <details>
           <summary>Is there a lean mode for small projects?</summary>
-          <p>Yes. Round 0 asks how much documentation the project needs: Full blueprint, Lean mode, or Custom subset. For small or solo projects, Round 0 recommends Lean mode so the generated documents are realistically read in full. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld, 10-tdd, and 13-operations-runbook (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh &lt;dir&gt; &quot;Name&quot; --mode lean.</p>
+          <p>Yes. Round 0 asks how much documentation the project needs: Full blueprint, Lean mode, or Custom subset. For small or solo projects, Round 0 recommends Lean mode so the generated documents are realistically read in full. Lean mode keeps the core documents, core agent pack, three checklists, user verification, and every security gate, while skipping 05-hld, 06-lld and 10-tdd (plus optional integration and team/release rounds, recorded with defaults). Start it directly with scripts/scaffold.sh &lt;dir&gt; &quot;Name&quot; --mode lean.</p>
         </details>
         <details>
           <summary>Is every generated file read and verified by the user?</summary>
@@ -559,7 +559,7 @@
         </details>
         <details>
           <summary>Can I skip questions or use recommended defaults?</summary>
-          <p>Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed.</p>
+          <p>Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Round 4 requires explicit permission for each integration. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed.</p>
         </details>
         <details>
           <summary>Does it handle privacy, payment, or health data compliance?</summary>

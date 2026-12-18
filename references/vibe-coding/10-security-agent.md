@@ -34,8 +34,8 @@ Owns security verification for design, code, and releases. Can block a phase or 
 - [ ] Rate limiting / WAF on public endpoints
 - [ ] Audit logging enabled
 - [ ] Backups encrypted, offsite, immutable copy, restore drill 0 errors
-- [ ] Dependency audit clean or accepted
-- [ ] Critical/high findings fixed or accepted with owner + expiry
+- [ ] Dependency audit has no critical/high findings
+- [ ] Critical/high findings fixed
 
 ## 4. Using the security-audit skill
 
@@ -46,11 +46,11 @@ If `security-audit` is enabled:
 3. Attach the report path to the Gate 2 evidence table.
 4. Follow its approval, cost, and sandbox rules.
 
-If it cannot run, say so and fall back to this checklist.
+If it cannot run, VR-09 blocks deployment until the user explicitly disables the integration in §1.3 and §2.4 and all built-in checks pass.
 
 ## 5. Rules
 
 - Any critical/high finding blocks deployment.
-- Accepted risk needs an owner, reason, and expiry date.
+- Only residual risks outside mandatory controls may be accepted in writing with an owner, reason and expiry date.
 - Never mark a gate as passed without evidence.
 - Never test production systems or real user data.

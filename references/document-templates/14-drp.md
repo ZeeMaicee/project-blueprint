@@ -11,7 +11,7 @@
 | Last updated | {{DATE}} |
 | Related | SAD, Runbook, Deployment Plan |
 
-> **User verification required (Stage 3 — Quality & delivery).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before the phase plan is created; re-confirm it before its related stage (§2.2) if changed.
+> **User verification required (Stage 3 — Quality & delivery).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before the phase plan is created; if it changes after sign-off, update it and re-confirm its sign-off in §2.3 before coding.
 
 ## 1. Purpose and scope
 
@@ -91,10 +91,10 @@ Access separation:
 
 | Date | Test type | Result | Errors | Duration | Evidence |
 |---|---|---|---|---|---|
-| {{DATE}} | Tabletop | [Fill] | — | — | [Fill] |
-| [Fill] | Restore drill | [Fill] | Must be 0 | [Fill] | [Fill] |
+| [Fill: planned date] | Tabletop | Not yet due | — | — | Not yet due |
+| [Fill: planned date] | Restore drill | Not yet due | Not yet due | Not yet due | Not yet due |
 
-A backup is only valid when a restore drill passes with 0 errors.
+During Stage 3 record the planned dates. Replace pending results with real measurements and evidence before Gate 2. A backup is only valid when a restore drill passes with 0 errors.
 
 ## 10. Recovery validation checklist
 
@@ -117,9 +117,7 @@ A backup is only valid when a restore drill passes with 0 errors.
 
 ## 12. Approval
 
-| Role | Name | Date | Decision |
-|---|---|---|---|
-| Recovery owner | [Fill] | [Fill] | [Fill] |
+Reviewer role: Recovery owner. Record the actual decision, name and date in `docs/00-index.md` §2.3 after user review. Leave the decision pending until then.
 
 ## Completion checklist
 

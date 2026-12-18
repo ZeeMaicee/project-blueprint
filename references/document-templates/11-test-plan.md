@@ -128,11 +128,11 @@ Test on real devices and real browsers, not only a desktop simulator or one brow
 | TC-W09 | WL-16 | Inspect informative and decorative images | Functional alt text for products/diagrams/portfolio; empty alt for decorative; no `IMG_001`-style alt | Should | Not run |
 | TC-W10 | WL-17–WL-18 | Fetch `robots.txt`, inspect meta robots, list sitemap URLs and Search Console status | Staging `noindex`; production important pages indexable; sitemap only indexable URLs and submitted | Must | Not run |
 | TC-W11 | WL-19 | Verify analytics before launch and events on production after deploy | Analytics receives traffic; traffic source, exit pages, and CTA/form events visible; consent matches privacy policy | Must | Not run |
-| TC-W12 | WL-20 | Run the compatibility matrix above | Pass on Chrome, Safari, Firefox, Edge and real devices, or issues logged and explicitly accepted | Must | Not run |
+| TC-W12 | WL-20 | Run the compatibility matrix above | Pass on Chrome, Safari, Firefox, Edge and real devices, with evidence for each applicable environment | Must | Not run |
 
 ### 9.3 Evidence
 
-Record for each test: device/browser + version, screenshot or URL/log, date, and the matching `WL-xx` row in `docs/checklists/web-launch.md`. Any failed applicable item is a defect; blockers must be fixed or explicitly accepted before Gate 2 (`WR-01`). Summarize final results in `docs/12-deployment-plan.md` §10.
+Record for each test: device/browser + version, screenshot or URL/log, date, and the matching `WL-xx` row in `docs/checklists/web-launch.md`. Any failed applicable item is a defect; blockers must be fixed before Gate 2 (`WR-01`). Summarize final results in `docs/12-deployment-plan.md` §10.
 
 ## 10. Defect management
 
@@ -151,9 +151,7 @@ Record for each test: device/browser + version, screenshot or URL/log, date, and
 
 ## 12. Approval
 
-| Role | Name | Date | Decision |
-|---|---|---|---|
-| QA lead | [Fill] | [Fill] | [Fill] |
+Reviewer role: QA lead. Record the actual decision, name and date in `docs/00-index.md` §2.3 after user review. Leave the decision pending until then.
 
 ## Completion checklist
 

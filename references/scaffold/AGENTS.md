@@ -1,5 +1,13 @@
 # AGENTS.md — {{PROJECT_NAME}}
 
+Set `SKILL_DIR` to the absolute directory containing the loaded Project Blueprint `SKILL.md` and `PROJECT_DIR` to the project root containing `docs/00-index.md`. Resolve `scripts/` and `references/` under the skill, and `docs/` under the project. The scaffold prints both paths. Set `STAGE` to 1–4 and `PHASE` to the actual filename, for example `phase-01-setup.md`.
+
+Before Stage 4 sign-off, before coding, and before Gate 2, run the full validator and digest without `--stage` plus the manual consistency review. Repeat after relevant changes. Resolve all errors and open CRITICAL/HIGH findings.
+
+After Stage 4 approval, prepare the PRE checklist and §2.5 evidence for the active phase. Run `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare`. On `PREPARED`, obtain the user's G1-14 confirmation, record PRE sign-off, §2.5 and §2.6, then record Gate 1 as Passed with dated G1-12 report evidence. Require `READY` from `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` before coding.
+
+Hard rules, mandatory security controls, required approvals and applicable gate checks cannot be waived. Only residual risks outside those requirements may be accepted by the user in writing with an owner and expiry.
+
 Instructions for AI coding agents working on this repository. Read this first.
 
 ## Project overview
@@ -8,11 +16,11 @@ Instructions for AI coding agents working on this repository. Read this first.
 
 ## Source of truth
 
-All planning and design documents live in `docs/`. Read them in order before coding:
+All planning and design documents live in `docs/`. Read applicable files in order before coding. Skip only valid N/A entries in §3.
 
 1. `docs/00-index.md` — brief, scope boundaries (§1.1), trackers, gates
 2. `docs/agents/14-project-memory.md` — last handoff, open questions, relevant ADRs
-3. `docs/01-brd.md` → `docs/14-drp.md` — full documentation suite
+3. `docs/01-brd.md` → `docs/14-drp.md` — documents required by the selected mode
 4. `docs/agents/00-project-rules.md` — rules for every agent
 5. `docs/agents/15-workflow.md` — the execution loop and gates
 6. `docs/agents/20-roadmap.md` — milestones and phase mapping
@@ -42,7 +50,7 @@ No Phase 4 work starts until all four staged sign-offs in `docs/00-index.md` §2
 1. `docs/checklists/pre-execution.md` is complete with evidence and confirmed by the user (`docs/00-index.md` §2.5, `G1-14`).
 2. The verification coverage map (`docs/00-index.md` §2.6) has no unexplained `Pending` rows, and `docs/00-index.md` §2.4 Decisions to confirm are initialed by the user.
 3. The active phase passes the Definition of Ready in `docs/agents/04-planner-agent.md` / `references/phase-planning.md`.
-4. `bash scripts/preflight.sh .` passes (or the skill's `scripts/preflight.sh <project-dir>`).
+4. Final preflight for the active phase returns `READY`.
 5. You have read the last session handoff in `docs/agents/14-project-memory.md`.
 
 Before ending any session, append a session handoff to `docs/agents/14-project-memory.md`, even if the phase is unfinished.
@@ -53,7 +61,7 @@ Before ending any session, append a session handoff to `docs/agents/14-project-m
 
 ## User verification (staged sign-off)
 
-The user verifies documents in four ordered stages recorded in `docs/00-index.md` §2.1–§2.3. The AI must never fill derived documents or ask the user to review all 14 documents at once.
+The user verifies documents in four ordered stages recorded in `docs/00-index.md` §2.1–§2.3. Fill derived documents only after the preceding stage is Approved. Present one stage at a time.
 
 | Stage | Documents | Unlocks |
 |---|---|---|
@@ -62,8 +70,9 @@ The user verifies documents in four ordered stages recorded in `docs/00-index.md
 | 3 — Quality & delivery | `docs/10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Phase plan and execution pack (Stage 4) |
 | 4 — Execution pack | core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`), `AGENTS.md`, the phase plan (`docs/phases/phase-*.md`), and `docs/checklists/requirements.md` | Coding (Phase 4) |
 
-- Fill and present **Stage 1 only** after discovery; wait for the user's explicit approval recorded in §2.3 before filling any derived document. Then fill Stages 2 and 3 in order, stopping for sign-off after each stage. Stage 4 closes the verification after the phase plan and agent pack are ready; run the scoped checks (`scripts/validate-docs.sh <project-dir> --stage <N>`, `scripts/review-digest.sh <project-dir> --stage <N>`) before each stage sign-off.
+- Fill and present **Stage 1 only** after discovery; wait for the user's explicit approval recorded in §2.3 before filling any derived document. Then fill Stages 2 and 3 in order, stopping for sign-off after each stage. Stage 4 closes the verification after the phase plan and agent pack are ready; run the scoped checks (`bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage "$STAGE"`, `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"`) before each stage sign-off.
 - Do not start coding (Phase 4) until all four stages are Approved in §2.3, every assumption/key decision in §2.4 Decisions to confirm is initialed, the §2.6 verification coverage map has no unexplained `Pending` rows, the consistency check is clean (zero open CRITICAL/HIGH findings), and execution readiness is confirmed (`docs/00-index.md` §2.5, `G1-14`).
+- Follow §2.2 of `docs/00-index.md`. Re-confirm changed documents in §2.3 before their related work. Check `05-hld.md` and `06-lld.md` before implementation, `09-uiux-spec.md` before UI work, `10-tdd.md` before technical coding, `11-test-plan.md` before QA, and `12-deployment-plan.md` and `13-operations-runbook.md` before Gate 2. Confirm `docs/checklists/web-launch.md` at Gate 2 for web UIs. Skip only valid `N/A` rows.
 - If a later stage changes an earlier document, update it and re-confirm its sign-off before coding.
 - If the user requests changes, update the documents, re-run clarify and the consistency check, update the coverage map and Decisions to confirm, and re-confirm.
 - Never assume approval; wait for the user's explicit confirmation.
@@ -72,8 +81,8 @@ The user verifies documents in four ordered stages recorded in `docs/00-index.md
 
 - Replace every `[Fill: ...]` template placeholder while filling the documents.
 - Never guess a critical requirement (auth, sensitive data, money, compliance, retention, backup/DR): write `[NEEDS CLARIFICATION: <question>]` and ask the user.
-- Mark non-critical defaults as `[ASSUMPTION: <statement>]`, list every one in `docs/00-index.md` §2.4 Decisions to confirm, and get the user's initials before that stage is approved. Use `scripts/review-digest.sh <project-dir> --stage <N>` (when available) to list them for the current stage.
-- Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
+- Mark non-critical defaults as `[ASSUMPTION: <statement>]`, list every one in `docs/00-index.md` §2.4 Decisions to confirm, and get the user's initials before that stage is approved. Use `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` (when available) to list them for the current stage.
+- Eligible residual exceptions are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
 - Deterministic scans cover blueprint-managed Markdown (`docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker), not repo-owned files such as `CHANGELOG.md` or `vendor/`. Use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file explicitly.
 
 ## Workflow rules
@@ -81,7 +90,7 @@ The user verifies documents in four ordered stages recorded in `docs/00-index.md
 - Execute **one phase at a time**, in order. Start only when the previous phase is Done.
 - Before coding: run the preflight, read the active phase file and its acceptance criteria, and read the last memory handoff. Tasks use the traceable format `T-001 [P] [FR-xx] [path] ...`; tests first; P1/MVP slices first.
 - After coding: run tests, record evidence (including `docs/checklists/web-launch.md` rows for web UI changes), update the phase file and `docs/00-index.md`.
-- Before marking a phase Done, run the converge check: append remaining gaps as `CT-xx` tasks (append-only) until the verdict is `Converged` or the user accepts the remaining items in writing.
+- Before marking a phase Done, run the converge check: append remaining gaps as `CT-xx` tasks (append-only) until the verdict is `Converged`.
 - Before ending a session: append a session handoff (`SH-xx`) and update decisions, lessons, issues, and open questions in project memory.
 - Do not mark work done without passing acceptance criteria, security checks, the converge check (web launch checks for web UIs), and a current memory handoff.
 - Ask before expanding scope.

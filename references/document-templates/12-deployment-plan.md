@@ -111,11 +111,11 @@ The detailed evidence lives in `docs/checklists/web-launch.md` (`WR-01`). Summar
 
 | Item | Value |
 |---|---|
-| Applicability | [Fill: Web UI (public / internal / indexed) or N/A — no web UI] |
-| `WL-01`–`WL-20` result | [Fill: all applicable items pass, or list open/N/A items with reasons] |
-| Waivers (ID, owner, expiry) | [Fill: link to `docs/00-index.md` §2.4] |
-| Evidence summary | [Fill: link to the checklist evidence table or folder] |
-| Post-deploy re-check (`PD-09`) | [Fill: date + result for live metadata, robots/sitemap, and analytics] |
+| Applicability | Not yet due — record Web UI (public / internal / indexed) or N/A — no web UI before deploy (Gate 2) |
+| `WL-01`–`WL-20` result | Not yet due — complete `docs/checklists/web-launch.md` before deploy (Gate 2) |
+| Waivers (ID, owner, expiry) | Not yet due — record in `docs/00-index.md` §2.4 before deploy |
+| Evidence summary | Not yet due — link the checklist evidence table or folder before deploy |
+| Post-deploy re-check (`PD-09`) | Not yet due — record the date and live result after deploy (Gate 3) |
 
 ## 11. Communication
 
@@ -125,11 +125,11 @@ The detailed evidence lives in `docs/checklists/web-launch.md` (`WR-01`). Summar
 
 ## 12. Approval
 
-| Role | Name | Date | Decision |
-|---|---|---|---|
-| Release owner | [Fill] | [Fill] | [Fill] |
+Reviewer role: Release owner. Record the actual decision, name and date in `docs/00-index.md` §2.3 after user review. Leave the decision pending until then.
 
 ## Completion checklist
+
+During Stage 3 specify the checks and owners. Attach evidence and complete these items at Gate 2. Record live results after deployment at Gate 3.
 
 - [ ] Gate 2 evidence attached
 - [ ] Rollback tested

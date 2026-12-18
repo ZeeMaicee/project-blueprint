@@ -115,9 +115,7 @@ Use only real, verifiable proof; remove empty claims ("terbaik", "terpercaya", "
 
 ## 13. Approval
 
-| Role | Name | Date | Decision |
-|---|---|---|---|
-| Product owner | [Fill] | [Fill] | [Fill] |
+Reviewer role: Product owner. Record the actual decision, name and date in `docs/00-index.md` §2.3 after user review. Leave the decision pending until then.
 
 ## Completion checklist
 

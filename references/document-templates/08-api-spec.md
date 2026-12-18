@@ -11,7 +11,7 @@
 | Last updated | {{DATE}} |
 | Related | SRS, LLD, TDD |
 
-> **User verification required (Stage 2 — Requirements & architecture).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before any Stage 3 document is filled; re-confirm it before its related stage (§2.2) if changed.
+> **User verification required (Stage 2 — Requirements & architecture).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before any Stage 3 document is filled; if it changes after sign-off, update it and re-confirm its sign-off in §2.3 before coding.
 
 ## 1. Conventions
 
@@ -32,7 +32,7 @@
 | Token lifetime | [Fill] |
 | Refresh | [Fill] |
 | MFA | Required for privileged roles |
-| Authorization | RBAC; [Fill roles] |
+| Authorization | RBAC; [Fill: roles and permissions] |
 | Rate limit | [Fill: e.g. 100 req/min per user] |
 
 ## 3. Headers

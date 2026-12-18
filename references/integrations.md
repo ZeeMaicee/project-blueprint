@@ -1,6 +1,8 @@
 # Optional Skill Integrations
 
-Project Blueprint can optionally install and use two third-party skills. They are **opt-in**: never install or use them without the user's explicit "yes" from the interactive question in discovery Round 4.
+Project Blueprint can optionally install and use two third-party skills. They are **opt-in**: never install or use them without the user's explicit "yes" for each integration in Round 4. Defaults, empty answers and auto-replies never authorize installation or use. Lean skips both and records `No — lean mode`.
+
+Check the destination before installation. If it already exists, stop the install and verify the existing copy. Obtain separate explicit approval before updating or replacing it. Back up local changes first. Set `SKILLS_DIR` to the resolved skills directory for the active harness.
 
 | ID | Repository | What it adds | Used in |
 |---|---|---|---|
@@ -16,7 +18,7 @@ Ask after the tech stack rounds (Round 3) and before the delivery rounds (Round 
 
 Ask both questions in one call (2 questions, within the 3-question limit). Options for each question (labels match `references/discovery.md` Round 4):
 
-- **`Yes, install & use (Recommended)`**: install into the harness skills directory, then load and use the skill.
+- **`Yes, install & use`**: install into the harness skills directory, then load and use the skill.
 - **`Yes, already installed`**: verify it exists and use it without installing.
 - **`No, skip`**: skip; fall back to the blueprint's own templates and checklists.
 
@@ -32,7 +34,7 @@ The skills directory is the parent of this skill's base directory (for example `
 |---|---|
 | OpenCode | `~/.config/opencode/skills/` |
 | Claude Code | `~/.claude/skills/` |
-| Codex | `~/.codex/skills/` |
+| Codex | `~/.agents/skills/` |
 | Cursor | `~/.cursor/skills/` or `~/.agents/skills/` |
 | GitHub Copilot | `~/.copilot/skills/` or `~/.agents/skills/` |
 | Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/` |
@@ -47,11 +49,13 @@ Prerequisite: Python 3 (`python3 --version`) for its search script. No external 
 Portable install (git clone + copy, works without npm):
 
 ```sh
+mkdir -p "$SKILLS_DIR"
+mkdir "$SKILLS_DIR/ui-ux-pro-max" || exit 1
 TMP="$(mktemp -d)"
 git clone --depth 1 https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git "$TMP/ui-ux-pro-max-skill"
-cp -r "$TMP/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max" "<skills-dir>/ui-ux-pro-max"
+cp -r "$TMP/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/." "$SKILLS_DIR/ui-ux-pro-max/"
 rm -rf "$TMP"
-test -f "<skills-dir>/ui-ux-pro-max/SKILL.md"
+test -f "$SKILLS_DIR/ui-ux-pro-max/SKILL.md"
 ```
 
 Alternative official CLI (needs Node/npm):
@@ -61,7 +65,7 @@ npm install -g ui-ux-pro-max-cli
 uipro init --ai opencode --global     # or: --ai claude, --ai codex, ...
 ```
 
-Updating: re-run the clone + copy, or `uipro update` when installed via the CLI.
+Updates require separate permission. Review the upstream changes and preserve local modifications.
 
 ## Installing `security-audit`
 
@@ -71,13 +75,13 @@ Upstream install (copy, do not symlink — as the upstream README requires):
 
 ```sh
 git clone https://github.com/cloudflare/security-audit-skill.git ~/src/security-audit-skill
-mkdir -p "<skills-dir>"
-rm -rf "<skills-dir>/security-audit"
-cp -rL ~/src/security-audit-skill/skills/security-audit "<skills-dir>/security-audit"
-test -f "<skills-dir>/security-audit/SKILL.md"
+mkdir -p "$SKILLS_DIR"
+mkdir "$SKILLS_DIR/security-audit" || exit 1
+cp -rL ~/src/security-audit-skill/skills/security-audit/. "$SKILLS_DIR/security-audit/"
+test -f "$SKILLS_DIR/security-audit/SKILL.md"
 ```
 
-Updating: `git -C ~/src/security-audit-skill pull` and repeat the copy.
+Updates require separate permission. Review the upstream changes and preserve local modifications.
 
 Upstream rules to respect: the skill recommends running audits in a disposable container or VM, and asks the user before launching agents or fetching dependency data. Follow the skill's own cost, approval, and sandbox guidance.
 
@@ -95,9 +99,9 @@ Upstream rules to respect: the skill recommends running audits in a disposable c
 1. Load it via the harness skill tool (ID `security-audit`).
 2. **Gate 1 / Phase 4 — threat model** (optional): once the repository has code, use its threat-model draft mode to produce `THREAT-MODEL.md`; link it from the SAD STRIDE section.
 3. **Phase 4 — diff review**: use its diff review mode for changes/PRs when practical.
-4. **Gate 2 (required when enabled)**: run its audit workflow (full/unit review) before deploy; attach the report path as Gate 2 evidence. Critical/high findings must be fixed or explicitly accepted with an owner and expiry — same rule as every other gate item.
+4. **Gate 2 (required when enabled)**: run its audit workflow (full/unit review) before deploy; attach the report path as Gate 2 evidence. Fix critical/high findings and all mandatory controls. Only residual non-mandatory risk may be accepted in writing with owner and expiry.
 5. **Gate 3**: confirm findings are closed or accepted.
-6. If the audit cannot run (missing prerequisites, no sub-agents, cost declined), say so explicitly and fall back to the built-in Gate 2 checklist — never claim an audit happened.
+6. If the audit cannot run, VR-09 blocks deployment while enabled. Only an explicit user decision recorded in §1.3 and §2.4 may disable it. Rerun the built-in gates and report the missing audit.
 
 ## Rules
 

@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Active phase | [Fill: phase-NN-slug] |
-| Prepared by | [Fill: agent/role] |
-| Date | [Fill: YYYY-MM-DD] |
-| User confirmation | [Fill: name + date] |
+| Active phase | Not yet due — set after Stage 4 approval |
+| Prepared by | Not yet due |
+| Date | Not yet due |
+| User confirmation | Not yet due |
 | Gate | G1-14 |
 
 > **Agent-owned, user-confirmed.** Complete this checklist before the first line of code in Phase 4. Mark `[x]` only when the evidence exists. Use `N/A` with a one-line reason for items that do not apply. The user confirms the completed checklist in `docs/00-index.md` §2.5; the AI must never confirm on the user's behalf.
@@ -24,7 +24,7 @@
 - [ ] PRE-011 `validate-docs.sh` reports no `ERROR` and the consistency report has zero open CRITICAL/HIGH findings (`G1-12`).
 - [ ] PRE-012 The requirements-quality checklist `docs/checklists/requirements.md` is reviewed and signed off (`G1-13`).
 - [ ] PRE-013 Security requirements are present in SRS/SAD, not only in the gate checklist.
-- [ ] PRE-014 Gate 1 items that apply to this project have evidence; `N/A` items are recorded.
+- [ ] PRE-014 Applicable Gate 1 items other than this pending G1-14 confirmation have evidence; `N/A` items are recorded.
 - [ ] PRE-015 If the project has a web UI, the web launch requirements are defined in `docs/09-uiux-spec.md`, `docs/03-srs.md`, and `docs/11-test-plan.md` — page goals/CTAs, contact, forms, privacy policy, SEO/share metadata, analytics, robots/sitemap, compatibility matrix (`G1-15`); otherwise recorded as `N/A — no web UI`.
 
 ## C. Phase readiness
@@ -57,7 +57,7 @@
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
-| Agent (prepared) | [Fill] | [Fill] | Prepared |
-| User (confirmed) | [Fill] | [Fill] | [Fill: Confirmed / Changes requested] |
+| Agent (prepared) | Not yet due | Not yet due | Prepared |
+| User (confirmed) | Not yet due | Not yet due | Not yet due |
 
-Record the user confirmation and evidence link in `docs/00-index.md` §2.5 (`G1-14`). Any unchecked item blocks Phase 4 until it is completed or explicitly waived in §2.4.
+Set Active phase to the phase filename. Sign the Agent row as `Prepared`. Each PRE item requires a check and evidence or a documented reason for non-applicability. Run `--prepare` while user fields are `Not yet due`. After explicit G1-14 confirmation, enter the user name and date, set Decision to `Confirmed`, update §2.5 and §2.6 and complete the final preflight. Every unchecked item blocks coding.

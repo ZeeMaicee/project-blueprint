@@ -10,15 +10,19 @@ Thanks for considering a contribution to Project Blueprint.
 
 ## Local checks
 
-Requirements: `bash`, `perl`, `git`. Markdown lint additionally needs Node.js/npx.
+Requirements: `bash`, `perl`, `git`. Lint also requires Node.js/npx, ShellCheck and xmllint.
 
 ```sh
-bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/preflight.sh tests/smoke.sh
+for file in scripts/*.sh tests/*.sh; do bash -n "$file" || exit 1; done
+for file in scripts/lib/*.pm scripts/lib/*.pl tests/*.pl; do perl -Iscripts/lib -c "$file" || exit 1; done
+shellcheck scripts/*.sh tests/*.sh
 bash tests/smoke.sh
+npx --yes html-validate@9.7.1 site/index.html site/id/index.html site/404.html
+xmllint --noout site/sitemap.xml site/assets/favicon.svg
 npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
 ```
 
-CI runs the same checks (plus ShellCheck on Ubuntu). Run them before opening a PR.
+CI runs the same checks. Run them before opening a PR.
 
 ## Editing rules
 

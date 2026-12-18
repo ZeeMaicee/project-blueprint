@@ -72,7 +72,7 @@ Status values: `Draft`, `In review`, `Approved`, `Outdated`.
 - Keep this pack consistent with the 14 project documents.
 - Do not duplicate content that already has a canonical document; link to it.
 - Update the status tracker after every phase.
-- No coding until all four stages in `docs/00-index.md` §2.3 are Approved (one stage at a time; never all 14 documents at once), §2.4 Decisions to confirm are initialed, §2.6 has no unexplained `Pending` rows, Gate 1 passes, `docs/checklists/pre-execution.md` is complete, and `G1-14` is confirmed. Use `scripts/validate-docs.sh <project-dir> --stage <N>` and `scripts/review-digest.sh <project-dir> --stage <N>` before each stage sign-off.
+- No coding until all four stages in `docs/00-index.md` §2.3 are Approved (one stage at a time; never all 14 documents at once), §2.4 Decisions to confirm are initialed, §2.6 has no unexplained `Pending` rows, Gate 1 passes, `docs/checklists/pre-execution.md` is complete, and `G1-14` is confirmed. Use `bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage "$STAGE"` and `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` before each stage sign-off.
 - Work only inside the scope contract (`docs/00-index.md` §1.1); out-of-scope work becomes a `CR-xx` change request.
 - Read memory before each session/phase and append a session handoff (`SH-xx`) before ending; append-only, evidence-linked, no secrets or PII.
 - Resolve critical unknowns with `[NEEDS CLARIFICATION: ...]`; never guess. Before marking a phase Done, run the converge check (`docs/agents/03-orchestrator.md`).

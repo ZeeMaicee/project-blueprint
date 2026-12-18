@@ -54,4 +54,5 @@ Run after each phase's implementation (before marking the phase Done), and run a
 - Phase file: `## Convergence` section appended only when gaps exist.
 - Update the tracker (`docs/00-index.md` §4) and `docs/agents/14-project-memory.md` per `references/memory-protocol.md`: record decisions, lessons, and known issues discovered here, plus a session handoff (`SH-xx`) when the phase ends.
 - Gate 2 evidence: link the final `Converged` run in `docs/12-deployment-plan.md` or the phase file evidence table (`VR-11`); confirm the memory audit (`VR-12`) before deploy.
-- Mark the phase Done only when the verdict is `Converged`, or the user explicitly accepts remaining items in writing (owner + expiry).
+- Mark a phase Done only after acceptance and security checks pass and the verdict is `Converged`. Project completion requires Gate 3.
+- Hard rules, mandatory security controls, required approvals and applicable gate checks cannot be waived. Only residual risks outside those requirements may be accepted by the user in writing with an owner and expiry.

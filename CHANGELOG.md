@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Protect required files through every stage, validate Git ignore behavior and tracked paths, reject unsafe or unreadable files and share Markdown parsing between the validator and digest.
+- Keep the Lean runbook and restrict optional omissions. Separate preflight preparation from final sign-off. Require recorded decisions, checklist evidence and a traceable phase before coding.
+- Clarify integration consent, localization, mandatory security controls and the review schedule. Test all four stages in Full, Lean and Custom, including Stage 3 digest counts. Verify bilingual FAQs and language links before Pages deployment.
+
 ## [1.8.0] - 2026-12-18
 
 ### Added
@@ -9,7 +17,7 @@ All notable changes to this project are documented in this file. The format is b
 - **Staged user sign-off (4 stages).** Documents are now filled, clarified, checked, and signed off one stage at a time instead of presenting all 14 documents at once: Stage 1 business scope (`00-index.md` brief + scope contract §1.1, `01-brd.md`, `02-prd.md`), Stage 2 requirements & architecture (`03-srs.md`–`09-uiux-spec.md`), Stage 3 quality & delivery (`10-tdd.md`–`14-drp.md`), and Stage 4 execution pack (core agent pack, `AGENTS.md`, phase plan, `docs/checklists/requirements.md`). `docs/00-index.md` §2.1–§2.3 now hold the staged checklist, mandatory-before-related-stage table, **Stage approvals** table, and **Document sign-off** table; §2.6 maps every file to `Stage 1 approval`…`Stage 4 approval`. No coding until all four stages are Approved, §2.4 Decisions to confirm are initialed, §2.6 has no unexplained `Pending` rows, consistency is clean, and `G1-14` is confirmed — every verify step and security gate remains mandatory.
 - **Scoped Markdown scanning (`scripts/lib/BlueprintScan.pm`).** Shared scan scope for `scripts/validate-docs.sh` and `scripts/review-digest.sh`: by default only `docs/` (skipping `docs/design/*`, VCS dirs, `node_modules`, `vendor`, build/output dirs) plus root `README.md`/`AGENTS.md` while they carry the scaffold marker `<!-- project-blueprint:scaffold -->`. Repo-owned Markdown such as `CHANGELOG.md`, `vendor/`, and unsentineled root files no longer cause false positives on brownfield repositories.
 - `--stage <1-4>` (cumulative blueprint documents through that sign-off stage), repeatable `--include <path>` (scan an extra project-relative file or directory, e.g. legacy Markdown outside `docs/` or `docs/design/*` deliberately), repeatable `--exclude <glob>`, and `.blueprintignore` at the project root for legacy Markdown under `docs/`. Excludes also win over explicit includes; missing/outside-project includes fail with exit code 2.
-- `tests/smoke.sh`: staged sign-off checks (Stage 1 passes while later stages stay placeholders; Stage 2/3/4 digest scoping), brownfield false-positive cases (`CHANGELOG.md`, `vendor/`, `docs/design/`, unsentineled root `README.md`/`AGENTS.md`), sentinel-marked root scanning, `.blueprintignore`, `--exclude`, `--include`, invalid stage/scope arguments, and updated lean coverage-map rows.
+- `tests/smoke.sh`: staged sign-off checks (Stage 1 passes while later stages stay placeholders; Stage 2 and 4 digest scoping), brownfield false-positive cases (`CHANGELOG.md`, `vendor/`, `docs/design/`, unsentineled root `README.md`/`AGENTS.md`), sentinel-marked root scanning, `.blueprintignore`, `--exclude`, `--include`, invalid stage/scope arguments, and updated lean coverage-map rows.
 
 ### Changed
 

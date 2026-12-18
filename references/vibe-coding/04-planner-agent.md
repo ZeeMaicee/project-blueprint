@@ -56,7 +56,7 @@ Task groups run in this order: **Setup → Foundational → story slices (P1/MVP
 | Field | Value |
 |---|---|
 | Status | Not started |
-| Depends on | Phase NN |
+| Depends on | None |
 | Goal | One sentence describing the shippable outcome |
 | Stories / requirements | US1 (P1), FR-01, FR-02 |
 
@@ -104,10 +104,10 @@ Checkpoint: all security checks below pass.
 
 | Check | Command / evidence | Result |
 |---|---|---|
-| AC-01 | | |
-| SC-01 | | |
-| Converge | Verdict: _pending_ | |
-| Memory handoff | `SH-xx` written | |
+| AC-01 | Run the named acceptance test | Planned |
+| SC-01 | Run the secret scan | Planned |
+| Converge | Review all open gaps | Planned |
+| Memory handoff | Record handoff ID | Planned |
 
 ## Notes
 
@@ -122,9 +122,9 @@ Checkpoint: all security checks below pass.
 - [ ] Phase file has scope, traceable tasks, measurable acceptance criteria, and security checks.
 - [ ] Tests-first plan and current test baseline are recorded.
 - [ ] Rollback/restore steps are known; no destructive migration without a verified backup.
-- [ ] For Phase 01: all four stages are Approved in `docs/00-index.md` §2.3 with §2.4 Decisions to confirm initialed; for every phase, `docs/checklists/pre-execution.md` is complete and user-confirmed (`G1-14`).
+- [ ] For Phase 01: all four stages are Approved in `docs/00-index.md` §2.3 with §2.4 Decisions to confirm initialed; for every phase, `docs/checklists/pre-execution.md` has evidence prepared. Run `--prepare` before requesting G1-14 confirmation, and require final `READY` before coding.
 - [ ] `docs/agents/14-project-memory.md` has been read and the last handoff is current.
-- [ ] Open questions/risks that block the phase are resolved or explicitly accepted.
+- [ ] Open questions/risks that block the phase are resolved.
 
 ## 7. Standard order
 
