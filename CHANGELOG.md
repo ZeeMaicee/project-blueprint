@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-18
+
+### Added
+
+- **Staged user sign-off (4 stages).** Documents are now filled, clarified, checked, and signed off one stage at a time instead of presenting all 14 documents at once: Stage 1 business scope (`00-index.md` brief + scope contract §1.1, `01-brd.md`, `02-prd.md`), Stage 2 requirements & architecture (`03-srs.md`–`09-uiux-spec.md`), Stage 3 quality & delivery (`10-tdd.md`–`14-drp.md`), and Stage 4 execution pack (core agent pack, `AGENTS.md`, phase plan, `docs/checklists/requirements.md`). `docs/00-index.md` §2.1–§2.3 now hold the staged checklist, mandatory-before-related-stage table, **Stage approvals** table, and **Document sign-off** table; §2.6 maps every file to `Stage 1 approval`…`Stage 4 approval`. No coding until all four stages are Approved, §2.4 Decisions to confirm are initialed, §2.6 has no unexplained `Pending` rows, consistency is clean, and `G1-14` is confirmed — every verify step and security gate remains mandatory.
+- **Scoped Markdown scanning (`scripts/lib/BlueprintScan.pm`).** Shared scan scope for `scripts/validate-docs.sh` and `scripts/review-digest.sh`: by default only `docs/` (skipping `docs/design/*`, VCS dirs, `node_modules`, `vendor`, build/output dirs) plus root `README.md`/`AGENTS.md` while they carry the scaffold marker `<!-- project-blueprint:scaffold -->`. Repo-owned Markdown such as `CHANGELOG.md`, `vendor/`, and unsentineled root files no longer cause false positives on brownfield repositories.
+- `--stage <1-4>` (cumulative blueprint documents through that sign-off stage), repeatable `--include <path>` (scan an extra project-relative file or directory, e.g. legacy Markdown outside `docs/` or `docs/design/*` deliberately), repeatable `--exclude <glob>`, and `.blueprintignore` at the project root for legacy Markdown under `docs/`. Excludes also win over explicit includes; missing/outside-project includes fail with exit code 2.
+- `tests/smoke.sh`: staged sign-off checks (Stage 1 passes while later stages stay placeholders; Stage 2/3/4 digest scoping), brownfield false-positive cases (`CHANGELOG.md`, `vendor/`, `docs/design/`, unsentineled root `README.md`/`AGENTS.md`), sentinel-marked root scanning, `.blueprintignore`, `--exclude`, `--include`, invalid stage/scope arguments, and updated lean coverage-map rows.
+
+### Changed
+
+- `SKILL.md` hard rule 10 and Phase 2/2.5/3/4 now enforce staged fill and sign-off, per-stage clarify + `validate-docs.sh --stage <N>` / `review-digest.sh --stage <N>`, and the full consistency check before Stage 4 approval.
+- `references/document-templates/00-index.md` §2 restructured for staged sign-off; banners on `01-brd.md`–`14-drp.md` point to the relevant stage in §2.3. `references/clarify.md`, `references/consistency-check.md`, `references/phase-planning.md`, `references/scope-guard.md`, `references/security-gates.md` (`G1-11`, `G1-14`), checklists (`CHK-013`–`CHK-015`, `PRE-010`), vibe-coding docs, and scaffold `README.md`/`AGENTS.md`/`agents-readme-lean.md` updated to match.
+- `scripts/scaffold.sh` adds the `<!-- project-blueprint:scaffold -->` marker to generated root `README.md`/`AGENTS.md` and prints the staged next steps.
+- CI syntax-checks `scripts/lib/BlueprintScan.pm` and shellchecks `scripts/review-digest.sh`. README EN/ID, landing-site FAQ and quality cards (EN/ID), and `site/llms.txt` document staged sign-off, scan scope, `.blueprintignore`, and the new flags.
+
+### Fixed
+
+- Brownfield validation and review digests no longer fail on legacy or repo-owned Markdown (changelogs, vendor docs, design mockups, root README/AGENTS of an existing repository) outside the blueprint-managed scope.
+- Review digest and validator now share one scope implementation, so `--stage`, includes, excludes, and `.blueprintignore` behave identically in both tools.
+
 ## [1.7.0] - 2026-12-18
 
 ### Added

@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | SAD, LLD |
 
+> **User verification required (Stage 2 — Requirements & architecture).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before any Stage 3 document is filled; re-confirm it before its related stage (§2.2) if changed.
+
 ## 1. Overview
 
 [Fill: one page describing the system and its major parts.]

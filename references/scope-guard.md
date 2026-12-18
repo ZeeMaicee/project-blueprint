@@ -9,7 +9,7 @@ Project Blueprint is an **initiation and governance** skill for new and existing
 - runs interactive discovery and records the project brief, including existing design, documents, and code as source of truth (brownfield);
 - generates and fills the project documentation suite and the vibe coding pack;
 - creates the phase plan, security gates, and consistency/converge checks;
-- blocks coding until the user verifies the documents and execution readiness.
+- blocks coding until the user verifies the documents in four ordered stages, every `[ASSUMPTION]`/key decision is initialed, and execution readiness is confirmed.
 
 It does **not**:
 
@@ -25,7 +25,7 @@ If the user asks for implementation work, finish Gate 1 first and then continue 
 
 The single agent-facing contract lives in `docs/00-index.md` §1.1 **Scope boundaries**. The BRD §4 and PRD §2 remain the canonical business scope; §1.1 summarizes them for agents and adds execution boundaries.
 
-Fill the contract during Phase 2 and confirm it during Phase 3:
+Fill the contract during Stage 1 — Business scope and record its sign-off in `docs/00-index.md` §2.3 (re-confirm in §2.3 if it changes in a later stage):
 
 | Boundary | What to write |
 |---|---|
@@ -87,10 +87,11 @@ Stop and ask when you notice:
 
 Before the first line of code in Phase 4:
 
-1. Complete `docs/checklists/pre-execution.md` with evidence.
-2. Confirm the active phase passes the Definition of Ready in `references/phase-planning.md`.
-3. Record user confirmation and Gate `G1-14` evidence in `docs/00-index.md` §2.5.
-4. Run `bash scripts/preflight.sh <project-dir>` and fix every error.
-5. Read `docs/agents/14-project-memory.md` before starting.
+1. Confirm all four stages in `docs/00-index.md` §2.3 are Approved in order (Stage 1 business scope → Stage 2 requirements & architecture → Stage 3 quality & delivery → Stage 4 execution pack), with the documents required for each stage marked `Verified` or `N/A`.
+2. Complete `docs/checklists/pre-execution.md` with evidence.
+3. Confirm the active phase passes the Definition of Ready in `references/phase-planning.md`.
+4. Record user confirmation and Gate `G1-14` evidence in `docs/00-index.md` §2.5.
+5. Run `bash scripts/preflight.sh <project-dir>` and fix every error.
+6. Read `docs/agents/14-project-memory.md` before starting.
 
-The checklist and preflight are not a substitute for user sign-off. The user still confirms the mandatory documents (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), and execution readiness (`G1-14`).
+The checklist and preflight are not a substitute for staged user sign-off. The user still confirms the documents stage by stage (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), and execution readiness (`G1-14`). Never present all 14 documents at once; wait for explicit approval of each stage before filling the next.

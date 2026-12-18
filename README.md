@@ -15,8 +15,8 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, a sco
 |---|---|
 | 0. Discovery | Project mode (Full, Lean, or Custom subset), project brief, confirmed tech stack, constraints, compliance, existing assets (design, docs, code) intake |
 | 1. Scaffold | `docs/` skeleton, 3 checklists, `docs/design/`, `AGENTS.md`, `.env.example`, `.gitignore` |
-| 2. Documents | 14 project documents + 21-doc vibe coding agent pack, fully filled, with marker discipline (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) and initial project memory |
-| 2.5. Clarify & consistency check | Up to 5 targeted clarify questions, deterministic `validate-docs.sh`, read-only consistency report, reviewer requirements checklist |
+| 2. Documents | Four ordered stages: business scope (Stage 1), requirements & architecture (Stage 2), quality & delivery (Stage 3), execution pack (Stage 4). Each stage is filled, clarified, checked, and signed off before the next; 14 project documents + 21-doc vibe coding agent pack with marker discipline (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) and initial project memory |
+| 2.5. Clarify & consistency check | Per-stage clarify (up to 5 targeted questions), scoped `validate-docs.sh --stage <N>` and `review-digest.sh --stage <N>`, full consistency check before Stage 4 sign-off, reviewer requirements checklist |
 | 3. Phase plan | Numbered phase files with traceable tasks (`T-001 [P] [FR-xx] [path]`), tests-first order, checkpoints, MVP-first slices; Definition of Ready, pre-execution checklist (`G1-14`), `preflight.sh` |
 | 4. Execution | One phase at a time; scope guard with `CR-xx` change requests; memory read/handoff per session; converge check appends remaining gaps as `CT-xx` tasks before a phase is Done |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict, memory audit (`VR-12`), web launch checklist for web UIs (`WR-01`) |
@@ -44,7 +44,7 @@ The skill is not limited to greenfield projects. Discovery Round 1C asks explici
 
 - **Existing design or brand** — mockups, Figma, design tokens, or brand guidelines become the visual source of truth in `docs/09-uiux-spec.md` §9: their tokens, typography, components, and brand assets are extracted into §10–§14 instead of reinvented. The skill does not redesign or restyle them; contrast and accessibility problems are recorded as findings. `ui-ux-pro-max` is skipped by default so it cannot replace the existing design.
 - **Existing architecture or product docs** — the current state is recorded as an as-is baseline (`docs/04-sad.md` §1.1), existing schema and API contracts feed `07-ddd.md` and `08-api-spec.md`, and new or changed parts are marked to-be.
-- **Existing repository** — run the scaffold from the repository root: existing files are skipped and never overwritten (`FORCE=1` only with explicit approval). The baseline test/build result is recorded in `docs/11-test-plan.md` §1.1, existing paths are listed in the scope contract, and phases extend what already works instead of rebuilding it.
+- **Existing repository** — run the scaffold from the repository root: existing files are skipped and never overwritten (`FORCE=1` only with explicit approval). The baseline test/build result is recorded in `docs/11-test-plan.md` §1.1, existing paths are listed in the scope contract, and phases extend what already works instead of rebuilding it. Deterministic scans cover blueprint-managed Markdown only, so repo-owned files (`CHANGELOG.md`, `vendor/`, unsentineled root `README.md`/`AGENTS.md`) do not cause false positives; use `.blueprintignore` or `--exclude` for legacy Markdown under `docs/`, and `--include` to scan an extra file explicitly.
 - **Local files** — shared design references can be stored in `docs/design/` with the user's consent; never commit secrets, customer data, or PII.
 
 Existing assets are read-only unless the scope contract allows edits, and no existing design or code is rewritten from scratch without explicit user approval.
@@ -104,13 +104,14 @@ Generated into `docs/agents/` alongside the project documents. It keeps multi-ag
 
 ## Quality workflow
 
-Three checks run before code is written and before a phase is called done:
+These checks run before each stage sign-off, before code is written, and before a phase is called done:
 
 - **Scope guard** — `references/scope-guard.md` defines the skill's own scope, the agent-facing scope contract in `docs/00-index.md` §1.1 (allowed paths, read-only areas, forbidden actions, approved dependencies), scope-creep signals, and the `CR-xx` change-request protocol.
 - **Marker discipline** — `[Fill: ...]` is a placeholder to replace, `[NEEDS CLARIFICATION: <question>]` marks a critical unknown the AI must not guess, `[ASSUMPTION: <statement>]` marks a non-critical default. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4. Every `[ASSUMPTION]` and key decision is listed in §2.4 **Decisions to confirm** and initialed by the user; unconfirmed assumptions block sign-off.
-- **Review digest** — `scripts/review-digest.sh` prints every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder across the project's Markdown files so nothing is silently guessed before sign-off.
-- **Clarify** — scans the filled documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options (in batches of at most 3), then writes the answers back.
-- **Consistency check** — `scripts/validate-docs.sh` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, scope contract, verification assets (§2.4 Decisions to confirm, §2.6 coverage map), execution-readiness record, checklists, memory handoff, relative Markdown links, and `.env` hygiene. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
+- **Review digest** — `scripts/review-digest.sh <project-dir> [--stage <1-4>]` prints every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder in the current stage so nothing is silently guessed before sign-off. Use `--include` for an extra file or directory, `--exclude` for glob patterns, and `.blueprintignore` for permanent excludes.
+- **Scan scope** — deterministic scans cover blueprint-managed Markdown only: `docs/` (excluding `docs/design/*` and vendor/build directories) plus root `README.md` and `AGENTS.md` while they carry `<!-- project-blueprint:scaffold -->`. Repo-owned Markdown such as `CHANGELOG.md`, `vendor/`, and legacy root files is not scanned; add `.blueprintignore` or `--exclude` for legacy files under `docs/`, or `--include` to scan an extra file deliberately.
+- **Clarify** — runs on each stage's documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options (in batches of at most 3), then writes the answers back.
+- **Consistency check** — `scripts/validate-docs.sh <project-dir> [--stage <1-4>]` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, scope contract, verification assets (§2.4 Decisions to confirm, §2.6 coverage map), execution-readiness record, checklists, memory handoff, relative Markdown links, and `.env` hygiene. `--stage` limits Markdown scanning to the cumulative blueprint documents through that sign-off stage. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
 - **Preflight** — `scripts/preflight.sh` deterministically checks execution readiness before the first line of code: validator clean, scope contract present, checklist complete and signed off, active phase has traceable tasks/AC/SC, memory handoff present. It never replaces the user's confirmation.
 - **Converge** — before a phase is marked Done (and once more before Gate 2), compares code, tests, and docs with the phase intent and appends remaining gaps as `CT-xx` tasks. Existing tasks are never rewritten.
 - **Project memory** — `references/memory-protocol.md` defines how agents read memory at session start, write decisions/lessons/handoffs, keep entries evidence-linked, compact/archive old entries, and audit memory before Gate 2 (`VR-12`).
@@ -119,8 +120,15 @@ Three checks run before code is written and before a phase is called done:
 # Deterministic document checks on a generated project
 bash scripts/validate-docs.sh /path/to/project
 
+# Scoped checks before Stage 1 sign-off
+bash scripts/validate-docs.sh /path/to/project --stage 1
+bash scripts/review-digest.sh /path/to/project --stage 1
+
 # Print every [ASSUMPTION], open clarification, and unresolved placeholder
 bash scripts/review-digest.sh /path/to/project
+
+# Scan extra files or skip legacy Markdown under docs/
+bash scripts/review-digest.sh /path/to/project --include notes/legacy.md --exclude "docs/legacy/*"
 
 # Execution-readiness check before Phase 4
 bash scripts/preflight.sh /path/to/project
@@ -130,19 +138,29 @@ See [`references/clarify.md`](references/clarify.md), [`references/consistency-c
 
 ## User verification before coding
 
-The generated project includes a verification checklist in `docs/00-index.md` §2 (also echoed in `README.md`, `AGENTS.md`, and a banner on each key document), plus the reviewer-owned checklist `docs/checklists/requirements.md`. The AI must stop and ask the user to read and sign off before writing code.
+The generated project verifies documents in **four ordered stages** recorded in `docs/00-index.md` §2.1–§2.3 (also echoed in `README.md`, `AGENTS.md`, and a banner on each key document). The AI fills and presents one stage at a time — never all 14 documents at once — and waits for the user's explicit approval before filling a later stage's documents. The reviewer-owned checklist `docs/checklists/requirements.md` is reviewed in Stage 4.
+
+| Stage | Documents the user verifies | Unlocks |
+|---|---|---|
+| Stage 1 — Business scope | `00-index.md` (project brief + scope contract §1.1), `01-brd.md`, `02-prd.md` | Filling derived documents (Stage 2) |
+| Stage 2 — Requirements & architecture | `03-srs.md`, `04-sad.md`, `05-hld.md`, `06-lld.md`, `07-ddd.md`, `08-api-spec.md`, `09-uiux-spec.md` (if UI) | Filling delivery documents (Stage 3) |
+| Stage 3 — Quality & delivery | `10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Creating the phase plan and execution pack (Stage 4) |
+| Stage 4 — Execution pack | `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`, `AGENTS.md`, the phase plan (`docs/phases/phase-*.md`), and `docs/checklists/requirements.md` | Coding (Phase 4), after execution readiness |
+
+Before each stage sign-off, clarify resolves critical markers, the scoped validator passes (`validate-docs.sh <project-dir> --stage <N>`), and the digest is reviewed (`review-digest.sh <project-dir> --stage <N>`). Before Stage 4 approval, the full consistency check must have zero open CRITICAL/HIGH findings. Approvals are recorded in `docs/00-index.md` §2.3 as **Stage approvals** and **Document sign-off** tables; waivers and resolved clarifications are recorded in §2.4, along with **Decisions to confirm** — the user initials every `[ASSUMPTION]` and key decision there. If changes are requested, that stage's documents are updated, re-checked, re-confirmed, and the coverage map refreshed.
+
+Before the related stage (re-confirm if changed after its stage):
 
 | When | Documents the user must verify |
 |---|---|
-| Before coding (mandatory) | `00-index.md` (project brief + scope contract §1.1), `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `10-tdd.md`, `14-drp.md`, the phase plan (`docs/phases/phase-*.md`), `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, and the checklist `docs/checklists/requirements.md` |
 | Before implementation phases | `05-hld.md`, `06-lld.md` |
 | Before UI phases | `09-uiux-spec.md` (including existing design sources in §9) |
 | Before QA | `11-test-plan.md` |
 | Before deploy (Gate 2) | `12-deployment-plan.md`, `13-operations-runbook.md`, and, for projects with a web UI, `docs/checklists/web-launch.md` (`WR-01`) |
 
-The verification coverage map in `docs/00-index.md` §2.6 lists every generated file, who verifies it (`User`, `Agent`, `Validator`, or `N/A — lean mode`), and when. Agent-owned files are checked by the AI, `validate-docs.sh`, `preflight.sh`, and the consistency check; they are not signed off by the user unless the map says so.
+The verification coverage map in `docs/00-index.md` §2.6 lists every generated file, who verifies it (`User`, `Agent`, `Validator`, or `N/A — lean mode`), and when. Agent-owned files are checked by the AI, `validate-docs.sh`, `preflight.sh`, and the consistency check; they are not signed off by the user unless the map says so. Before coding, the map must have no unexplained `Pending` rows.
 
-Sign-off is recorded in `docs/00-index.md` §2.3; waivers and resolved clarifications are recorded in §2.4, along with **Decisions to confirm** — the user initials every `[ASSUMPTION]` and key decision there (use `scripts/review-digest.sh` to print them all). If the user requests changes, the documents are updated, re-checked, re-confirmed, and the coverage map is refreshed. Gate 1 checks this sign-off (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), execution readiness (`G1-14`, recorded in §2.5 after the pre-execution checklist is complete and confirmed), and web launch requirements (`G1-15`, or `N/A — no web UI`). Gate 2 checks the deployment sign-off (`VR-10`), the converge verdict (`VR-11`), the memory audit (`VR-12`), and for web UIs the web launch checklist (`WR-01`).
+Gate 1 checks the staged sign-off (`G1-11`), the consistency check (`G1-12`), the requirements checklist (`G1-13`), execution readiness (`G1-14`, recorded in §2.5 after the pre-execution checklist is complete and confirmed), and web launch requirements (`G1-15`, or `N/A — no web UI`). Gate 2 checks the deployment sign-off (`VR-10`), the converge verdict (`VR-11`), the memory audit (`VR-12`), and for web UIs the web launch checklist (`WR-01`).
 
 ## Scope guard and project memory
 
@@ -272,6 +290,8 @@ project-blueprint/
 │       ├── ci.yml
 │       └── pages.yml
 ├── scripts/
+│   ├── lib/
+│   │   └── BlueprintScan.pm
 │   ├── scaffold.sh
 │   ├── validate-docs.sh
 │   ├── review-digest.sh
@@ -322,6 +342,7 @@ project-blueprint/
 ```sh
 # Syntax check
 bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/review-digest.sh scripts/preflight.sh tests/smoke.sh
+perl -c scripts/lib/BlueprintScan.pm
 perl -c tests/check-question-bank.pl
 perl -c tests/check-site.pl
 

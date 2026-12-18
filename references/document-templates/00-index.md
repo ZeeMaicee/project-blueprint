@@ -66,60 +66,88 @@ Change requests are recorded as `CR-xx` in the active phase file (or §8 for cro
 
 ## 2. User verification checklist
 
-The user must read and verify the documents below. The AI must not start coding (Phase 4) or any related stage until the documents required for that stage (§2.1–§2.2) are marked verified in the sign-off table (§2.3), every assumption and key decision in §2.4 Decisions to confirm is initialed by the user, and the verification coverage map (§2.6) has no unexplained `Pending` rows. Gate 1 passes only when the consistency check `G1-12`, the reviewer-owned requirements checklist `G1-13`, and execution readiness `G1-14` are complete and `docs/checklists/pre-execution.md` is confirmed.
+The user verifies documents in **four ordered stages**. The AI must not fill a later stage's documents until the previous stage is signed off, must never present all 14 documents at once, and must not start coding (Phase 4) or any related stage until all four stages are Approved in the sign-off table (§2.3), every assumption and key decision in §2.4 Decisions to confirm is initialed by the user, and the verification coverage map (§2.6) has no unexplained `Pending` rows required for coding. Gate 1 passes only when the consistency check `G1-12`, the reviewer-owned requirements checklist `G1-13`, and execution readiness `G1-14` are complete and `docs/checklists/pre-execution.md` is confirmed.
 
-Before asking for sign-off, run the clarify pass (`references/clarify.md`) and the consistency check (`references/consistency-check.md` plus `scripts/validate-docs.sh`). Marker semantics: `[Fill: ...]` is a template placeholder to replace, `[NEEDS CLARIFICATION: <question>]` is a critical unknown that must be answered or waived, and `[ASSUMPTION: <statement>]` is a non-critical default the user must confirm in §2.4 Decisions to confirm.
+Before each stage sign-off, run the clarify pass (`references/clarify.md`) on that stage's documents, the review digest (`scripts/review-digest.sh <project-dir> --stage <N>`), and the deterministic validator (`scripts/validate-docs.sh <project-dir> --stage <N>`); the full consistency check (`references/consistency-check.md`) runs before Stage 4 sign-off and again before coding if documents change. Marker semantics: `[Fill: ...]` is a template placeholder to replace, `[NEEDS CLARIFICATION: <question>]` is a critical unknown that must be answered or waived, and `[ASSUMPTION: <statement>]` is a non-critical default the user must confirm in §2.4 Decisions to confirm. Deterministic scans cover blueprint-managed Markdown only: `docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker `<!-- project-blueprint:scaffold -->`; repo-owned Markdown such as `CHANGELOG.md` and `vendor/` is not scanned. Use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file explicitly.
 
-### 2.1 Mandatory before coding
+### 2.1 Staged user verification (blocking before coding)
 
-| # | Document | Why the user must verify it | Verified (date) |
-|---|---|---|---|
-| 1 | `01-brd.md` | Business goals, priorities, and risks — only the user knows business truth | |
-| 2 | `02-prd.md` | v1 scope and user stories — prevents building the wrong features | |
-| 3 | `03-srs.md` | Requirements and non-functional needs (security, privacy, compliance) | |
-| 4 | `04-sad.md` | Tech stack, architecture, threat model, 3-2-1-1-0 backup design | |
-| 5 | `07-ddd.md` | ERD, 3NF/BCNF normalization, retention — expensive to change once data exists | |
-| 6 | `08-api-spec.md` | API contract — expensive to change once frontend/partners integrate | |
-| 7 | `14-drp.md` | RTO/RPO, backup locations, restore procedure, drill schedule | |
-| 8 | `docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md` | Agent rules, execution loop, and phase order the AI will follow | |
-| 9 | `00-index.md` (project brief and scope contract §1.1) | Scope, constraints, stack, and the agent-facing boundaries everything else traces back to | |
-| 10 | Phase plan (`docs/phases/phase-*.md`) | Phase order, scope, traceable tasks, acceptance criteria, and security checks | |
+Fill and present one stage at a time:
+
+| Stage | # | Document | Why the user must verify it | Verified (date) |
+|---|---|---|---|---|
+| **Stage 1 — Business scope** (before derived documents) | 1 | `00-index.md` (project brief, tech stack, scope contract §1.1) | Scope, constraints, stack, and the agent-facing boundaries everything else traces back to | |
+| Stage 1 — Business scope | 2 | `01-brd.md` | Business goals, priorities, and risks — only the user knows business truth | |
+| Stage 1 — Business scope | 3 | `02-prd.md` | v1 scope and user stories — prevents building the wrong features | |
+| **Stage 2 — Requirements & architecture** | 4 | `03-srs.md` | Requirements and non-functional needs (security, privacy, compliance) derived from the approved PRD | |
+| Stage 2 — Requirements & architecture | 5 | `04-sad.md` | Architecture, threat model, and 3-2-1-1-0 backup design derived from the approved scope | |
+| Stage 2 — Requirements & architecture | 6 | `05-hld.md` | Module breakdown, key flows, and high-level interfaces | |
+| Stage 2 — Requirements & architecture | 7 | `06-lld.md` | Low-level design, components, and interfaces the code will follow | |
+| Stage 2 — Requirements & architecture | 8 | `07-ddd.md` | ERD, 3NF/BCNF normalization, retention — expensive to change once data exists | |
+| Stage 2 — Requirements & architecture | 9 | `08-api-spec.md` | API contract — expensive to change once frontend/partners integrate | |
+| Stage 2 — Requirements & architecture | 10 | `09-uiux-spec.md` (if UI) | Existing design sources, screen flows, page goals/CTAs, forms, design system, accessibility, SEO metadata, analytics | |
+| **Stage 3 — Quality & delivery** | 11 | `10-tdd.md` | Technical design decisions, algorithms, data structures, and implementation constraints | |
+| Stage 3 — Quality & delivery | 12 | `11-test-plan.md` | Test expectations, compatibility matrix, and exit criteria | |
+| Stage 3 — Quality & delivery | 13 | `12-deployment-plan.md` | Release steps, rollback, and pre-deploy checklist | |
+| Stage 3 — Quality & delivery | 14 | `13-operations-runbook.md` | Monitoring, alerts, backup/restore operations, rollback, and incident procedures | |
+| Stage 3 — Quality & delivery | 15 | `14-drp.md` | RTO/RPO, backup locations, restore procedure, and drill schedule | |
+| **Stage 4 — Execution pack** | 16 | `docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md` | Agent rules, execution loop, and phase order the AI will follow | |
+| Stage 4 — Execution pack | 17 | `AGENTS.md` | Instructions and commands the AI reads first in every session | |
+| Stage 4 — Execution pack | 18 | Phase plan (`docs/phases/phase-*.md`) | Phase order, scope, traceable tasks, acceptance criteria, and security checks | |
+| Stage 4 — Execution pack | 19 | `docs/checklists/requirements.md` | Reviewer-owned requirements-quality sign-off (`G1-13`) | |
+
+Stage order is enforced: do not fill any Stage 2–4 document until Stage 1 is Approved; do not fill Stage 3 documents until Stage 2 is Approved; do not create the phase plan or finalize the execution pack (Stage 4) until Stage 3 is Approved. In Lean mode and Custom subset, documents marked `N/A` in the tracker are skipped; the stages and gates still apply to the generated, applicable documents. If a later stage changes an earlier document, update it and re-confirm its sign-off before coding.
 
 ### 2.2 Mandatory before the related stage
 
 | Document | Required before | Why |
 |---|---|---|
-| `05-hld.md`, `06-lld.md` | Implementation phases (Phase 4) | Module breakdown, key flows, low-level design, and interfaces the code will follow |
-| `10-tdd.md` | Coding / technical phases (Phase 4) | Technical design decisions, algorithms, data structures, and implementation constraints |
-| `09-uiux-spec.md` | UI phases (if the project has a UI) | Existing design sources, screen flows, page goals/CTAs, forms, design system, accessibility, SEO metadata, analytics |
-| `11-test-plan.md` | QA / phase testing | Test expectations, compatibility matrix, and exit criteria |
-| `12-deployment-plan.md` | Deployment (Gate 2) | Release steps, rollback, pre-deploy checklist |
-| `13-operations-runbook.md` | Deployment (Gate 2), with `12-deployment-plan.md` | Monitoring, alerts, backup/restore operations, rollback, and incident procedures |
+| `05-hld.md`, `06-lld.md` | Implementation phases (re-confirm if changed after Stage 2) | Module breakdown, key flows, low-level design, and interfaces the code will follow |
+| `09-uiux-spec.md` | UI phases (re-confirm if changed after Stage 2) | Existing design sources, screen flows, page goals/CTAs, forms, design system, accessibility, SEO metadata, analytics |
+| `10-tdd.md` | Coding / technical phases (re-confirm if changed after Stage 3) | Technical design decisions, algorithms, data structures, and implementation constraints |
+| `11-test-plan.md` | QA / phase testing (re-confirm if changed after Stage 3) | Test expectations, compatibility matrix, and exit criteria |
+| `12-deployment-plan.md` | Deployment (Gate 2; re-confirm if changed after Stage 3) | Release steps, rollback, pre-deploy checklist |
+| `13-operations-runbook.md` | Deployment (Gate 2, with `12-deployment-plan.md`) | Monitoring, alerts, backup/restore operations, rollback, and incident procedures |
 | `docs/checklists/web-launch.md` | Deployment (Gate 2, projects with a web UI) | Mobile, link, 404, contrast, form, privacy, SEO, analytics, and cross-browser checks (`WR-01`) |
 
 ### 2.3 Sign-off
 
-| Document | Decision | Approved by | Date | Notes / changes requested |
-|---|---|---|---|---|
-| `00-index.md` (project brief + scope contract) | | | | |
-| `01-brd.md` | | | | |
-| `02-prd.md` | | | | |
-| `03-srs.md` | | | | |
-| `04-sad.md` | | | | |
-| `05-hld.md` | | | | |
-| `06-lld.md` | | | | |
-| `07-ddd.md` | | | | |
-| `08-api-spec.md` | | | | |
-| `09-uiux-spec.md` (if UI) | | | | |
-| `10-tdd.md` | | | | |
-| `11-test-plan.md` | | | | |
-| `12-deployment-plan.md` | | | | |
-| `13-operations-runbook.md` | | | | |
-| `14-drp.md` | | | | |
-| Phase plan (`docs/phases/phase-*.md`) | | | | |
-| Agent pack (`00`, `15`, `20`) | | | | |
+Record each stage approval in order before moving on. A stage is complete only when its Decision is `Approved` and every generated, applicable document in it is marked `Verified`; documents marked `N/A` in the tracker are skipped, and `Changes requested` sends the stage back to its documents.
 
-Status values: `Pending`, `Verified`, `Changes requested`. If changes are requested, update the document, re-ask the user, and re-record the sign-off.
+#### Stage approvals
+
+| Stage | Decision (Pending / Approved / Changes requested) | Approved by | Date | Notes / changes requested |
+|---|---|---|---|---|
+| Stage 1 — Business scope | | | | |
+| Stage 2 — Requirements & architecture | | | | |
+| Stage 3 — Quality & delivery | | | | |
+| Stage 4 — Execution pack | | | | |
+
+#### Document sign-off
+
+| Stage | Document | Decision | Approved by | Date | Notes / changes requested |
+|---|---|---|---|---|---|
+| 1 | `00-index.md` (project brief + scope contract) | | | | |
+| 1 | `01-brd.md` | | | | |
+| 1 | `02-prd.md` | | | | |
+| 2 | `03-srs.md` | | | | |
+| 2 | `04-sad.md` | | | | |
+| 2 | `05-hld.md` | | | | |
+| 2 | `06-lld.md` | | | | |
+| 2 | `07-ddd.md` | | | | |
+| 2 | `08-api-spec.md` | | | | |
+| 2 | `09-uiux-spec.md` (if UI) | | | | |
+| 3 | `10-tdd.md` | | | | |
+| 3 | `11-test-plan.md` | | | | |
+| 3 | `12-deployment-plan.md` | | | | |
+| 3 | `13-operations-runbook.md` | | | | |
+| 3 | `14-drp.md` | | | | |
+| 4 | Core agent pack (`00-project-rules`, `15-workflow`, `20-roadmap`) | | | | |
+| 4 | `AGENTS.md` | | | | |
+| 4 | Phase plan (`docs/phases/phase-*.md`) | | | | |
+| 4 | `docs/checklists/requirements.md` | | | | |
+
+Stage decisions: `Pending`, `Approved`, `Changes requested`. Document decisions: `Pending`, `Verified`, `Changes requested`, `N/A` (skipped document). If changes are requested, update that stage's documents, re-run clarify and the relevant checks, re-ask the user, and re-record the sign-off in that stage's rows.
 
 ### 2.4 Waivers, resolved clarifications, and decisions to confirm
 
@@ -131,7 +159,7 @@ The user also reviews the reviewer-owned requirements-quality checklist `docs/ch
 
 #### Decisions to confirm
 
-List every `[ASSUMPTION: ...]` marker from the documents and every key non-obvious decision (scope, stack, auth, data, integrations, deploy, security, existing-asset handling) here for explicit user confirmation. Run `bash <skill-base-dir>/scripts/review-digest.sh <project-dir>` to print every assumption, open clarification, and unresolved placeholder across the documents. The user initials each row; an assumption without initials is not approved and blocks sign-off.
+List every `[ASSUMPTION: ...]` marker from the documents and every key non-obvious decision (scope, stack, auth, data, integrations, deploy, security, existing-asset handling) here for explicit user confirmation. Run `bash <skill-base-dir>/scripts/review-digest.sh <project-dir> --stage <N>` to print every assumption, open clarification, and unresolved placeholder for the current stage (use `--include` for extra files). The user initials each row; an assumption without initials is not approved and blocks sign-off.
 
 | ID | Decision / assumption | Source (file §) | User initials | Date |
 |---|---|---|---|---|
@@ -150,55 +178,55 @@ Complete `docs/checklists/pre-execution.md` and confirm it before the first line
 
 ### 2.6 Verification coverage map
 
-Every generated file, who verifies it, and when. `User` = the user reads and signs off in §2.3; `Agent` = the AI fills and self-checks the file; `Validator` = deterministic checks (`scripts/validate-docs.sh`, `scripts/preflight.sh`) plus the consistency check. Update each row as verification completes. In Lean mode, mark skipped rows `N/A — lean mode`. Before coding, every row required for the current stage must be `Verified`, `Agent-checked`, or `N/A — lean mode` — no unexplained `Pending` rows. Status values: `Pending`, `Verified`, `Agent-checked`, `Changes requested`, `N/A — lean mode`.
+Every generated file, who verifies it, and when. `User` = the user reads and signs off in §2.3; `Agent` = the AI fills and self-checks the file; `Validator` = deterministic checks (`scripts/validate-docs.sh`, `scripts/preflight.sh`) plus the consistency check. Update each row as verification completes. In Lean mode, mark skipped rows `N/A — lean mode`. Before coding, every row must be `Verified`, `Agent-checked`, or `N/A — lean mode` — no unexplained `Pending` rows. Status values: `Pending`, `Verified`, `Agent-checked`, `Changes requested`, `N/A — lean mode`.
 
 | File | Who verifies | Required before / when | Status |
 |---|---|---|---|
-| `docs/00-index.md` (brief, scope contract, trackers) | User + Validator | Before coding | Pending |
-| `docs/01-brd.md` | User | Before coding | Pending |
-| `docs/02-prd.md` | User | Before coding | Pending |
-| `docs/03-srs.md` | User | Before coding | Pending |
-| `docs/04-sad.md` | User | Before coding | Pending |
-| `docs/05-hld.md` | User | Before implementation phases | Pending |
-| `docs/06-lld.md` | User | Before implementation phases | Pending |
-| `docs/07-ddd.md` | User | Before coding | Pending |
-| `docs/08-api-spec.md` | User | Before coding | Pending |
-| `docs/09-uiux-spec.md` | User | Before UI phases | Pending |
-| `docs/10-tdd.md` | User | Before coding / technical phases | Pending |
-| `docs/11-test-plan.md` | User | Before QA | Pending |
-| `docs/12-deployment-plan.md` | User | Before deploy (Gate 2) | Pending |
-| `docs/13-operations-runbook.md` | User | Before deploy (Gate 2) | Pending |
-| `docs/14-drp.md` | User | Before coding | Pending |
-| `docs/checklists/requirements.md` | User | Before coding | Pending |
+| `docs/00-index.md` (brief, scope contract, trackers) | User + Validator | Stage 1 approval | Pending |
+| `docs/01-brd.md` | User | Stage 1 approval | Pending |
+| `docs/02-prd.md` | User | Stage 1 approval | Pending |
+| `docs/03-srs.md` | User | Stage 2 approval | Pending |
+| `docs/04-sad.md` | User | Stage 2 approval | Pending |
+| `docs/05-hld.md` | User | Stage 2 approval | Pending |
+| `docs/06-lld.md` | User | Stage 2 approval | Pending |
+| `docs/07-ddd.md` | User | Stage 2 approval | Pending |
+| `docs/08-api-spec.md` | User | Stage 2 approval | Pending |
+| `docs/09-uiux-spec.md` | User | Stage 2 approval | Pending |
+| `docs/10-tdd.md` | User | Stage 3 approval | Pending |
+| `docs/11-test-plan.md` | User | Stage 3 approval | Pending |
+| `docs/12-deployment-plan.md` | User | Stage 3 approval | Pending |
+| `docs/13-operations-runbook.md` | User | Stage 3 approval | Pending |
+| `docs/14-drp.md` | User | Stage 3 approval | Pending |
+| `docs/checklists/requirements.md` | User | Stage 4 approval | Pending |
 | `docs/checklists/pre-execution.md` | User + Agent | Before coding (G1-14) | Pending |
 | `docs/checklists/web-launch.md` | User + Agent | Before deploy (Gate 2, web UI) | Pending |
-| `docs/agents/README.md` | Agent | Before coding | Pending |
-| `docs/agents/00-project-rules.md` | User + Validator | Before coding | Pending |
-| `docs/agents/01-system-overview.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/02-architecture.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/03-orchestrator.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/04-planner-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/05-architect-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/06-backend-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/07-frontend-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/08-qa-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/09-debug-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/10-security-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/11-devops-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/12-reporter-agent.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/13-agent-communication.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/14-project-memory.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/15-workflow.md` | User + Validator | Before coding | Pending |
-| `docs/agents/16-repository-structure.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/17-coding-standard.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/18-testing-standard.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/19-deployment.md` | Agent + Validator | Before coding | Pending |
-| `docs/agents/20-roadmap.md` | User + Validator | Before coding | Pending |
-| `docs/phases/phase-*.md` (phase plan) | User + Validator | Before coding / active phase | Pending |
-| `README.md` | Agent + Validator | Before coding | Pending |
-| `AGENTS.md` | User + Agent | Before coding | Pending |
-| `.env.example` | Agent + Validator | Before coding | Pending |
-| `.gitignore` | Validator | Before coding | Pending |
+| `docs/agents/README.md` | Agent | Stage 4 approval | Pending |
+| `docs/agents/00-project-rules.md` | User + Validator | Stage 4 approval | Pending |
+| `docs/agents/01-system-overview.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/02-architecture.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/03-orchestrator.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/04-planner-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/05-architect-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/06-backend-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/07-frontend-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/08-qa-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/09-debug-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/10-security-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/11-devops-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/12-reporter-agent.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/13-agent-communication.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/14-project-memory.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/15-workflow.md` | User + Validator | Stage 4 approval | Pending |
+| `docs/agents/16-repository-structure.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/17-coding-standard.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/18-testing-standard.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/19-deployment.md` | Agent + Validator | Stage 4 approval | Pending |
+| `docs/agents/20-roadmap.md` | User + Validator | Stage 4 approval | Pending |
+| `docs/phases/phase-*.md` (phase plan) | User + Validator | Stage 4 approval | Pending |
+| `README.md` | Agent + Validator | Stage 4 approval | Pending |
+| `AGENTS.md` | User + Agent | Stage 4 approval | Pending |
+| `.env.example` | Agent + Validator | Stage 4 approval | Pending |
+| `.gitignore` | Validator | Stage 4 approval | Pending |
 
 ## 3. Document tracker
 

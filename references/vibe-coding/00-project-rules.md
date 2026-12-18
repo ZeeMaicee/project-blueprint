@@ -24,13 +24,22 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 
 ## 2. User verification gate (before any code)
 
-- No code is written (Phase 4) until the user has read and signed off on the mandatory documents in `docs/00-index.md` §2 and Gate 1 passes.
-- Mandatory before coding: `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `14-drp.md`, this pack's `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`, and the reviewer checklist `docs/checklists/requirements.md`.
-- Mandatory before the related stage: `docs/09-uiux-spec.md` (UI phases), `docs/11-test-plan.md` (QA), `docs/12-deployment-plan.md` (deployment / Gate 2).
-- Before sign-off: clarify has resolved every critical `[NEEDS CLARIFICATION]` marker, and the consistency check has zero open CRITICAL/HIGH findings.
+- The user verifies documents in **four ordered stages** recorded in `docs/00-index.md` §2.1–§2.3. Fill and present **one stage at a time**; never present all 14 documents at once and never fill a later stage's documents until the previous stage is Approved.
+- No code is written (Phase 4) until all four stages are Approved in `docs/00-index.md` §2.3 and Gate 1 passes.
+
+| Stage | Documents the user verifies | Unlocks |
+|---|---|---|
+| Stage 1 — Business scope | `00-index.md` (project brief, tech stack, scope contract §1.1), `01-brd.md`, `02-prd.md` | Filling derived documents (Stage 2) |
+| Stage 2 — Requirements & architecture | `03-srs.md`, `04-sad.md`, `05-hld.md`, `06-lld.md`, `07-ddd.md`, `08-api-spec.md`, `09-uiux-spec.md` (if UI) | Filling delivery documents (Stage 3) |
+| Stage 3 — Quality & delivery | `10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Creating the phase plan and execution pack (Stage 4) |
+| Stage 4 — Execution pack | `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`, `AGENTS.md`, the phase plan (`docs/phases/phase-*.md`), and the reviewer checklist `docs/checklists/requirements.md` | Coding (Phase 4), after execution readiness |
+
+- Before each stage sign-off: clarify has resolved every critical `[NEEDS CLARIFICATION]` marker in that stage, and the scoped checks pass (`scripts/validate-docs.sh <project-dir> --stage <N>` and `scripts/review-digest.sh <project-dir> --stage <N>`; no unresolved placeholders or errors in the stage). Before Stage 4 approval the full consistency check has zero open CRITICAL/HIGH findings.
+- Before the related stage (re-confirm in §2.3 if changed after its stage): `05-hld.md` and `06-lld.md` before implementation phases; `09-uiux-spec.md` before UI phases; `11-test-plan.md` before QA; `12-deployment-plan.md` and `13-operations-runbook.md` before deployment / Gate 2; `docs/checklists/web-launch.md` before deployment for projects with a web UI (`N/A — no web UI` otherwise).
 - Before the first line of code: complete `docs/checklists/pre-execution.md`, confirm it with the user, and record `G1-14` in `docs/00-index.md` §2.5.
-- If the user requests changes, update the document, re-run clarify and the consistency check, re-confirm, and update the sign-off table.
-- Never assume approval. Wait for the user's explicit confirmation.
+- Record each stage decision (`Pending` / `Approved` / `Changes requested`) and document decision (`Pending` / `Verified` / `Changes requested` / `N/A`) in `docs/00-index.md` §2.3, refresh the §2.6 verification coverage map, and list every `[ASSUMPTION]` and key decision in §2.4 Decisions to confirm for the user's initials. If the user requests changes, update that stage's documents, re-run clarify and the relevant checks, re-confirm, and update the sign-off rows.
+- Deterministic scans cover blueprint-managed Markdown only (`docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker `<!-- project-blueprint:scaffold -->`); use `.blueprintignore` or `--exclude` for legacy Markdown under `docs/`, and `--include` to scan an extra file.
+- Never assume approval. Wait for the user's explicit confirmation of each stage.
 
 ## 3. Scope rules
 
@@ -45,12 +54,12 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 ## 4. Execution rules
 
 - One phase at a time. No parallel phase work.
-- Confirm the user verification sign-off and `G1-14` in `docs/00-index.md` §2 before the first phase.
+- Confirm all four stages are Approved in `docs/00-index.md` §2.3 and `G1-14` is confirmed in §2.5 before the first phase.
 - Run the preflight check before starting a phase: `bash scripts/preflight.sh .` (or the skill's `scripts/preflight.sh <project-dir>`). Fix every error.
 - Confirm the active phase passes the Definition of Ready: dependency Done, phase file complete, tests-first plan, test baseline, rollback/restore known, memory read.
 - Read the active phase file and its acceptance criteria before coding.
 - No scope creep. Record change requests in the phase file and ask the user.
-- While filling documents: never guess a critical requirement (auth, sensitive data, money, compliance, retention, backup/DR). Use `[NEEDS CLARIFICATION: <question>]`; mark non-critical defaults as `[ASSUMPTION: <statement>]`.
+- While filling documents: fill one stage at a time, wait for its sign-off, and never guess a critical requirement (auth, sensitive data, money, compliance, retention, backup/DR). Use `[NEEDS CLARIFICATION: <question>]`; mark non-critical defaults as `[ASSUMPTION: <statement>]` and list them in `docs/00-index.md` §2.4 Decisions to confirm.
 - Phase tasks use the traceable format `T-001 [P] [FR-xx] [path] ...` (see `04-planner-agent.md`). Tests come before implementation; P1/MVP slices come first.
 - Before marking a phase Done, run the converge check (`references/converge.md`): append remaining gaps as `CT-xx` tasks (append-only, never rewrite existing tasks) until the verdict is `Converged`, or the user accepts the remaining items in writing.
 - Update `docs/00-index.md` and `docs/agents/14-project-memory.md` after every phase.
@@ -109,7 +118,7 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 
 ## 10. Stop and escalate when
 
-- The user verification sign-off in `docs/00-index.md` §2 is missing
+- The staged user verification sign-off in `docs/00-index.md` §2.3 is missing, Pending, or Changes requested
 - The pre-execution checklist is incomplete or `G1-14` is not confirmed
 - An unresolved `[NEEDS CLARIFICATION]` marker affects a critical requirement
 - A request falls outside the approved scope (§1.1)

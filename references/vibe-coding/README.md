@@ -4,7 +4,7 @@ This folder contains the agent orchestration documents for {{PROJECT_NAME}}. The
 
 ## Reading order
 
-0. `docs/00-index.md` §1.1 (scope boundaries) and §2 (the user verification checklist the user must sign off on before coding)
+0. `docs/00-index.md` §1.1 (scope boundaries) and §2.1–§2.3 (the four staged user verification checkpoints the user signs off in order before coding)
 1. `00-project-rules.md` — non-negotiable rules for all agents (includes the user verification gate, scope rules, and memory rules)
 2. `14-project-memory.md` — read the last session handoff, open questions, and relevant ADRs
 3. `15-workflow.md` — the end-to-end loop and gates
@@ -72,7 +72,7 @@ Status values: `Draft`, `In review`, `Approved`, `Outdated`.
 - Keep this pack consistent with the 14 project documents.
 - Do not duplicate content that already has a canonical document; link to it.
 - Update the status tracker after every phase.
-- No coding until the user has verified the mandatory documents in `docs/00-index.md` §2, Gate 1 passes, `docs/checklists/pre-execution.md` is complete, and `G1-14` is confirmed.
+- No coding until all four stages in `docs/00-index.md` §2.3 are Approved (one stage at a time; never all 14 documents at once), §2.4 Decisions to confirm are initialed, §2.6 has no unexplained `Pending` rows, Gate 1 passes, `docs/checklists/pre-execution.md` is complete, and `G1-14` is confirmed. Use `scripts/validate-docs.sh <project-dir> --stage <N>` and `scripts/review-digest.sh <project-dir> --stage <N>` before each stage sign-off.
 - Work only inside the scope contract (`docs/00-index.md` §1.1); out-of-scope work becomes a `CR-xx` change request.
 - Read memory before each session/phase and append a session handoff (`SH-xx`) before ending; append-only, evidence-linked, no secrets or PII.
 - Resolve critical unknowns with `[NEEDS CLARIFICATION: ...]`; never guess. Before marking a phase Done, run the converge check (`docs/agents/03-orchestrator.md`).

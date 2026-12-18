@@ -16,7 +16,7 @@ Coordinates the vibe coding loop. Owns state, sequencing, and gate decisions. Do
 ## 2. Responsibilities
 
 - Pick the next phase from `docs/agents/20-roadmap.md` and the tracker.
-- Enforce the user verification gate in `docs/00-index.md` §2 before starting Phase 4.
+- Enforce the staged user verification gate in `docs/00-index.md` §2.1–§2.3: one stage at a time, never all 14 documents at once, before starting Phase 4.
 - Run the preflight check and require the pre-execution checklist (`G1-14`) before dispatch.
 - Confirm dependencies are Done before starting.
 - Enforce the scope contract (`docs/00-index.md` §1.1) and stop out-of-scope work.
@@ -64,7 +64,7 @@ flowchart LR
 
 ## 6. Rules
 
-- Never start Phase 4 until the mandatory pre-coding documents are marked verified in `docs/00-index.md` §2.
+- Never start Phase 4 until all four stages are Approved in `docs/00-index.md` §2.3 (stage and document rows verified), §2.4 Decisions to confirm are initialed, and §2.6 has no unexplained `Pending` rows.
 - Never dispatch work before the preflight check passes and `G1-14` is confirmed.
 - Never allow edits outside the scope contract (`docs/00-index.md` §1.1); stop and ask for a `CR-xx`.
 - Never start a phase whose dependencies are not Done.

@@ -28,8 +28,8 @@ Project modes: **Full blueprint** is the default (14 project documents + index, 
 7. **Security gates**: no deploy until Gate 2 in `references/security-gates.md` passes. No "done" until Gate 3 passes. These gates apply in every project mode (Full, Lean, and Custom subset).
 8. **Sequential phases**: execute one phase at a time, verify it, update the tracker, then continue.
 9. **Optional integrations are opt-in**: ask via the interactive question tool (or its plain-text fallback) in discovery Round 4, following `references/question-tools.md`, install third-party skills (`ui-ux-pro-max`, `security-audit`) only on an explicit "yes", and never modify third-party skill files. When screen designs or a design system/brand already exist, recommend `No, skip` for `ui-ux-pro-max`; if installed anyway, use it only for UX, accessibility, and stack guidance — never to replace the existing visual design.
-10. **User verifies before coding**: after the documents are filled (and the phase plan is ready), present the mandatory verification list in `docs/00-index.md` §2 (with the verification coverage map §2.6) and wait for the user's explicit sign-off. Never start Phase 4 or a related stage without the documents required for that stage verified in §2.3, the coverage map updated, and Decisions to confirm (§2.4) initialed.
-11. **No silent guessing**: while filling documents, mark critical unknowns (auth, sensitive data, money, compliance, retention, backup/DR) with `[NEEDS CLARIFICATION: <question>]` and non-critical defaults with `[ASSUMPTION: <statement>]`. List every assumption and key decision in `docs/00-index.md` §2.4 Decisions to confirm for the user's initials, and run `scripts/review-digest.sh` to surface them all. Resolve clarifications before user sign-off; never guess a critical requirement.
+10. **Staged user verification before coding**: verify documents in four ordered stages recorded in `docs/00-index.md` §2.1–§2.3 — Stage 1 business scope (`00-index` brief + §1.1 scope contract, `01-brd`, `02-prd`) before derived documents are filled; Stage 2 requirements & architecture; Stage 3 quality & delivery; Stage 4 execution pack (agent pack, `AGENTS.md`, phase plan, requirements checklist). Never present all 14 documents at once. Wait for the user's explicit approval after each stage before filling the next. Never start Phase 4 or a related stage without all four stages Approved, the documents required for that stage verified in §2.3, the verification coverage map (§2.6) updated, and Decisions to confirm (§2.4) initialed.
+11. **No silent guessing**: while filling documents, mark critical unknowns (auth, sensitive data, money, compliance, retention, backup/DR) with `[NEEDS CLARIFICATION: <question>]` and non-critical defaults with `[ASSUMPTION: <statement>]`. List every assumption and key decision in `docs/00-index.md` §2.4 Decisions to confirm for the user's initials, and run `scripts/review-digest.sh <project-dir> --stage <N>` to surface every marker for the current stage. Resolve clarifications before each stage sign-off; never guess a critical requirement.
 12. **Scope guard**: the agent-facing scope contract lives in `docs/00-index.md` §1.1 (allowed paths, forbidden actions, approved dependencies). No code outside the approved scope; out-of-scope work becomes a `CR-xx` change request that needs user approval. See `references/scope-guard.md`.
 13. **Execution readiness**: no Phase 4 work until `docs/checklists/pre-execution.md` is complete with evidence, the active phase passes the Definition of Ready, the preflight passes, and the user confirms `G1-14`. A checklist is not a substitute for user sign-off.
 14. **Project memory**: read `docs/agents/14-project-memory.md` at the start of every session/phase and write a session handoff before ending one. Append-only, evidence-linked, no secrets or PII. See `references/memory-protocol.md`.
@@ -74,58 +74,65 @@ This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack
 
 **Language**: write documents in the user's working language. Template headings are canonical English; translate headings when writing in another language. Keep document codes (BRD, PRD, ...) and filenames unchanged.
 
-### Phase 2 — Fill documents
+### Phase 2 — Fill documents in ordered stages
 
-Complete every generated template in `references/document-templates/` inside the project's `docs/` folder, in order: `00-index` → `01-brd` → ... → `14-drp` (Lean mode and Custom subset: only the generated documents; documents marked `N/A` in the tracker are skipped).
+Complete the generated templates in `references/document-templates/` inside `docs/` in four ordered stages. Never fill a later stage until the previous stage is Approved in `docs/00-index.md` §2.3, and never ask the user to review all 14 documents at once.
 
-Then complete the vibe coding pack in `docs/agents/` using `references/vibe-coding/`, in reading order: `00-project-rules` → `15-workflow` → `01-system-overview` → `20-roadmap` → role docs `03`–`12` → standards `16`–`18` → `14-project-memory`.
+| Stage | Fill | Unlocks |
+|---|---|---|
+| 1 — Business scope | `docs/00-index.md` (project brief, tech stack, scope contract §1.1, tracker and coverage-map setup), `docs/01-brd.md`, `docs/02-prd.md` | Filling derived documents (Stage 2) |
+| 2 — Requirements & architecture | `docs/03-srs.md`, `04-sad.md`, `05-hld.md`, `06-lld.md`, `07-ddd.md`, `08-api-spec.md`, `09-uiux-spec.md` (if UI) | Filling delivery documents (Stage 3) |
+| 3 — Quality & delivery | `docs/10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Creating the phase plan and Stage 4 execution pack |
+| 4 — Execution pack | Vibe coding pack in `docs/agents/`, `AGENTS.md`, `docs/checklists/requirements.md`, and the phase plan (`references/phase-planning.md`) | Coding (Phase 4), after execution readiness |
+
+Lean mode and Custom subset fill only generated documents; documents marked `N/A` in the tracker are skipped. For Stage 4, complete the vibe coding pack in `docs/agents/` using `references/vibe-coding/`, in reading order: `00-project-rules` → `15-workflow` → `01-system-overview` → `20-roadmap` → role docs `03`–`12` → standards `16`–`18` → `14-project-memory`.
+
+After filling each stage, run the checks in Phase 2.5, present that stage to the user, and wait for explicit approval recorded in `docs/00-index.md` §2.3 (stage and document rows) with §2.6 coverage-map rows updated. Only after Approved, fill the next stage. If the user requests changes, update that stage's documents, rerun the checks, and re-confirm.
 
 Rules:
 
 - Never silently guess a critical requirement. Use the markers from `references/clarify.md`: `[Fill: ...]` (template placeholder to replace), `[NEEDS CLARIFICATION: <question>]` (critical unknown — ask the user, do not guess), `[ASSUMPTION: <statement>]` (non-critical default for the user to confirm).
-- No `[Fill: ...]` placeholders left behind when Phase 2 is done.
+- No `[Fill: ...]` placeholders left in a stage's documents when that stage is presented for sign-off.
 - Cross-reference related documents and keep IDs consistent (`BR-01`, `FR-01`, `TC-01`, ...).
 - DDD must include the ERD (Mermaid) and the normalization rationale.
-- SAD must map the 3-2-1-1-0 backup architecture.
-- DRP must include a step-by-step restore procedure and a test schedule.
+- SAD must map the 3-2-1-1-0 backup architecture; DRP must include a step-by-step restore procedure and a test schedule.
 - Security requirements belong in SRS and SAD, not only in the gate checklist.
 - The 14 project documents remain the canonical source. `docs/agents/02-architecture.md` and `docs/agents/19-deployment.md` are indexes/pointers to the canonical docs — do not duplicate their content.
 - Keep `docs/agents/` consistent with the project docs and fill its status tracker.
-- Fill `docs/00-index.md` §1.1 scope boundaries from the BRD/PRD and the discovery answers, and create the initial entries in `docs/agents/14-project-memory.md` (project invariants, first ADRs, existing-asset sources and baseline test result, glossary, constraints, initial handoff) following `references/memory-protocol.md`.
-- List every `[ASSUMPTION: ...]` and every key non-obvious decision in `docs/00-index.md` §2.4 Decisions to confirm for the user's initials, and update the §2.6 verification coverage map for generated files (`User`, `Agent`, `Validator`, or `N/A — lean mode`).
-- **Existing design (source of truth):** if Round 1C reports screen designs or a design system/brand, read the sources listed in `09-uiux-spec.md` §9 and extract them instead of inventing: tokens, typography, spacing, components, and brand assets go into §10–§14 with the source recorded; reuse existing components and tokens. Do not redesign, restyle, or replace the existing design without explicit user approval. Measure contrast and accessibility as found; record failures and gaps as findings with an owner in §17 or as `[NEEDS CLARIFICATION]` — not silent fixes.
+- In Stage 1, fill `docs/00-index.md` §1.1 scope boundaries from the BRD/PRD and discovery answers, and create the initial entries in `docs/agents/14-project-memory.md` (project invariants, first ADRs, existing-asset sources and baseline test result, glossary, constraints, initial handoff) following `references/memory-protocol.md`.
+- List every `[ASSUMPTION: ...]` and every key non-obvious decision in `docs/00-index.md` §2.4 Decisions to confirm for the user's initials, and update the §2.6 verification coverage map for the files completed in each stage (`User`, `Agent`, `Validator`, or `N/A — lean mode`).
+- **Existing design (source of truth):** if Round 1C reports screen designs or a design system/brand, read the sources listed in `09-uiux-spec.md` §9 during Stage 2 and extract them instead of inventing: tokens, typography, spacing, components, and brand assets go into §10–§14 with the source recorded; reuse existing components and tokens. Do not redesign, restyle, or replace the existing design without explicit user approval. Measure contrast and accessibility as found; record failures and gaps as findings with an owner in §17 or as `[NEEDS CLARIFICATION]` — not silent fixes.
 - **Existing docs, architecture, and code:** fill `04-sad.md` §1.1 (as-is baseline) from the sources, record the current stack and components, existing ERD/schema (`07-ddd.md`), existing API contracts (`08-api-spec.md`), and the baseline test/build result (`11-test-plan.md` §1.1). Mark new or changed parts as to-be, list conflicts or undocumented parts as `[NEEDS CLARIFICATION]`, and list existing paths in the scope contract (`00-index.md` §1.1) as read-only unless the active phase edits them. Do not rewrite working code, schemas, or docs from scratch without explicit approval.
 - If `ui-ux-pro-max` is enabled, load it and use its design-system and UX guidance to fill `09-uiux-spec.md` (record tokens/styles and link any persisted `design-system/` files). If the project already has a design or brand, use it only for UX, accessibility, and stack guidance and keep the existing design as source of truth. If it is not enabled, fill the template from the project brief and existing design sources only.
 - For web UIs, fill `09-uiux-spec.md` §4–§6 and §10–§15 (page goals/CTAs, contact and trust proof, forms and confirmation, contrast, mobile real-device rules, SEO/share metadata, analytics), `02-prd.md` §10 (conversion goal, contact channels, social proof sources), `03-srs.md` NFR-13–NFR-16, `11-test-plan.md` §9 (compatibility matrix and web launch tests), and `12-deployment-plan.md` §10 from the discovery answers. Otherwise record `N/A — no web UI`.
 
-### Phase 2.5 — Clarify and consistency check
+### Phase 2.5 — Per-stage clarify and consistency check
 
-Run both before asking the user to verify anything:
+Run before each stage sign-off, restricted to the documents through that stage (`<project-dir>` is the generated project, `<stage>` is 1–4):
 
-1. **Clarify** — follow `references/clarify.md`. Scan the filled documents for ambiguity, ask at most 5 high-impact questions (in batches of at most 3, using the portable protocol in `references/question-tools.md`), write the answers back into the documents, and resolve every critical `[NEEDS CLARIFICATION]` marker. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4. List every remaining `[ASSUMPTION]` and key decision in §2.4 Decisions to confirm for the user's initials.
-2. **Consistency check** — follow `references/consistency-check.md` and run the deterministic validator and review digest first:
+```sh
+bash <skill-base-dir>/scripts/validate-docs.sh <project-dir> --stage <stage>
+bash <skill-base-dir>/scripts/review-digest.sh <project-dir> --stage <stage>
+```
 
-   ```sh
-   bash <skill-base-dir>/scripts/validate-docs.sh <project-dir>
-   bash <skill-base-dir>/scripts/review-digest.sh <project-dir>
-   ```
+1. **Clarify** — follow `references/clarify.md` on the current stage's documents. Scan for ambiguity, ask at most 5 high-impact questions (in batches of at most 3, using the portable protocol in `references/question-tools.md`), write the answers back into the documents, and resolve every critical `[NEEDS CLARIFICATION]` marker. Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4. List every remaining `[ASSUMPTION]` and key decision in §2.4 Decisions to confirm for the user's initials.
+2. **Deterministic checks** — fix every `ERROR` and list every `[ASSUMPTION]` printed by the digest in §2.4 Decisions to confirm. Scans cover blueprint-managed Markdown only (`docs/` plus scaffold-marked root `README.md`/`AGENTS.md`), so repo-owned Markdown such as `CHANGELOG.md` and `vendor/` is ignored; use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file.
+3. **Consistency check** — before Stage 4 sign-off, and again before coding if documents changed, run the full analysis in `references/consistency-check.md` with full-project `validate-docs.sh` and `review-digest.sh`. Fix CRITICAL/HIGH findings (with user approval) and rerun until the validator reports no `ERROR` and the report has zero open CRITICAL/HIGH findings. Record the report path as Gate 1 evidence (`G1-12`).
+4. In Stage 4, ask the user to review the reviewer-owned checklist `docs/checklists/requirements.md` (`G1-13`). The AI must never tick reviewer checkboxes.
+5. Update `docs/00-index.md` §2.6 coverage map for every file verified in the stage (`User`, `Agent`, `Validator`, or `N/A — lean mode`), present the stage with a one-line reason per document and the digest, and wait for the user's explicit approval recorded in §2.3. No row required for coding may stay `Pending` when sign-off is requested.
 
-   Fix CRITICAL/HIGH findings (with user approval) and rerun until the validator reports no `ERROR` and the report has zero open CRITICAL/HIGH findings. Every `[ASSUMPTION]` printed by the digest must be listed in §2.4 Decisions to confirm. Record the report path as Gate 1 evidence (`G1-12`).
-3. Ask the user to review the reviewer-owned checklist `docs/checklists/requirements.md` (`G1-13`). The AI must never tick reviewer checkboxes.
-4. Fill `docs/00-index.md` §2.6 Verification coverage map: every generated file, who verifies it (`User`, `Agent`, `Validator`, or `N/A — lean mode`), and when; no row required for coding may stay `Pending` when sign-off is requested.
+### Phase 3 — Phase plan (Stage 4)
 
-### Phase 3 — Phase plan
+Run after Stage 3 — Quality & delivery is Approved. Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Use the traceable task format (`T-001 [P] [FR-xx] [path] ...`), tests first, checkpoints per group, and MVP (P1) slices first. Fill the trackers in `docs/00-index.md` and `docs/agents/20-roadmap.md`; the roadmap and phase files must agree.
 
-Follow `references/phase-planning.md`. Create `docs/phases/phase-NN-<name>.md` files, each with scope, tasks, acceptance criteria, security checks, and dependencies. Use the traceable task format (`T-001 [P] [FR-xx] [path] ...`), tests first, checkpoints per group, and MVP (P1) slices first. Fill the trackers in `docs/00-index.md` and `docs/agents/20-roadmap.md`; the roadmap and phase files must agree.
+#### User verification — Stage 4 sign-off (blocking before coding)
 
-#### User verification (blocking before coding)
+When the agent pack, `docs/checklists/requirements.md`, and phase plan are ready:
 
-When the documents and phase plan are ready, stop and ask the user to read and verify the mandatory list in `docs/00-index.md` §2:
-
-- Before coding (§2.1): `00-index.md` (project brief and scope contract §1.1), `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `10-tdd.md`, `14-drp.md`, the phase plan (`docs/phases/phase-*.md`), the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`), and the requirements-quality checklist `docs/checklists/requirements.md`.
-- Before the related stage (§2.2): `05-hld.md` and `06-lld.md` (before implementation phases), `09-uiux-spec.md` (before UI phases), `11-test-plan.md` (before QA), `12-deployment-plan.md` and `13-operations-runbook.md` (before deployment / Gate 2), and `docs/checklists/web-launch.md` (before deployment for projects with a web UI; `N/A — no web UI` otherwise).
-
-Confirm the consistency check is clean first. Present the list with a one-line reason per document, share the review digest (`scripts/review-digest.sh`) so every `[ASSUMPTION]` and key decision is visible, and ask the user to initial §2.4 Decisions to confirm. Wait for the user's explicit confirmation, and record the sign-off in `docs/00-index.md` §2.3 (waivers and resolved clarifications in §2.4). Update every relevant row of the verification coverage map (§2.6) to `Verified`, `Agent-checked`, or `N/A — lean mode`; no unexplained `Pending` row required for coding may remain. If the user requests changes, update the documents, rerun clarify/consistency checks, refresh the coverage map and Decisions to confirm, and re-confirm. Do not start Phase 4 until the required documents are marked verified, Decisions to confirm are initialed, and Gate 1 passes. Verify §2.2 documents before starting their stage (for example `05-hld.md`/`06-lld.md` before implementation phases, `12-deployment-plan.md`/`13-operations-runbook.md` before deploy).
+- Run the full consistency check (`references/consistency-check.md` with full `validate-docs.sh` and `review-digest.sh`) and confirm Stages 1–3 are Approved in `docs/00-index.md` §2.3, Decisions to confirm (§2.4) are initialed, and the consistency report has zero open CRITICAL/HIGH findings.
+- Ask the user to verify Stage 4 (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`, `AGENTS.md`, the phase plan `docs/phases/phase-*.md`, and the reviewer-owned `docs/checklists/requirements.md`), share the review digest, and record approval in §2.3 (stage and document rows) with §2.6 coverage-map rows updated to `Verified`, `Agent-checked`, or `N/A — lean mode`.
+- Before the related stage (§2.2), re-confirm: `05-hld.md` and `06-lld.md` before implementation phases; `09-uiux-spec.md` before UI phases; `11-test-plan.md` before QA; `12-deployment-plan.md` and `13-operations-runbook.md` before deployment / Gate 2; and `docs/checklists/web-launch.md` before deployment for projects with a web UI (`N/A — no web UI` otherwise).
+- Do not start Phase 4 until all four stages are Approved in §2.3, Decisions to confirm are initialed, the §2.6 coverage map has no unexplained `Pending` rows, the consistency check is clean, and Gate 1 passes. If the user requests changes, update the affected documents, rerun clarify/consistency checks, refresh the coverage map and Decisions to confirm, and re-confirm.
 
 Then complete execution readiness:
 
@@ -138,7 +145,7 @@ Then complete execution readiness:
 
 - Before dispatching the first task: run the preflight, read `docs/agents/14-project-memory.md` (last handoff, open questions, relevant ADRs), and confirm the active phase's Definition of Ready.
 - Execute exactly one phase per iteration, following the agent roles in `docs/agents/03-orchestrator.md` and the loop in `docs/agents/15-workflow.md`.
-- Start only when the previous phase is Done, the plan's acceptance criteria pass, the user verification checklist in `docs/00-index.md` §2.1–§2.2 is marked verified in §2.3, Decisions to confirm (§2.4) are initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows for the stage, and `G1-14` is confirmed.
+- Start only when the previous phase is Done, the plan's acceptance criteria pass, all four stages in `docs/00-index.md` §2.3 are Approved (documents required for that stage verified), Decisions to confirm (§2.4) are initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows, and `G1-14` is confirmed.
 - Enforce the scope contract (`docs/00-index.md` §1.1). Stop out-of-scope work, record a `CR-xx`, and ask the user.
 - If `ui-ux-pro-max` is enabled, load it for UI phases. When a design already exists, use it only for UX, accessibility, and stack guidance and keep the existing design as source of truth. If `security-audit` is enabled, use its diff review mode for changes when practical.
 - Before marking a phase Done, run the converge check in `references/converge.md`: assess code, tests, and docs against the phase's intent, append remaining gaps to the phase file as `CT-xx` tasks (append-only), and re-check until the verdict is `Converged` or the user explicitly accepts the remaining items in writing.
@@ -217,8 +224,8 @@ Full blueprint layout is shown. Lean mode omits `05-hld.md`, `06-lld.md`, `10-td
 |---|---|
 | `references/discovery.md` | Question bank for Phase 0 (batches of at most 3 questions) |
 | `references/question-tools.md` | Portable question protocol: harness matrix, limits, field mapping, plain-text fallback, recovery rules |
-| `references/clarify.md` | Marker semantics, ambiguity scan, targeted clarify questions (Phase 2.5) |
-| `references/consistency-check.md` | Read-only cross-document analysis report format and severity (Phase 2.5) |
+| `references/clarify.md` | Marker semantics, ambiguity scan, targeted clarify questions (before each stage sign-off in Phase 2.5) |
+| `references/consistency-check.md` | Read-only cross-document analysis report format and severity (Phase 2.5; full pass before Stage 4 sign-off and Gate 2) |
 | `references/converge.md` | Read-only docs ↔ code ↔ tests convergence check with append-only tasks (Phase 4, Gate 2) |
 | `references/scope-guard.md` | Scope contract, forbidden actions, change-request protocol, scope-creep signals |
 | `references/memory-protocol.md` | Read/write protocol, entry types, handoff format, compaction, memory audit |
@@ -232,8 +239,8 @@ Full blueprint layout is shown. Lean mode omits `05-hld.md`, `06-lld.md`, `10-td
 | `references/vibe-coding/` | 21 ready-to-fill agent/workflow templates for `docs/agents/` |
 | `references/document-templates/` | 15 ready-to-fill document templates |
 | `scripts/scaffold.sh` | Generate the project documentation scaffold |
-| `scripts/validate-docs.sh` | Deterministic checks: placeholders, fences, links, diagrams, secrets hygiene |
-| `scripts/review-digest.sh` | Lists every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder across the project's Markdown files for Decisions to confirm (§2.4) |
+| `scripts/validate-docs.sh` | Deterministic checks (default scan: `docs/` + scaffold-marked root `README.md`/`AGENTS.md`; `--stage 1-4`, `--include`, `--exclude`, `.blueprintignore`): placeholders, fences, links, diagrams, secrets hygiene |
+| `scripts/review-digest.sh` | Lists every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder for a stage (`--stage 1-4`, `--include`, `--exclude`) for Decisions to confirm (§2.4) |
 | `scripts/preflight.sh` | Deterministic execution-readiness check before Phase 4 |
 
 ## Portability

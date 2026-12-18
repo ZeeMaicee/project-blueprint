@@ -83,7 +83,7 @@ Keep the last 5 handoffs here; move older rows to Archive (§11). Write a handof
 
 | ID | Date | Phase | Summary | Files / areas | Tests / evidence | Next step | Blockers |
 |---|---|---|---|---|---|---|---|
-| SH-001 | {{DATE}} | — | Initial memory created; documents scaffolded | `docs/` | — | Fill documents and get user sign-off | — |
+| SH-001 | {{DATE}} | — | Initial memory created; documents scaffolded | `docs/` | — | Fill Stage 1 documents and get Stage 1 sign-off | — |
 
 ## 10. Environment and access notes
 

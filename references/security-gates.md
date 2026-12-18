@@ -16,10 +16,10 @@ Three gates protect the project. A gate is binary: every item must pass with evi
 | G1-08 | RTO/RPO defined | `docs/14-drp.md` |
 | G1-09 | DB normalized to 3NF/BCNF or exceptions documented | `docs/07-ddd.md` |
 | G1-10 | Phase plan created with security checks per phase | `docs/phases/` |
-| G1-11 | User has read and verified the mandatory pre-coding documents (see `docs/00-index.md` §2) | Sign-off table in `docs/00-index.md` |
+| G1-11 | User has reviewed and signed off all four staged pre-coding documents in order (Stage 1 business scope → Stage 2 requirements & architecture → Stage 3 quality & delivery → Stage 4 execution pack; see `docs/00-index.md` §2.1–§2.3) | Stage approvals + Document sign-off tables in `docs/00-index.md` §2.3 |
 | G1-12 | Consistency check passed: `validate-docs.sh` reports no `ERROR`; the analysis report has zero open CRITICAL/HIGH findings; zero unresolved `[NEEDS CLARIFICATION]` on critical items | Validator output + report path (see `references/consistency-check.md`) |
 | G1-13 | Requirements-quality checklist reviewed and signed off by the user (unchecked items fixed or waived in `docs/00-index.md` §2.4) | `docs/checklists/requirements.md` |
-| G1-14 | Pre-execution checklist complete with evidence, the active phase passes the Definition of Ready, and the user confirmed execution readiness | `docs/checklists/pre-execution.md`; `docs/00-index.md` §2.5 |
+| G1-14 | All four stages are Approved, the pre-execution checklist is complete with evidence, the active phase passes the Definition of Ready, and the user confirmed execution readiness | `docs/00-index.md` §2.3, §2.5; `docs/checklists/pre-execution.md` |
 | G1-15 | Web launch requirements defined: page goals/CTAs, contact, forms and confirmation, privacy policy, SEO/share metadata, analytics, robots/sitemap, and compatibility matrix documented in `09-uiux-spec.md`, `03-srs.md`, and `11-test-plan.md`; `N/A — no web UI` recorded otherwise | `docs/09-uiux-spec.md`, `docs/03-srs.md`, `docs/11-test-plan.md` |
 
 ## Gate 2 — Pre-deploy gate (blocks deployment)

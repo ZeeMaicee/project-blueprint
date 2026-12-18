@@ -38,7 +38,7 @@
 ## 4. Rules
 
 - Update after every phase.
-- Phase 01 is blocked until the user verification sign-off in `docs/00-index.md` §2 is complete.
+- Phase 01 is blocked until all four stages in `docs/00-index.md` §2.3 are Approved, §2.4 Decisions to confirm are initialed, §2.6 has no unexplained `Pending` rows, and execution readiness (`G1-14`) is confirmed in §2.5.
 - Do not reorder phases without updating dependencies and the tracker.
 - Hardening, backup, and observability are never "after launch".
 - Keep dates realistic; record slippage and the reason.

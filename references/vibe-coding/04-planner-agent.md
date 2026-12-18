@@ -122,7 +122,7 @@ Checkpoint: all security checks below pass.
 - [ ] Phase file has scope, traceable tasks, measurable acceptance criteria, and security checks.
 - [ ] Tests-first plan and current test baseline are recorded.
 - [ ] Rollback/restore steps are known; no destructive migration without a verified backup.
-- [ ] `docs/checklists/pre-execution.md` is complete and user-confirmed (`G1-14`).
+- [ ] For Phase 01: all four stages are Approved in `docs/00-index.md` §2.3 with §2.4 Decisions to confirm initialed; for every phase, `docs/checklists/pre-execution.md` is complete and user-confirmed (`G1-14`).
 - [ ] `docs/agents/14-project-memory.md` has been read and the last handoff is current.
 - [ ] Open questions/risks that block the phase are resolved or explicitly accepted.
 

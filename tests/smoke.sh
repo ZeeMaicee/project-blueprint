@@ -154,8 +154,15 @@ agent_count="$(find "$PROJECT/docs/agents" -maxdepth 1 -type f -name '*.md' | wc
 assert_contains "$PROJECT/README.md" "# Demo App"
 assert_contains "$PROJECT/AGENTS.md" "Scope boundaries"
 assert_contains "$PROJECT/AGENTS.md" "Before you write code"
+assert_contains "$PROJECT/AGENTS.md" "four ordered stages"
+assert_contains "$PROJECT/AGENTS.md" "<!-- project-blueprint:scaffold -->"
+assert_contains "$PROJECT/README.md" "four ordered stages"
+assert_contains "$PROJECT/README.md" "<!-- project-blueprint:scaffold -->"
 assert_contains "$PROJECT/docs/00-index.md" "Scope boundaries"
 assert_contains "$PROJECT/docs/00-index.md" "Execution readiness"
+assert_contains "$PROJECT/docs/00-index.md" "Stage approvals"
+assert_contains "$PROJECT/docs/00-index.md" "Document sign-off"
+assert_contains "$PROJECT/docs/00-index.md" "Stage 1 — Business scope"
 assert_contains "$PROJECT/docs/00-index.md" "Design source"
 assert_contains "$PROJECT/docs/00-index.md" "Existing docs & code"
 assert_contains "$PROJECT/docs/04-sad.md" "Current state (as-is baseline)"
@@ -209,6 +216,31 @@ grep -q "unresolved placeholder" "$TMP/validate-fresh.txt" || fail "expected pla
 pass "fresh scaffold is rejected"
 
 # ---------------------------------------------------------------------------
+echo "== Validate: staged sign-off checks =="
+STAGED="$TMP/staged-app"
+bash "$ROOT/scripts/scaffold.sh" "$STAGED" "Staged App" >/dev/null
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$STAGED" --stage 1 --quiet
+for stage1_doc in 00-index.md 01-brd.md 02-prd.md; do
+  perl -pi -e 's/\{\{PROJECT_NAME\}\}/Staged App/g; s/\{\{DATE\}\}/2026-12-17/g; s/\[Fill(?::[^\]]*)?\]/filled/g; s/\bTODO\b/done/g; s/\bTBD\b/determined/g;' "$STAGED/docs/$stage1_doc"
+done
+bash "$ROOT/scripts/validate-docs.sh" "$STAGED" --stage 1 >"$TMP/staged-validate-1.txt" 2>&1 || {
+  cat "$TMP/staged-validate-1.txt" >&2
+  fail "validate-docs --stage 1 should pass once Stage 1 documents are filled"
+}
+grep -q "stage scan: cumulative through Stage 1" "$TMP/staged-validate-1.txt" || fail "validator should report the stage scan scope"
+bash "$ROOT/scripts/review-digest.sh" "$STAGED" --stage 1 >"$TMP/staged-digest-1.txt" 2>&1 || fail "review-digest --stage 1 should succeed"
+grep -qF "Summary: 0 assumption(s), 0 open clarification(s), 0 unresolved placeholder(s)." "$TMP/staged-digest-1.txt" || {
+  cat "$TMP/staged-digest-1.txt" >&2
+  fail "Stage 1 digest should be clean while later stages are still placeholders"
+}
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$STAGED" --stage 2 --quiet
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$STAGED" --quiet
+bash "$ROOT/scripts/review-digest.sh" "$STAGED" --stage 2 >"$TMP/staged-digest-2.txt" 2>&1 || fail "review-digest --stage 2 should succeed"
+grep -q "docs/03-srs.md:" "$TMP/staged-digest-2.txt" || fail "Stage 2 digest should include Stage 2 placeholders"
+grep -q "docs/14-drp.md:" "$TMP/staged-digest-2.txt" && fail "Stage 2 digest should not include Stage 3 documents"
+pass "stage 1 passes while later stages stay untouched; stage 2+ placeholders are deferred"
+
+# ---------------------------------------------------------------------------
 echo "== Validate: filled project passes =="
 fill_placeholders() {
   find "$1" -type d -name .git -prune -o -type f -name '*.md' -exec \
@@ -243,6 +275,85 @@ grep -qE 'docs/03-srs\.md:[0-9]+: \[NEEDS CLARIFICATION: who owns backup restore
 cp "$TMP/srs-digest.bak" "$PROJECT/docs/03-srs.md"
 pass "review-digest lists assumptions, open clarifications, and placeholders"
 
+cp "$PROJECT/docs/03-srs.md" "$TMP/srs-stage.bak"
+cp "$PROJECT/docs/agents/20-roadmap.md" "$TMP/roadmap-stage.bak"
+printf '\n[ASSUMPTION: stage-two-only]\n' >>"$PROJECT/docs/03-srs.md"
+printf '\n[ASSUMPTION: stage-four-only]\n' >>"$PROJECT/docs/agents/20-roadmap.md"
+bash "$DIGEST" "$PROJECT" --stage 1 >"$TMP/digest-stage-1.txt" 2>&1 || fail "review-digest --stage 1 should succeed"
+grep -q "stage-two-only\|stage-four-only" "$TMP/digest-stage-1.txt" && fail "Stage 1 digest should exclude later stage markers"
+bash "$DIGEST" "$PROJECT" --stage 2 >"$TMP/digest-stage-2.txt" 2>&1 || fail "review-digest --stage 2 should succeed"
+grep -q "docs/03-srs.md:.*stage-two-only" "$TMP/digest-stage-2.txt" || fail "--stage 2 digest should include Stage 2 assumptions"
+grep -q "stage-four-only" "$TMP/digest-stage-2.txt" && fail "--stage 2 digest should exclude Stage 4 agent-pack markers"
+bash "$DIGEST" "$PROJECT" --stage 4 >"$TMP/digest-stage-4.txt" 2>&1 || fail "review-digest --stage 4 should succeed"
+grep -q "docs/03-srs.md:.*stage-two-only" "$TMP/digest-stage-4.txt" || fail "--stage 4 digest should be cumulative"
+grep -q "docs/agents/20-roadmap.md:.*stage-four-only" "$TMP/digest-stage-4.txt" || fail "--stage 4 digest should include agent-pack assumptions"
+cp "$TMP/srs-stage.bak" "$PROJECT/docs/03-srs.md"
+cp "$TMP/roadmap-stage.bak" "$PROJECT/docs/agents/20-roadmap.md"
+pass "review-digest --stage scopes markers cumulatively through the requested stage"
+
+# ---------------------------------------------------------------------------
+echo "== Scan scope: brownfield Markdown, ignore, exclude, and include =="
+BROWN="$TMP/brownfield-app"
+cp -R "$PROJECT" "$BROWN"
+cat >"$BROWN/CHANGELOG.md" <<'EOF'
+# Old changelog
+- TODO legacy entry [Fill: old] [NEEDS CLARIFICATION: old?]
+[broken](missing.md)
+EOF
+mkdir -p "$BROWN/vendor/old" "$BROWN/notes"
+printf 'TODO vendor [Fill] [broken](missing.md)\n' >"$BROWN/vendor/old/README.md"
+printf 'TODO old mockup [Fill] [broken](missing.md)\n' >"$BROWN/docs/design/old-notes.md"
+printf '# Legacy note\nTODO [Fill] [broken](missing.md)\n' >"$BROWN/notes/legacy.md"
+cp "$BROWN/README.md" "$TMP/brown-readme.bak"
+cp "$BROWN/AGENTS.md" "$TMP/brown-agents.bak"
+printf '# Legacy repo README\n\nTODO [Fill] [broken](gone.md)\n' >"$BROWN/README.md"
+printf '# Legacy repo AGENTS\n\nTODO [broken](gone.md)\n' >"$BROWN/AGENTS.md"
+
+bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --quiet >"$TMP/brown-validate.txt" 2>&1 || {
+  cat "$TMP/brown-validate.txt" >&2
+  fail "repo-owned brownfield Markdown should not trigger validation errors"
+}
+bash "$DIGEST" "$BROWN" >"$TMP/brown-digest.txt" 2>&1 || fail "review-digest should succeed on a brownfield project"
+grep -qF "Summary: 0 assumption(s), 0 open clarification(s), 0 unresolved placeholder(s)." "$TMP/brown-digest.txt" || {
+  cat "$TMP/brown-digest.txt" >&2
+  fail "repo-owned Markdown, vendor/, docs/design/, and unsentineled root files should be out of scan scope"
+}
+pass "legacy CHANGELOG, vendor, docs/design, extra root Markdown, and unsentineled README/AGENTS are not scanned"
+
+cp "$PROJECT/README.md" "$BROWN/README.md"
+printf '\nTODO scaffold-marked README marker\n' >>"$BROWN/README.md"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --quiet
+bash "$DIGEST" "$BROWN" >"$TMP/brown-sentinel-digest.txt" 2>&1 || fail "review-digest should succeed with a sentinel README"
+grep -q "README.md:.*TODO" "$TMP/brown-sentinel-digest.txt" || fail "scaffold-marked README.md should be scanned"
+cp "$TMP/brown-readme.bak" "$BROWN/README.md"
+cp "$TMP/brown-agents.bak" "$BROWN/AGENTS.md"
+pass "root README.md is scanned only while it carries the scaffold marker"
+
+printf '# Legacy docs note\nTODO [Fill] [broken](missing.md)\n' >"$BROWN/docs/legacy-notes.md"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --quiet
+printf 'docs/legacy-*.md\n' >"$BROWN/.blueprintignore"
+bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --quiet >/dev/null || fail ".blueprintignore should exclude legacy Markdown under docs/"
+bash "$DIGEST" "$BROWN" >"$TMP/brown-ignore-digest.txt" 2>&1 || fail "review-digest should honor .blueprintignore"
+grep -qF "Summary: 0 assumption(s), 0 open clarification(s), 0 unresolved placeholder(s)." "$TMP/brown-ignore-digest.txt" || fail ".blueprintignore should remove legacy docs from the digest"
+bash "$DIGEST" "$BROWN" --include docs/legacy-notes.md >"$TMP/brown-ignore-include.txt" 2>&1 || fail "review-digest should succeed when include is excluded"
+grep -q "docs/legacy-notes.md:" "$TMP/brown-ignore-include.txt" && fail "excludes should still win over explicit includes"
+cp "$BROWN/.blueprintignore" "$TMP/brown-ignore.bak"
+rm "$BROWN/.blueprintignore"
+bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --exclude 'docs/legacy-*.md' --quiet >/dev/null || fail "--exclude should skip legacy Markdown under docs/"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --quiet
+cp "$TMP/brown-ignore.bak" "$BROWN/.blueprintignore"
+pass ".blueprintignore and --exclude skip legacy Markdown under docs/ (and win over includes)"
+
+bash "$DIGEST" "$BROWN" --include notes/legacy.md >"$TMP/brown-include-digest.txt" 2>&1 || fail "review-digest --include should succeed"
+grep -qE 'notes/legacy\.md:[0-9]+: (TODO|\[Fill)' "$TMP/brown-include-digest.txt" || fail "--include should add an extra file to the digest"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --include notes/legacy.md --quiet
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$BROWN" --include docs/design --quiet
+pass "--include scans extra files or directories deliberately, even outside the default scope"
+
+bash "$DIGEST" "$BROWN" --stage 4 >"$TMP/brown-stage4-digest.txt" 2>&1 || fail "review-digest --stage 4 should succeed on a brownfield project"
+grep -q "Scanned .* Markdown file(s)." "$TMP/brown-stage4-digest.txt" || fail "Stage 4 digest should report its scanned count"
+pass "staged scope works on a brownfield project without dragging in repo-owned files"
+
 # ---------------------------------------------------------------------------
 echo "== Scaffold: lean mode =="
 LEAN="$TMP/lean-app"
@@ -268,9 +379,9 @@ assert_contains "$LEAN/docs/00-index.md" "| Project mode | Lean mode |"
 assert_contains "$LEAN/docs/00-index.md" "| 05-hld.md | N/A |"
 assert_contains "$LEAN/docs/00-index.md" "| 13-operations-runbook.md | N/A |"
 assert_contains "$LEAN/docs/00-index.md" "2.6 Verification coverage map"
-assert_contains "$LEAN/docs/00-index.md" "| \`docs/05-hld.md\` | User | Before implementation phases | N/A — lean mode |"
-assert_contains "$LEAN/docs/00-index.md" "| \`docs/agents/01-system-overview.md\` | Agent + Validator | Before coding | N/A — lean mode |"
-assert_contains "$LEAN/docs/00-index.md" "| \`docs/agents/00-project-rules.md\` | User + Validator | Before coding | Pending |"
+assert_contains "$LEAN/docs/00-index.md" "| \`docs/05-hld.md\` | User | Stage 2 approval | N/A — lean mode |"
+assert_contains "$LEAN/docs/00-index.md" "| \`docs/agents/01-system-overview.md\` | Agent + Validator | Stage 4 approval | N/A — lean mode |"
+assert_contains "$LEAN/docs/00-index.md" "| \`docs/agents/00-project-rules.md\` | User + Validator | Stage 4 approval | Pending |"
 assert_contains "$LEAN/docs/agents/README.md" "Lean mode"
 assert_not_contains "$LEAN/docs/agents/README.md" "01-system-overview.md"
 pass "scaffold --mode lean generates the core set and marks skipped documents N/A"
@@ -371,7 +482,10 @@ pass "tracked .env is caught; untracked .env is fine"
 echo "== Validate: syntax errors exit non-zero =="
 expect_fail bash "$ROOT/scripts/validate-docs.sh" "$TMP/does-not-exist" --quiet
 expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --bogus-flag
-pass "usage errors exit non-zero"
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --stage 5 --quiet
+expect_fail bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --include nope.md --quiet
+expect_fail bash "$ROOT/scripts/review-digest.sh" "$PROJECT" --stage 0
+pass "usage errors and invalid scope/stage arguments exit non-zero"
 
 # ---------------------------------------------------------------------------
 echo "== Preflight: execution readiness =="

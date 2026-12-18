@@ -1,6 +1,6 @@
 # Clarify — Ambiguity Scan and Targeted Questions
 
-Run after filling the documents (Phase 2) and before the user verification sign-off. The goal is to remove critical ambiguity — not to interrogate the user about trivia.
+Run after filling each stage's documents (Phase 2: Stage 1 business scope, Stage 2 requirements & architecture, Stage 3 quality & delivery, Stage 4 execution pack) and before that stage's user verification sign-off. The goal is to remove critical ambiguity — not to interrogate the user about trivia.
 
 ## Marker semantics
 
@@ -17,9 +17,9 @@ Use three distinct markers while filling documents:
 Rules:
 
 - Never silently guess a critical item — write `[NEEDS CLARIFICATION: ...]` instead.
-- For non-critical gaps, choose the most reasonable default and mark it `[ASSUMPTION: ...]`. Copy every assumption and key decision into the table in `docs/00-index.md` §2.4 Decisions to confirm so the user can initial it; run `bash <skill-base-dir>/scripts/review-digest.sh <project-dir>` to list every assumption, open clarification, and unresolved placeholder across the documents.
+- For non-critical gaps, choose the most reasonable default and mark it `[ASSUMPTION: ...]`. Copy every assumption and key decision into the table in `docs/00-index.md` §2.4 Decisions to confirm so the user can initial it; run `bash <skill-base-dir>/scripts/review-digest.sh <project-dir> --stage <N>` to list every assumption, open clarification, and unresolved placeholder in the current stage's documents. Scans cover blueprint-managed Markdown only (`docs/` plus scaffold-marked root `README.md`/`AGENTS.md`); use `.blueprintignore` or `--exclude` for legacy Markdown under `docs/`, and `--include` for an extra file.
 - When a marker is resolved, replace it with the answer. Record architectural answers in the `docs/00-index.md` decision log and `docs/agents/14-project-memory.md`.
-- Before user sign-off, unresolved `[NEEDS CLARIFICATION]` markers must be zero, or the user explicitly waives each one and it is rewritten as `[WAIVED: <reason> — approved by <name> on <date>]` and recorded in `docs/00-index.md` §2.4.
+- Before that stage's user sign-off, unresolved `[NEEDS CLARIFICATION]` markers in the stage's documents must be zero, or the user explicitly waives each one and it is rewritten as `[WAIVED: <reason> — approved by <name> on <date>]` and recorded in `docs/00-index.md` §2.4.
 
 ## Ambiguity scan
 
@@ -61,4 +61,4 @@ Load the filled documents (progressive disclosure: `00-index`, `02-prd`, `03-srs
 
 ## Handoff
 
-Next: run the consistency check (`references/consistency-check.md`), then ask for user verification (`docs/00-index.md` §2).
+Next: run the deterministic checks for that stage (`bash <skill-base-dir>/scripts/validate-docs.sh <project-dir> --stage <N>` and `review-digest.sh <project-dir> --stage <N>`), then run the consistency check (`references/consistency-check.md`) before Stage 4 sign-off and present the stage for user verification (`docs/00-index.md` §2.3).

@@ -15,8 +15,8 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 |---|---|
 | 0. Discovery | Mode proyek (Full, Lean, atau Custom subset), project brief, tech stack terkonfirmasi, constraint, compliance, intake aset yang sudah ada (desain, dokumen, kode) |
 | 1. Scaffold | Kerangka `docs/`, 3 checklist, `docs/design/`, `AGENTS.md`, `.env.example`, `.gitignore` |
-| 2. Documents | 14 dokumen proyek + 21 dokumen vibe coding agent pack, terisi penuh, dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) dan project memory awal |
-| 2.5. Clarify & consistency check | Maks 5 pertanyaan klarifikasi terarah, `validate-docs.sh` deterministik, laporan konsistensi read-only, checklist requirement milik reviewer |
+| 2. Documents | Empat tahap berurutan: business scope (Stage 1), requirements & architecture (Stage 2), quality & delivery (Stage 3), execution pack (Stage 4). Tiap tahap diisi, diklarifikasi, dicek, dan di-sign-off sebelum lanjut; 14 dokumen proyek + 21 dokumen vibe coding agent pack dengan disiplin marker (`[Fill]`, `[NEEDS CLARIFICATION]`, `[ASSUMPTION]`); scope boundaries (`00-index.md` §1.1) dan project memory awal |
+| 2.5. Clarify & consistency check | Clarify per tahap (maks 5 pertanyaan terarah), `validate-docs.sh --stage <N>` dan `review-digest.sh --stage <N>` ter-scope, consistency check penuh sebelum sign-off Stage 4, checklist requirement milik reviewer |
 | 3. Phase plan | File fase bernomor dengan task yang bisa dilacak (`T-001 [P] [FR-xx] [path]`), urutan tests-first, checkpoint, slice MVP-first; Definition of Ready, checklist pre-execution (`G1-14`), `preflight.sh` |
 | 4. Execution | Satu fase dalam satu waktu; scope guard dengan change request `CR-xx`; baca/tulis handoff memory per sesi; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir, audit memory (`VR-12`), checklist web launch untuk proyek ber-UI web (`WR-01`) |
@@ -44,7 +44,7 @@ Skill ini tidak terbatas untuk proyek greenfield. Discovery Round 1C menanyakan 
 
 - **Desain atau brand yang sudah ada** — mockup, Figma, design token, atau brand guideline menjadi sumber kebenaran visual di `docs/09-uiux-spec.md` §9: token, tipografi, komponen, dan aset brand-nya diekstrak ke §10–§14, bukan dikarang ulang. Skill tidak mendesain ulang atau mengganti style-nya; masalah kontras dan aksesibilitas dicatat sebagai temuan. `ui-ux-pro-max` dilewati secara default supaya tidak menggantikan desain yang sudah ada.
 - **Arsitektur atau dokumen produk yang sudah ada** — kondisi saat ini dicatat sebagai baseline as-is (`docs/04-sad.md` §1.1), skema dan kontrak API yang ada mengisi `07-ddd.md` dan `08-api-spec.md`, dan bagian baru atau yang berubah ditandai to-be.
-- **Repo yang sudah ada** — jalankan scaffold dari root repo: file yang sudah ada dilewati dan tidak pernah ditimpa (`FORCE=1` hanya dengan persetujuan eksplisit). Hasil baseline test/build dicatat di `docs/11-test-plan.md` §1.1, path yang ada masuk kontrak scope, dan fase-fase melanjutkan yang sudah berjalan alih-alih membangun ulang.
+- **Repo yang sudah ada** — jalankan scaffold dari root repo: file yang sudah ada dilewati dan tidak pernah ditimpa (`FORCE=1` hanya dengan persetujuan eksplisit). Hasil baseline test/build dicatat di `docs/11-test-plan.md` §1.1, path yang ada masuk kontrak scope, dan fase-fase melanjutkan yang sudah berjalan alih-alih membangun ulang. Scan deterministik hanya mencakup Markdown milik blueprint, jadi file milik repo (`CHANGELOG.md`, `vendor/`, `README.md`/`AGENTS.md` root tanpa sentinel) tidak memicu false positive; pakai `.blueprintignore` atau `--exclude` untuk Markdown lama di `docs/`, dan `--include` untuk memindai file tambahan secara eksplisit.
 - **File lokal** — referensi desain yang dibagikan bisa disimpan di `docs/design/` dengan izin user; jangan pernah commit secret, data pelanggan, atau PII.
 
 Aset yang sudah ada bersifat read-only kecuali kontrak scope mengizinkan perubahan, dan tidak ada desain atau kode yang ada yang ditulis ulang dari nol tanpa persetujuan eksplisit user.
@@ -104,13 +104,14 @@ Dihasilkan ke `docs/agents/` bersama dokumen proyek. Pack ini menjaga vibe codin
 
 ## Alur kualitas
 
-Tiga pemeriksaan berjalan sebelum kode ditulis dan sebelum sebuah fase dinyatakan selesai:
+Pemeriksaan ini berjalan sebelum tiap sign-off tahap, sebelum kode ditulis, dan sebelum sebuah fase dinyatakan selesai:
 
 - **Scope guard** — `references/scope-guard.md` mendefinisikan scope skill sendiri, kontrak scope untuk agent di `docs/00-index.md` §1.1 (path yang boleh diubah, area read-only, aksi terlarang, dependency yang disetujui), sinyal scope creep, dan protokol change request `CR-xx`.
 - **Disiplin marker** — `[Fill: ...]` adalah placeholder yang harus diganti, `[NEEDS CLARIFICATION: <question>]` menandai hal kritikal yang tidak boleh ditebak AI, `[ASSUMPTION: <statement>]` menandai default non-kritikal. Item yang di-waive ditulis ulang sebagai `[WAIVED: ...]` dan dicatat di `docs/00-index.md` §2.4. Setiap `[ASSUMPTION]` dan keputusan kunci dicantumkan di §2.4 **Decisions to confirm** dan diparaf user; asumsi tanpa paraf memblokir sign-off.
-- **Review digest** — `scripts/review-digest.sh` mencetak semua `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, dan placeholder tersisa di seluruh file Markdown proyek supaya tidak ada yang ditebak diam-diam sebelum sign-off.
-- **Clarify** — memindai dokumen terisi dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan (dalam batch maksimal 3 pertanyaan), lalu menulis jawabannya kembali ke dokumen.
-- **Consistency check** — `scripts/validate-docs.sh` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, kontrak scope, aset verifikasi (§2.4 Decisions to confirm, §2.6 coverage map), catatan kesiapan eksekusi, checklist, handoff memory, link Markdown relatif, dan kebersihan `.env`. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
+- **Review digest** — `scripts/review-digest.sh <project-dir> [--stage <1-4>]` mencetak semua `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, dan placeholder tersisa pada tahap berjalan supaya tidak ada yang ditebak diam-diam sebelum sign-off. Pakai `--include` untuk file atau direktori tambahan, `--exclude` untuk pola glob, dan `.blueprintignore` untuk pengecualian permanen.
+- **Cakupan scan** — scan deterministik hanya mencakup Markdown milik blueprint: `docs/` (tanpa `docs/design/*` dan direktori vendor/build) plus `README.md` dan `AGENTS.md` root selama membawa `<!-- project-blueprint:scaffold -->`. Markdown milik repo seperti `CHANGELOG.md`, `vendor/`, dan file root lama tidak dipindai; tambahkan `.blueprintignore` atau `--exclude` untuk file lama di `docs/`, atau `--include` untuk memindai file ekstra secara sengaja.
+- **Clarify** — berjalan pada dokumen tiap tahap dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan (dalam batch maksimal 3 pertanyaan), lalu menulis jawabannya kembali ke dokumen.
+- **Consistency check** — `scripts/validate-docs.sh <project-dir> [--stage <1-4>]` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, kontrak scope, aset verifikasi (§2.4 Decisions to confirm, §2.6 coverage map), catatan kesiapan eksekusi, checklist, handoff memory, link Markdown relatif, dan kebersihan `.env`. `--stage` membatasi scan Markdown ke dokumen blueprint kumulatif sampai tahap sign-off tersebut. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
 - **Preflight** — `scripts/preflight.sh` memeriksa kesiapan eksekusi secara deterministik sebelum baris kode pertama: validator bersih, kontrak scope ada, checklist lengkap dan ditandatangani, fase aktif punya task/AC/SC yang bisa dilacak, handoff memory ada. Script ini tidak pernah menggantikan konfirmasi user.
 - **Converge** — sebelum fase dinyatakan Done (dan sekali lagi sebelum Gate 2), membandingkan kode, test, dan dokumen dengan intent fase lalu menambahkan gap sebagai task `CT-xx`. Task lama tidak pernah ditulis ulang.
 - **Project memory** — `references/memory-protocol.md` mengatur cara agent membaca memory di awal sesi, menulis keputusan/pelajaran/handoff, menjaga entri terhubung bukti, memadatkan/mengarsipkan entri lama, dan mengaudit memory sebelum Gate 2 (`VR-12`).
@@ -119,8 +120,15 @@ Tiga pemeriksaan berjalan sebelum kode ditulis dan sebelum sebuah fase dinyataka
 # Cek deterministik dokumen pada proyek hasil generate
 bash scripts/validate-docs.sh /path/to/project
 
+# Cek ter-scope sebelum sign-off Stage 1
+bash scripts/validate-docs.sh /path/to/project --stage 1
+bash scripts/review-digest.sh /path/to/project --stage 1
+
 # Cetak semua [ASSUMPTION], klarifikasi terbuka, dan placeholder tersisa
 bash scripts/review-digest.sh /path/to/project
+
+# Pindai file tambahan atau lewati Markdown lama di docs/
+bash scripts/review-digest.sh /path/to/project --include notes/legacy.md --exclude "docs/legacy/*"
 
 # Cek kesiapan eksekusi sebelum Phase 4
 bash scripts/preflight.sh /path/to/project
@@ -130,19 +138,29 @@ Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency
 
 ## Verifikasi user sebelum coding
 
-Proyek hasil generate menyertakan checklist verifikasi di `docs/00-index.md` §2 (juga disalin di `README.md`, `AGENTS.md`, dan banner di tiap dokumen kunci), plus checklist milik reviewer `docs/checklists/requirements.md`. AI wajib berhenti dan meminta user membaca serta memberi sign-off sebelum menulis kode.
+Proyek hasil generate memverifikasi dokumen dalam **empat tahap berurutan** yang dicatat di `docs/00-index.md` §2.1–§2.3 (juga disalin di `README.md`, `AGENTS.md`, dan banner di tiap dokumen kunci). AI mengisi dan menyajikan satu tahap dalam satu waktu — tidak pernah 14 dokumen sekaligus — lalu menunggu persetujuan eksplisit user sebelum mengisi dokumen tahap berikutnya. Checklist milik reviewer `docs/checklists/requirements.md` direview di Stage 4.
+
+| Tahap | Dokumen yang diverifikasi user | Membuka |
+|---|---|---|
+| Stage 1 — Business scope | `00-index.md` (project brief + scope contract §1.1), `01-brd.md`, `02-prd.md` | Pengisian dokumen turunan (Stage 2) |
+| Stage 2 — Requirements & architecture | `03-srs.md`, `04-sad.md`, `05-hld.md`, `06-lld.md`, `07-ddd.md`, `08-api-spec.md`, `09-uiux-spec.md` (kalau ada UI) | Pengisian dokumen delivery (Stage 3) |
+| Stage 3 — Quality & delivery | `10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Pembuatan phase plan dan execution pack (Stage 4) |
+| Stage 4 — Execution pack | `00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`, `AGENTS.md`, phase plan (`docs/phases/phase-*.md`), dan `docs/checklists/requirements.md` | Coding (Phase 4), setelah kesiapan eksekusi |
+
+Sebelum tiap sign-off tahap, clarify menyelesaikan marker kritikal, validator ter-scope lolos (`validate-docs.sh <project-dir> --stage <N>`), dan digest direview (`review-digest.sh <project-dir> --stage <N>`). Sebelum persetujuan Stage 4, consistency check penuh harus nol temuan CRITICAL/HIGH terbuka. Persetujuan dicatat di `docs/00-index.md` §2.3 dalam tabel **Stage approvals** dan **Document sign-off**; waiver dan klarifikasi terselesaikan dicatat di §2.4, bersama **Decisions to confirm** — user memaraf setiap `[ASSUMPTION]` dan keputusan kunci di sana. Kalau user minta perubahan, dokumen tahap itu diperbarui, dicek ulang, dikonfirmasi ulang, dan coverage map di-refresh.
+
+Sebelum tahap terkait (konfirmasi ulang kalau berubah setelah tahapnya):
 
 | Kapan | Dokumen yang harus diverifikasi user |
 |---|---|
-| Sebelum coding (wajib) | `00-index.md` (project brief + scope contract §1.1), `01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `10-tdd.md`, `14-drp.md`, phase plan (`docs/phases/phase-*.md`), `agents/00-project-rules.md`, `agents/15-workflow.md`, `agents/20-roadmap.md`, dan checklist `docs/checklists/requirements.md` |
 | Sebelum fase implementasi | `05-hld.md`, `06-lld.md` |
 | Sebelum fase UI | `09-uiux-spec.md` (termasuk sumber desain yang sudah ada di §9) |
 | Sebelum QA | `11-test-plan.md` |
 | Sebelum deploy (Gate 2) | `12-deployment-plan.md`, `13-operations-runbook.md`, dan, untuk proyek dengan UI web, `docs/checklists/web-launch.md` (`WR-01`) |
 
-Verification coverage map di `docs/00-index.md` §2.6 mencantumkan semua file yang dihasilkan, siapa yang memverifikasi (`User`, `Agent`, `Validator`, atau `N/A — lean mode`), dan kapan. File milik agent dicek oleh AI, `validate-docs.sh`, `preflight.sh`, dan consistency check; tidak di-sign-off user kecuali tertulis di map.
+Verification coverage map di `docs/00-index.md` §2.6 mencantumkan semua file yang dihasilkan, siapa yang memverifikasi (`User`, `Agent`, `Validator`, atau `N/A — lean mode`), dan kapan. File milik agent dicek oleh AI, `validate-docs.sh`, `preflight.sh`, dan consistency check; tidak di-sign-off user kecuali tertulis di map. Sebelum coding, map tidak boleh punya baris `Pending` yang belum dijelaskan.
 
-Sign-off dicatat di `docs/00-index.md` §2.3; waiver dan klarifikasi terselesaikan dicatat di §2.4, bersama **Decisions to confirm** — user memaraf setiap `[ASSUMPTION]` dan keputusan kunci di sana (pakai `scripts/review-digest.sh` untuk mencetak semuanya). Kalau user minta perubahan, dokumen diperbarui, dicek ulang, dikonfirmasi ulang, dan coverage map di-refresh. Gate 1 memeriksa sign-off ini (`G1-11`), consistency check (`G1-12`), checklist requirement (`G1-13`), kesiapan eksekusi (`G1-14`, dicatat di §2.5 setelah checklist pre-execution lengkap dan dikonfirmasi), dan requirement web launch (`G1-15`, atau `N/A — no web UI`). Gate 2 memeriksa sign-off deployment (`VR-10`), verdict converge (`VR-11`), audit memory (`VR-12`), dan untuk proyek ber-UI web checklist web launch (`WR-01`).
+Gate 1 memeriksa sign-off bertahap (`G1-11`), consistency check (`G1-12`), checklist requirement (`G1-13`), kesiapan eksekusi (`G1-14`, dicatat di §2.5 setelah checklist pre-execution lengkap dan dikonfirmasi), dan requirement web launch (`G1-15`, atau `N/A — no web UI`). Gate 2 memeriksa sign-off deployment (`VR-10`), verdict converge (`VR-11`), audit memory (`VR-12`), dan untuk proyek ber-UI web checklist web launch (`WR-01`).
 
 ## Scope guard dan project memory
 
@@ -272,6 +290,8 @@ project-blueprint/
 │       ├── ci.yml
 │       └── pages.yml
 ├── scripts/
+│   ├── lib/
+│   │   └── BlueprintScan.pm
 │   ├── scaffold.sh
 │   ├── validate-docs.sh
 │   ├── review-digest.sh
@@ -322,6 +342,7 @@ project-blueprint/
 ```sh
 # Cek sintaks
 bash -n scripts/scaffold.sh scripts/validate-docs.sh scripts/review-digest.sh scripts/preflight.sh tests/smoke.sh
+perl -c scripts/lib/BlueprintScan.pm
 perl -c tests/check-question-bank.pl
 perl -c tests/check-site.pl
 

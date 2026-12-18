@@ -1,6 +1,6 @@
 # Consistency Check — Read-Only Cross-Document Analysis
 
-Run after clarify and before the user verification sign-off (Gate 1), and again before Gate 2 if the documents changed. It answers one question: **are the documents complete, unambiguous, consistent, and traceable to each other?**
+Run the scoped deterministic and marker checks before each stage sign-off, the full analysis before Stage 4 sign-off, and again before Gate 2 if the documents changed. It answers one question: **are the documents complete, unambiguous, consistent, and traceable to each other?**
 
 **Strictly read-only.** Do not modify any file. Output a report; apply fixes only after the user approves. Never tick reviewer checkboxes.
 
@@ -9,11 +9,18 @@ Run after clarify and before the user verification sign-off (Gate 1), and again 
 Run from the skill repo (or `<skill-base-dir>`):
 
 ```sh
+# Per stage (Stage 1-4) during filling
+bash scripts/validate-docs.sh <project-dir> --stage <N>
+bash scripts/review-digest.sh <project-dir> --stage <N>
+
+# Full project before Stage 4 sign-off, before coding, and before Gate 2
 bash scripts/validate-docs.sh <project-dir>
 bash scripts/review-digest.sh <project-dir>
 ```
 
-`validate-docs.sh` deterministically checks: required files, unresolved placeholders and clarification markers, code fence balance, required Mermaid diagrams and as-is/design-source anchors, internal links, and `.env` ignoring. Any `ERROR` blocks Gate 1; reproduce the output in the report. `review-digest.sh` lists every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder across the Markdown files; every assumption must appear with user initials in `docs/00-index.md` §2.4 Decisions to confirm.
+`validate-docs.sh` deterministically checks: required files, unresolved placeholders and clarification markers, code fence balance, required Mermaid diagrams and as-is/design-source anchors, internal links, and `.env` ignoring. Any `ERROR` blocks the stage sign-off; reproduce the output in the report. `review-digest.sh` lists every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder across the scanned Markdown files; every assumption must appear with user initials in `docs/00-index.md` §2.4 Decisions to confirm.
+
+Scan scope is blueprint-managed Markdown only (`docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker), so repo-owned Markdown such as `CHANGELOG.md` or `vendor/` is not flagged. Use `.blueprintignore` or `--exclude <glob>` to skip legacy Markdown under `docs/`, and `--include <path>` to scan an extra file deliberately.
 
 ## Manual analysis passes
 
@@ -72,8 +79,8 @@ Load only what you need (progressive disclosure): `docs/00-index.md`, `docs/01-b
 
 ## Next actions and gate
 
-- **CRITICAL/HIGH open** → do not request user sign-off yet. Fix (with user approval), then rerun until zero.
+- **CRITICAL/HIGH open** → do not request that stage's user sign-off yet. Fix (with user approval), then rerun until zero.
 - **MEDIUM/LOW** → list suggestions; the user decides whether to fix now or accept.
 - End the report with a short "Next actions" block naming the document to edit.
-- Re-run after changes. A clean report plus a clean `validate-docs.sh` run is the Gate 1 evidence for `G1-12`.
+- Re-run after changes. A clean full report plus a clean full `validate-docs.sh` run is the Gate 1 evidence for `G1-12`.
 - If the report finds nothing, output a success report with metrics (zero issues) — never invent findings.

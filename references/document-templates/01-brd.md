@@ -11,7 +11,7 @@
 | Last updated | {{DATE}} |
 | Related | PRD, SRS |
 
-> **User verification required (before coding).** The user must read and sign off on this document in `docs/00-index.md` §2 before the AI starts coding.
+> **User verification required (Stage 1 — Business scope).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before any derived document (Stage 2+) is filled.
 
 ## 1. Purpose
 

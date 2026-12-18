@@ -37,10 +37,10 @@ The agent-facing scope contract is `docs/00-index.md` §1.1. Read it before edit
 
 ## Before you write code
 
-No Phase 4 work starts until:
+No Phase 4 work starts until all four staged sign-offs in `docs/00-index.md` §2.3 are Approved and:
 
 1. `docs/checklists/pre-execution.md` is complete with evidence and confirmed by the user (`docs/00-index.md` §2.5, `G1-14`).
-2. The verification coverage map (`docs/00-index.md` §2.6) has no unexplained `Pending` rows for the active stage, and `docs/00-index.md` §2.4 Decisions to confirm are initialed by the user.
+2. The verification coverage map (`docs/00-index.md` §2.6) has no unexplained `Pending` rows, and `docs/00-index.md` §2.4 Decisions to confirm are initialed by the user.
 3. The active phase passes the Definition of Ready in `docs/agents/04-planner-agent.md` / `references/phase-planning.md`.
 4. `bash scripts/preflight.sh .` passes (or the skill's `scripts/preflight.sh <project-dir>`).
 5. You have read the last session handoff in `docs/agents/14-project-memory.md`.
@@ -51,12 +51,20 @@ Before ending any session, append a session handoff to `docs/agents/14-project-m
 
 `docs/agents/` defines the agent roles, project memory, workflow, and roadmap that apply to this project. Start with `00-project-rules.md` and follow the loop in `15-workflow.md`; `docs/agents/README.md` lists the files included in this project's mode (Lean mode ships the core pack; the full pack adds roles, communication, and standards documents).
 
-## User verification
+## User verification (staged sign-off)
 
-Before coding starts, the user must read and verify the mandatory documents listed in `docs/00-index.md` §2.1: `docs/00-index.md` (project brief and scope contract §1.1), `docs/01-brd.md`, `02-prd.md`, `03-srs.md`, `04-sad.md`, `07-ddd.md`, `08-api-spec.md`, `10-tdd.md`, `14-drp.md`, the phase plan (`docs/phases/phase-*.md`), and the core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`). The user also reviews the reviewer-owned checklist `docs/checklists/requirements.md`.
+The user verifies documents in four ordered stages recorded in `docs/00-index.md` §2.1–§2.3. The AI must never fill derived documents or ask the user to review all 14 documents at once.
 
-- Do not start coding (Phase 4) until those documents are marked verified in the sign-off table, every assumption/key decision in `docs/00-index.md` §2.4 Decisions to confirm is initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows, the consistency check is clean (zero open CRITICAL/HIGH findings), and execution readiness is confirmed (`docs/00-index.md` §2.5, `G1-14`).
-- Before implementation phases, confirm `docs/05-hld.md` and `docs/06-lld.md`; before UI phases, confirm `docs/09-uiux-spec.md`; before QA, confirm `docs/11-test-plan.md`; before deploy, confirm `docs/12-deployment-plan.md` and `docs/13-operations-runbook.md`, and (for web UIs) complete `docs/checklists/web-launch.md` (`WR-01`).
+| Stage | Documents | Unlocks |
+|---|---|---|
+| 1 — Business scope | `docs/00-index.md` (project brief + scope contract §1.1), `docs/01-brd.md`, `docs/02-prd.md` | Filling derived documents (Stage 2+) |
+| 2 — Requirements & architecture | `docs/03-srs.md`, `04-sad.md`, `05-hld.md`, `06-lld.md`, `07-ddd.md`, `08-api-spec.md`, `09-uiux-spec.md` (if UI) | Filling delivery documents (Stage 3) |
+| 3 — Quality & delivery | `docs/10-tdd.md`, `11-test-plan.md`, `12-deployment-plan.md`, `13-operations-runbook.md`, `14-drp.md` | Phase plan and execution pack (Stage 4) |
+| 4 — Execution pack | core agent pack (`docs/agents/00-project-rules.md`, `15-workflow.md`, `20-roadmap.md`), `AGENTS.md`, the phase plan (`docs/phases/phase-*.md`), and `docs/checklists/requirements.md` | Coding (Phase 4) |
+
+- Fill and present **Stage 1 only** after discovery; wait for the user's explicit approval recorded in §2.3 before filling any derived document. Then fill Stages 2 and 3 in order, stopping for sign-off after each stage. Stage 4 closes the verification after the phase plan and agent pack are ready; run the scoped checks (`scripts/validate-docs.sh <project-dir> --stage <N>`, `scripts/review-digest.sh <project-dir> --stage <N>`) before each stage sign-off.
+- Do not start coding (Phase 4) until all four stages are Approved in §2.3, every assumption/key decision in §2.4 Decisions to confirm is initialed, the §2.6 verification coverage map has no unexplained `Pending` rows, the consistency check is clean (zero open CRITICAL/HIGH findings), and execution readiness is confirmed (`docs/00-index.md` §2.5, `G1-14`).
+- If a later stage changes an earlier document, update it and re-confirm its sign-off before coding.
 - If the user requests changes, update the documents, re-run clarify and the consistency check, update the coverage map and Decisions to confirm, and re-confirm.
 - Never assume approval; wait for the user's explicit confirmation.
 
@@ -64,8 +72,9 @@ Before coding starts, the user must read and verify the mandatory documents list
 
 - Replace every `[Fill: ...]` template placeholder while filling the documents.
 - Never guess a critical requirement (auth, sensitive data, money, compliance, retention, backup/DR): write `[NEEDS CLARIFICATION: <question>]` and ask the user.
-- Mark non-critical defaults as `[ASSUMPTION: <statement>]`, list every one in `docs/00-index.md` §2.4 Decisions to confirm, and get the user's initials before sign-off. Use `scripts/review-digest.sh <project-dir>` (when available) to list them all.
+- Mark non-critical defaults as `[ASSUMPTION: <statement>]`, list every one in `docs/00-index.md` §2.4 Decisions to confirm, and get the user's initials before that stage is approved. Use `scripts/review-digest.sh <project-dir> --stage <N>` (when available) to list them for the current stage.
 - Waived items are rewritten as `[WAIVED: ...]` and recorded in `docs/00-index.md` §2.4.
+- Deterministic scans cover blueprint-managed Markdown (`docs/` plus root `README.md`/`AGENTS.md` while they carry the scaffold marker), not repo-owned files such as `CHANGELOG.md` or `vendor/`. Use `.blueprintignore` or `--exclude` for legacy files under `docs/`, and `--include` to scan an extra file explicitly.
 
 ## Workflow rules
 
@@ -127,3 +136,5 @@ Before coding starts, the user must read and verify the mandatory documents list
 - Do not redesign or replace an existing design, design system, or brand, or rewrite existing code from scratch, without explicit user approval.
 - Do not deploy a web UI while applicable `docs/checklists/web-launch.md` items fail (`WR-01`).
 - Do not store secrets, tokens, credentials, PII, or customer data in project memory.
+
+<!-- project-blueprint:scaffold -->

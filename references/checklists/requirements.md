@@ -15,7 +15,7 @@
 
 1. Read the referenced documents.
 2. For each item, mark `[x]` if satisfied; leave `[ ]` if not, and write the finding in the Notes section.
-3. Any unchecked item must be fixed or explicitly waived in `docs/00-index.md` §2.4 before coding starts (Phase 4).
+3. Any unchecked item must be fixed or explicitly waived in `docs/00-index.md` §2.4 before Stage 4 approval and coding starts (Phase 4). The user reviews this checklist in Stage 4 after Stages 1–3 are Approved.
 
 ## A. Completeness
 
@@ -34,6 +34,7 @@
 - [ ] CHK-012 No template placeholders, clarification markers, or `TODO` / `TBD` items remain unresolved.
 - [ ] CHK-013 Every `[ASSUMPTION]` marker and key decision is listed in `docs/00-index.md` §2.4 Decisions to confirm and initialed by the user.
 - [ ] CHK-014 The verification coverage map in `docs/00-index.md` §2.6 has no unexplained `Pending` rows before coding, and documents required before later stages are identified there.
+- [ ] CHK-015 Stages 1–3 are Approved in `docs/00-index.md` §2.3 (stage and document rows marked `Verified`), and every assumption/key decision in §2.4 Decisions to confirm is initialed.
 
 ## C. Consistency
 

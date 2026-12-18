@@ -12,7 +12,7 @@ Align every phase with `docs/agents/20-roadmap.md` and follow the agent loop in 
 4. **Every phase has acceptance criteria and security checks.** No phase is "just code".
 5. **Dependencies are explicit.** A phase starts only when its dependencies are Done.
 6. **Order**: foundation → auth → core features → integrations → hardening → deployment → operations.
-7. **User sign-off first.** Phase 01 cannot start until the documents required for coding (§2.1) are verified and recorded in `docs/00-index.md` §2.3, Decisions to confirm (§2.4) are initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows for the active stage, and execution readiness is confirmed in §2.5 (`G1-14`). Documents required before later stages (§2.2: `05-hld`, `06-lld`, `09-uiux-spec`, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`) must be verified before their stage starts.
+7. **Staged user sign-off first.** Phase 01 cannot start until all four stages in `docs/00-index.md` §2.3 are Approved (Stage 1 business scope, Stage 2 requirements & architecture, Stage 3 quality & delivery, Stage 4 execution pack), Decisions to confirm (§2.4) are initialed, the verification coverage map (§2.6) has no unexplained `Pending` rows, and execution readiness is confirmed in §2.5 (`G1-14`). Before creating the phase plan, Stage 3 must be Approved; before starting any later stage, the documents required for it (§2.2: `05-hld`, `06-lld`, `09-uiux-spec`, `10-tdd`, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`) must be verified if they changed.
 8. **Definition of Ready before dispatch.** No phase starts until it passes the Definition of Ready below: dependencies Done, scope contract current, phase file complete, test baseline recorded, rollback known, checklist complete, memory read.
 9. **Every task is traceable and executable.** A task names its requirement (or acceptance criterion / security check) and the exact file path(s) it touches.
 10. **Tests first.** The first task of each story slice writes failing tests; implementation follows. Tests are never optional unless the user explicitly waives them in `docs/00-index.md` §2.4.
@@ -26,7 +26,7 @@ A phase may start only when every item is true. The planner prepares it; the orc
 
 - [ ] Previous phase is `Done` (or this is Phase 01 and no dependency exists).
 - [ ] `docs/00-index.md` §1.1 scope boundaries are current, and the phase is inside them.
-- [ ] Mandatory documents are marked `Verified` in `docs/00-index.md` §2.3; `G1-11`–`G1-13` pass.
+- [ ] Mandatory documents are marked `Verified` for all four stages (Approved in `docs/00-index.md` §2.3); `G1-11`–`G1-13` pass.
 - [ ] For projects with a web UI, the web launch requirements are documented (`G1-15`); otherwise `N/A — no web UI` is recorded.
 - [ ] `docs/checklists/pre-execution.md` is complete, evidence recorded, and confirmed by the user (`G1-14`).
 - [ ] Phase file has goal, scope, traceable tasks, measurable acceptance criteria, and security checks.
@@ -148,7 +148,7 @@ Checkpoint: all security checks below pass.
 
 `docs/00-index.md` holds the phase tracker. Update it:
 
-- **Before starting**: set Status to `In progress` and record the start date. For Phase 01, first confirm the user verification sign-off in `docs/00-index.md` §2.3 is complete.
+- **Before starting**: set Status to `In progress` and record the start date. For Phase 01, first confirm all four stages in `docs/00-index.md` §2.3 are Approved and `G1-14` is confirmed.
 - **After finishing**: run the converge check (`references/converge.md`) first. Set Status to `Done` only when the verdict is `Converged` (or the user explicitly accepted the remaining items in writing), record the completion date, and link the evidence.
 - **On block**: set Status to `Blocked` and write the blocker in the phase file.
 - Never mark a phase `Done` without passing its acceptance criteria, security checks, and the converge check.

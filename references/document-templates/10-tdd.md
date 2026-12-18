@@ -11,6 +11,8 @@
 | Last updated | {{DATE}} |
 | Related | SRS, SAD, LLD, Test Plan |
 
+> **User verification required (Stage 3 — Quality & delivery).** The user must read and sign off on this document in `docs/00-index.md` §2.3 before the phase plan is created; re-confirm it before its related stage (§2.2) if changed.
+
 ## 1. Scope
 
 [Fill: which features/phase this TDD covers.]

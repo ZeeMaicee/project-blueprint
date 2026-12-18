@@ -239,12 +239,20 @@ render "$SCAFFOLD_DIR/gitignore" "$TARGET/.gitignore"
 
 if [[ "$MODE" == "lean" ]]; then
   MODE_LABEL="Lean mode"
-  NEXT_STEP_2="  2. Complete the generated core documents (skipped documents 05-hld, 06-lld, 10-tdd,
-     13-operations-runbook are marked N/A in docs/00-index.md; add them later through
-     a CR-xx change request when upgrading to the Full blueprint)."
+  NEXT_STEP_2="  2. Fill Stage 1 — Business scope only: docs/00-index.md (§1 brief, §1.1 scope
+     contract, §1.2–1.3), docs/01-brd.md, and docs/02-prd.md. Run
+     scripts/validate-docs.sh <project-dir> --stage 1 and
+     scripts/review-digest.sh <project-dir> --stage 1, present Stage 1, and wait for
+     user approval in docs/00-index.md §2.3 before filling derived documents
+     (skipped documents 05-hld, 06-lld, 10-tdd, 13-operations-runbook are marked
+     N/A; add them later through a CR-xx change request)."
 else
   MODE_LABEL="Full blueprint"
-  NEXT_STEP_2="  2. Complete the documents in order (01-brd -> 14-drp)."
+  NEXT_STEP_2="  2. Fill Stage 1 — Business scope only: docs/00-index.md (§1 brief, §1.1 scope
+     contract, §1.2–1.3), docs/01-brd.md, and docs/02-prd.md. Run
+     scripts/validate-docs.sh <project-dir> --stage 1 and
+     scripts/review-digest.sh <project-dir> --stage 1, present Stage 1, and wait for
+     user approval in docs/00-index.md §2.3 before filling derived documents."
 fi
 
 cat <<EOF
@@ -256,14 +264,17 @@ Mode         : $MODE_LABEL
 
 Next steps:
   1. Record existing design, architecture docs, and code sources (or "None — new project")
-     and fill the "Project brief" and "Scope boundaries" (1.1) in docs/00-index.md.
+     together with the discovery answers in the project brief and scope contract (1.1)
+     while filling Stage 1.
 $NEXT_STEP_2
-  3. Complete the vibe coding pack in docs/agents/ (start with 00-project-rules.md;
-     record initial decisions and the first handoff in 14-project-memory.md).
-  4. Run clarify and consistency checks before asking for user sign-off.
-  5. Create docs/phases/phase-NN-*.md and update the trackers.
-  6. Complete docs/checklists/pre-execution.md, get the user to confirm G1-14,
-     and run scripts/preflight.sh <project-dir> before the first line of code.
-  7. For projects with a web UI, complete docs/checklists/web-launch.md (WR-01)
+  3. Fill Stage 2 (requirements & architecture), run validate-docs.sh and review-digest.sh
+     with --stage 2, and get Stage 2 sign-off; then Stage 3 (quality & delivery) with
+     --stage 3 and Stage 3 sign-off.
+  4. Complete the agent pack in docs/agents/ and create docs/phases/phase-NN-*.md; run
+     the full consistency check, validate --stage 4, and get Stage 4 sign-off with the
+     requirements checklist.
+  5. Complete docs/checklists/pre-execution.md with evidence, get the user to confirm
+     G1-14, and run scripts/preflight.sh <project-dir> before the first line of code.
+  6. For projects with a web UI, complete docs/checklists/web-launch.md (WR-01)
      before deploy (Gate 2); mark it N/A for projects with no web UI.
 EOF

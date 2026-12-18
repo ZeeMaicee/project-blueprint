@@ -3,7 +3,7 @@
 # Project Blueprint — deterministic document validator
 #
 # Usage:
-#   validate-docs.sh <project-dir> [--quiet]
+#   validate-docs.sh <project-dir> [--quiet] [--stage <1-4>] [--include <path>]... [--exclude <glob>]...
 #
 # Exit codes:
 #   0  no errors (warnings allowed)
@@ -18,11 +18,24 @@
 #     outside fenced code blocks and inline code
 #   - balanced Markdown code fences
 #   - required Mermaid diagrams and hard-rule anchors (3-2-1-1-0, MFA, RTO/RPO, 3NF, erDiagram)
-#   - scope contract (§1.1), verification assets (Decisions to confirm §2.4, coverage map §2.6),
-#     existing-asset records (Design source, as-is baseline, design sources, test baseline), execution readiness (§2.5), pre-execution checklist, memory handoff
+#   - scope contract (§1.1), verification assets (stage approvals, Decisions to confirm §2.4,
+#     coverage map §2.6), existing-asset records (Design source, as-is baseline, design sources,
+#     test baseline), execution readiness (§2.5), pre-execution checklist, memory handoff
 #   - web launch checklist (WR-01) and web launch anchors in 09-uiux-spec, 11-test-plan, 12-deployment-plan
 #   - relative Markdown links to other .md files resolve
 #   - .env is git-ignored, .env.example exists, no .env-like file is tracked
+#
+# Markdown scan scope (see scripts/lib/BlueprintScan.pm):
+#   - default: docs/ plus root README.md and AGENTS.md only when they carry the
+#     scaffold marker <!-- project-blueprint:scaffold -->. Repo-owned Markdown
+#     (CHANGELOG.md, vendor/, legacy docs) is not scanned.
+#   - --stage <1-4>: document checks limited to cumulative blueprint documents
+#     through that sign-off stage (used for staged review).
+#   - --include <path>: scan an extra project-relative file or directory
+#     (repeatable), e.g. a legacy Markdown file outside docs/.
+#   - --exclude <glob>: skip matching project-relative paths (repeatable);
+#     patterns in .blueprintignore are also applied to all files, including
+#     includes. docs/design/* is skipped by default unless explicitly included.
 #
 # The manual, read-only analysis lives in references/consistency-check.md.
 
@@ -31,36 +44,124 @@ set -euo pipefail
 ERRORS=0
 WARNINGS=0
 QUIET=0
+STAGE=""
+INCLUDES=""
+EXCLUDES=""
 
 usage() {
   cat <<'EOF'
-Usage: validate-docs.sh <project-dir> [--quiet]
+Usage: validate-docs.sh <project-dir> [--quiet] [--stage <1-4>] [--include <path>]... [--exclude <glob>]...
 
 Deterministic document checks for a generated Project Blueprint project.
 Exit code 0 = no errors, 1 = errors found, 2 = usage error.
+
+Options:
+  --quiet            Print only errors and warnings.
+  --stage <1-4>      Limit Markdown scanning to cumulative blueprint documents
+                     through that sign-off stage (staged review).
+  --include <path>   Scan an extra project-relative file or directory
+                     (repeatable), e.g. legacy Markdown outside docs/.
+  --exclude <glob>   Skip matching project-relative paths (repeatable);
+                     .blueprintignore at the project root is also applied.
+
+Scan scope: docs/ plus scaffold-marked root README.md and AGENTS.md by default.
+Repo-owned Markdown (CHANGELOG.md, vendor/, legacy docs) is not scanned.
 EOF
 }
 
-case "${1:-}" in
-  -h|--help|"")
-    usage
-    exit 0
-    ;;
-esac
+if [[ $# -eq 0 ]]; then
+  usage
+  exit 0
+fi
 
-TARGET="$1"
-shift || true
+add_pattern() {
+  local var="$1"
+  local value="$2"
+  if [[ -z "${!var}" ]]; then
+    printf -v "$var" '%s' "$value"
+  else
+    printf -v "$var" '%s\n%s' "${!var}" "$value"
+  fi
+}
 
-for arg in "$@"; do
-  case "$arg" in
-    --quiet) QUIET=1 ;;
-    *)
-      echo "error: unknown option: $arg" >&2
+TARGET=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --quiet)
+      QUIET=1
+      shift
+      ;;
+    --stage)
+      [[ $# -ge 2 ]] || {
+        echo "error: --stage requires a value (1-4)" >&2
+        usage >&2
+        exit 2
+      }
+      STAGE="$2"
+      shift 2
+      ;;
+    --stage=*)
+      STAGE="${1#*=}"
+      shift
+      ;;
+    --include)
+      [[ $# -ge 2 ]] || {
+        echo "error: --include requires a path" >&2
+        usage >&2
+        exit 2
+      }
+      add_pattern INCLUDES "$2"
+      shift 2
+      ;;
+    --include=*)
+      add_pattern INCLUDES "${1#*=}"
+      shift
+      ;;
+    --exclude)
+      [[ $# -ge 2 ]] || {
+        echo "error: --exclude requires a glob" >&2
+        usage >&2
+        exit 2
+      }
+      add_pattern EXCLUDES "$2"
+      shift 2
+      ;;
+    --exclude=*)
+      add_pattern EXCLUDES "${1#*=}"
+      shift
+      ;;
+    -*)
+      echo "error: unknown option: $1" >&2
       usage >&2
       exit 2
       ;;
+    *)
+      if [[ -z "$TARGET" ]]; then
+        TARGET="$1"
+        shift
+      else
+        echo "error: unexpected argument: $1" >&2
+        usage >&2
+        exit 2
+      fi
+      ;;
   esac
 done
+
+if [[ -z "$TARGET" ]]; then
+  echo "error: project directory is required" >&2
+  usage >&2
+  exit 2
+fi
+
+if [[ -n "$STAGE" && ! "$STAGE" =~ ^[1-4]$ ]]; then
+  echo "error: unknown stage '$STAGE' (expected 1-4)" >&2
+  exit 2
+fi
 
 command -v perl >/dev/null 2>&1 || {
   echo "error: perl is required" >&2
@@ -154,6 +255,9 @@ check_contains() {
 
 echo "== Required files =="
 ok "project mode: $MODE"
+if [[ -n "$STAGE" ]]; then
+  ok "stage scan: cumulative through Stage $STAGE"
+fi
 
 check_required "README.md" 0
 check_required "AGENTS.md" 0
@@ -191,6 +295,8 @@ check_contains "docs/agents/15-workflow.md" '```mermaid' "Workflow contains Merm
 check_contains "docs/00-index.md" "1.1 Scope boundaries" "Index defines the agent-facing scope contract (§1.1)" 0
 check_contains "docs/00-index.md" "Project mode" "Index records the project mode" 0
 check_contains "docs/00-index.md" "Decisions to confirm" "Index has the Decisions to confirm table (§2.4)" 0
+check_contains "docs/00-index.md" "Stage approvals" "Index records staged sign-off approvals (§2.3)" 0
+check_contains "docs/00-index.md" "Stage 1 — Business scope" "Index stages begin with Stage 1 — Business scope" 0
 check_contains "docs/00-index.md" "2.6 Verification coverage map" "Index has the verification coverage map (§2.6)" 0
 check_contains "docs/00-index.md" "Design source" "Index records the design source row in the project brief" 0
 check_contains "docs/00-index.md" "Existing docs & code" "Index records the existing docs and code row in the project brief" 0
@@ -210,8 +316,29 @@ check_contains "docs/12-deployment-plan.md" "Web launch record" "Deployment plan
 
 echo "== Markdown files =="
 
-while IFS= read -r file; do
-  rel="${file#"$TARGET"/}"
+LIST_FILE="$(mktemp "${TMPDIR:-/tmp}/pb-validate.XXXXXX")"
+trap 'rm -f "$LIST_FILE"' EXIT
+
+if ! PB_TARGET="$TARGET" PB_STAGE="$STAGE" PB_INCLUDES="$INCLUDES" PB_EXCLUDES="$EXCLUDES" \
+  perl -I"$SCRIPT_DIR/lib" -MBlueprintScan -e '
+    my @includes = length($ENV{PB_INCLUDES} // "") ? split(/\n/, $ENV{PB_INCLUDES}) : ();
+    my @excludes = length($ENV{PB_EXCLUDES} // "") ? split(/\n/, $ENV{PB_EXCLUDES}) : ();
+    my $stage = length($ENV{PB_STAGE} // "") ? $ENV{PB_STAGE} : undef;
+    my @files = BlueprintScan::blueprint_markdown_files(
+      $ENV{PB_TARGET},
+      stage    => $stage,
+      includes => \@includes,
+      excludes => \@excludes,
+    );
+    print "$_\n" for @files;
+  ' >"$LIST_FILE"; then
+  echo "error: could not resolve the Markdown scan scope (check --include, --exclude, and .blueprintignore)" >&2
+  exit 2
+fi
+
+while IFS= read -r rel; do
+  [[ -z "$rel" ]] && continue
+  file="$TARGET/$rel"
 
   # 1. Unresolved placeholders outside code blocks and inline code.
   while IFS= read -r hit; do
@@ -252,7 +379,7 @@ while IFS= read -r file; do
       print "$t\n";
     }
   ' "$file")
-done < <(find "$TARGET" -type d \( -name .git -o -name node_modules \) -prune -o -type f -name '*.md' -print | sort)
+done < "$LIST_FILE"
 
 echo "== Secrets hygiene =="
 

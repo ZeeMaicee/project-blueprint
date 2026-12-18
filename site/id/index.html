@@ -48,7 +48,7 @@
         "url": "https://github.com/ZeeMaicee"
       },
       "dateCreated": "2026-12-17",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-18",
       "programmingLanguage": [
         "Markdown",
         "Bash",
@@ -89,7 +89,7 @@
           "name": "Bisakah dipakai kalau sudah ada desain, dokumen arsitektur, atau repo?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bisa. Discovery Round 1C menanyakan apa yang sudah ada dan meminta kamu membagikan link atau filenya. Desain layar, design system, dan aset brand menjadi sumber kebenaran visual di 09-uiux-spec.md §9 dan tidak didesain ulang; dokumen arsitektur, skema, kontrak API, dan baseline test yang ada dicatat sebagai baseline as-is (04-sad.md §1.1, 11-test-plan.md §1.1); dan repo yang sudah ada dilanjutkan dengan aman karena scaffold melewati file yang sudah ada. Referensi desain bisa disimpan di docs/design/ dengan izinmu."
+            "text": "Bisa. Discovery Round 1C menanyakan apa yang sudah ada dan meminta kamu membagikan link atau filenya. Desain layar, design system, dan aset brand menjadi sumber kebenaran visual di 09-uiux-spec.md §9 dan tidak didesain ulang; dokumen arsitektur, skema, kontrak API, dan baseline test yang ada dicatat sebagai baseline as-is (04-sad.md §1.1, 11-test-plan.md §1.1); dan repo yang sudah ada dilanjutkan dengan aman karena scaffold melewati file yang sudah ada serta scan deterministik hanya mencakup Markdown milik blueprint (docs/ plus README.md/AGENTS.md bersentinel), jadi file milik repo seperti CHANGELOG.md dan vendor/ tidak memicu false positive. Referensi desain bisa disimpan di docs/design/ dengan izinmu."
           }
         },
         {
@@ -121,7 +121,15 @@
           "name": "Apakah semua file yang dihasilkan dibaca dan diverifikasi user?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Verifikasi dibuat eksplisit, bukan diasumsikan. docs/00-index.md §2.6 mencantumkan semua file yang dihasilkan dan siapa yang memverifikasi: User (sign-off di §2.3), Agent (diisi dan dicek sendiri), Validator (validate-docs.sh, preflight.sh, consistency check), atau N/A — lean mode. Sign-off wajib user mencakup dokumen paling berisiko plus 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook sebelum tahapnya. Setiap [ASSUMPTION] dan keputusan kunci harus diparaf di §2.4 Decisions to confirm; scripts/review-digest.sh mencetak semuanya supaya tidak ada yang ditebak diam-diam."
+            "text": "Verifikasi dibuat eksplisit dan bertahap, bukan diasumsikan. Dokumen diisi dan disajikan dalam empat tahap berurutan — Stage 1 business scope (00-index, BRD, PRD), Stage 2 requirements & architecture, Stage 3 quality & delivery, Stage 4 execution pack — dan AI menunggu persetujuanmu di tiap tahap sebelum mengisi tahap berikutnya, jadi kamu tidak pernah diminta mereview 14 dokumen sekaligus. docs/00-index.md §2.6 mencantumkan semua file yang dihasilkan dan siapa yang memverifikasi: User (sign-off di §2.3), Agent (diisi dan dicek sendiri), Validator (validate-docs.sh, preflight.sh, consistency check), atau N/A — lean mode. Setiap [ASSUMPTION] dan keputusan kunci harus diparaf di §2.4 Decisions to confirm; scripts/review-digest.sh --stage <N> mencetak marker tahap berjalan supaya tidak ada yang ditebak diam-diam."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah validator menandai TODO atau link rusak di Markdown repo lamaku?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tidak. Secara default scan hanya mencakup Markdown milik blueprint: docs/ (tanpa docs/design/*, direktori vendor/build, dan .git) plus README.md dan AGENTS.md root selama membawa sentinel <!-- project-blueprint:scaffold -->. File milik repo seperti CHANGELOG.md dan vendor/ tidak dipindai. Untuk Markdown lama di docs/, pakai .blueprintignore atau --exclude; pakai --include untuk memindai file tambahan secara sengaja. Di dalam file yang dipindai, validator memeriksa placeholder tersisa, code fence, link relatif .md, dan kebersihan secret."
           }
         },
         {
@@ -137,7 +145,7 @@
           "name": "Apakah langsung menulis kode?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tidak. Skill ini lebih dulu membuat dokumen dan rencana fase, lalu berhenti untuk verifikasi wajib user sebelum coding. Setelah sign-off, eksekusi berjalan satu fase dalam satu waktu, dan deploy diblokir sampai security gate lulus."
+            "text": "Tidak. Dokumen diisi dan di-sign-off berurutan (business scope → requirements & architecture → quality & delivery → execution pack), lalu kesiapan eksekusi (G1-14) dikonfirmasi. Coding dimulai hanya setelah keempat tahap Approved, eksekusi berjalan satu fase dalam satu waktu, dan deploy diblokir sampai security gate lulus."
           }
         },
         {
@@ -268,12 +276,12 @@
         <article class="phase-card">
           <span class="phase-num">2</span>
           <h3>Dokumen</h3>
-          <p>14 dokumen proyek dan agent pack 21 dokumen, terisi penuh dengan disiplin marker (<code>[Fill]</code>, <code>[NEEDS CLARIFICATION]</code>, <code>[ASSUMPTION]</code>).</p>
+          <p>Empat tahap sign-off berurutan — business scope, requirements &amp; architecture, quality &amp; delivery, lalu execution pack — diisi satu tahap dalam satu waktu dengan disiplin marker (<code>[Fill]</code>, <code>[NEEDS CLARIFICATION]</code>, <code>[ASSUMPTION]</code>).</p>
         </article>
         <article class="phase-card">
           <span class="phase-num">2.5</span>
           <h3>Clarify &amp; consistency</h3>
-          <p>Maksimal 5 pertanyaan klarifikasi terarah, <code>validate-docs.sh</code> deterministik, laporan konsistensi read-only, dan checklist requirement milik reviewer.</p>
+          <p>Clarify per tahap (maks 5 pertanyaan terarah), <code>validate-docs.sh --stage &lt;N&gt;</code> dan <code>review-digest.sh --stage &lt;N&gt;</code> ter-scope, dan laporan konsistensi read-only penuh sebelum sign-off Stage 4.</p>
         </article>
         <article class="phase-card">
           <span class="phase-num">3</span>
@@ -378,7 +386,7 @@
         <div class="section-head">
           <p class="eyebrow">Alur kualitas</p>
           <h2 id="quality-title">Pengaman yang menjaga agent AI tetap di dalam rencana.</h2>
-          <p>Pemeriksaan berjalan sebelum kode ditulis dan sebelum fase dinyatakan selesai, jadi gap muncul sebagai task dan keputusan — bukan kejutan.</p>
+          <p>Pemeriksaan berjalan sebelum tiap sign-off tahap, sebelum kode ditulis, dan sebelum fase dinyatakan selesai, jadi gap muncul sebagai task dan keputusan — bukan kejutan.</p>
         </div>
         <div class="quality-grid">
         <article class="quality-card">
@@ -395,15 +403,19 @@
         </article>
         <article class="quality-card">
           <h3>Cek deterministik</h3>
-          <p><code>validate-docs.sh</code> memeriksa file wajib, placeholder tersisa, code fence, jangkar Mermaid dan hard rule wajib, kontrak scope, checklist, handoff memory, link relatif, dan kebersihan <code>.env</code>. <code>preflight.sh</code> memblokir Fase 4 sampai proyek siap eksekusi.</p>
+          <p><code>validate-docs.sh</code> memeriksa file wajib, placeholder tersisa, code fence, jangkar Mermaid dan hard rule wajib, kontrak scope, checklist, handoff memory, link relatif, dan kebersihan <code>.env</code>, dengan <code>--stage &lt;N&gt;</code> membatasi cek ke tahap sign-off berjalan. <code>review-digest.sh</code> mencetak semua asumsi, klarifikasi terbuka, dan placeholder tahap itu. <code>preflight.sh</code> memblokir Fase 4 sampai proyek siap eksekusi.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Cakupan scan aman brownfield</h3>
+          <p>Scan deterministik hanya mencakup Markdown milik blueprint: <code>docs/</code> plus <code>README.md</code>/<code>AGENTS.md</code> root selama membawa <code>&lt;!-- project-blueprint:scaffold --&gt;</code>. File milik repo seperti <code>CHANGELOG.md</code>, <code>vendor/</code>, dan <code>docs/design/*</code> dilewati secara default; pakai <code>.blueprintignore</code> atau <code>--exclude</code> untuk dokumen lama di <code>docs/</code>, dan <code>--include</code> untuk memindai file ekstra.</p>
         </article>
         <article class="quality-card">
           <h3>Converge</h3>
           <p>Sebelum fase dinyatakan Done — dan sekali lagi sebelum Gate 2 — kode, test, dan dokumen dibandingkan dengan intent fase, lalu gap yang tersisa ditambahkan sebagai task <code>CT-xx</code>. Task lama tidak pernah ditulis ulang.</p>
         </article>
         <article class="quality-card">
-          <h3>Verifikasi user</h3>
-          <p>Setelah dokumen dan rencana fase siap, AI berhenti dan menyampaikan daftar verifikasi wajib di <code>docs/00-index.md</code> §2. Coding dimulai hanya setelah sign-off eksplisit user.</p>
+          <h3>Verifikasi user bertahap</h3>
+          <p>Dokumen diisi dan di-sign-off dalam empat tahap berurutan — business scope → requirements &amp; architecture → quality &amp; delivery → execution pack — dan AI tidak pernah meminta kamu mereview 14 dokumen sekaligus. Tiap tahap dicatat di <code>docs/00-index.md</code> §2.3, asumsi dan keputusan kunci diparaf di §2.4, dan coverage map (§2.6) menyebut siapa yang memverifikasi tiap file. Coding dimulai hanya setelah keempat tahap Approved dan kesiapan eksekusi dikonfirmasi.</p>
         </article>
         </div>
       </div>
@@ -515,7 +527,7 @@
         </details>
         <details>
           <summary>Bisakah dipakai kalau sudah ada desain, dokumen arsitektur, atau repo?</summary>
-          <p>Bisa. Discovery Round 1C menanyakan apa yang sudah ada dan meminta kamu membagikan link atau filenya. Desain layar, design system, dan aset brand menjadi sumber kebenaran visual di 09-uiux-spec.md §9 dan tidak didesain ulang; dokumen arsitektur, skema, kontrak API, dan baseline test yang ada dicatat sebagai baseline as-is (04-sad.md §1.1, 11-test-plan.md §1.1); dan repo yang sudah ada dilanjutkan dengan aman karena scaffold melewati file yang sudah ada. Referensi desain bisa disimpan di docs/design/ dengan izinmu.</p>
+          <p>Bisa. Discovery Round 1C menanyakan apa yang sudah ada dan meminta kamu membagikan link atau filenya. Desain layar, design system, dan aset brand menjadi sumber kebenaran visual di 09-uiux-spec.md §9 dan tidak didesain ulang; dokumen arsitektur, skema, kontrak API, dan baseline test yang ada dicatat sebagai baseline as-is (04-sad.md §1.1, 11-test-plan.md §1.1); dan repo yang sudah ada dilanjutkan dengan aman karena scaffold melewati file yang sudah ada serta scan deterministik hanya mencakup Markdown milik blueprint (docs/ plus README.md/AGENTS.md bersentinel), jadi file milik repo seperti CHANGELOG.md dan vendor/ tidak memicu false positive. Referensi desain bisa disimpan di docs/design/ dengan izinmu.</p>
         </details>
         <details>
           <summary>Apakah perlu Node.js atau Python?</summary>
@@ -531,7 +543,11 @@
         </details>
         <details>
           <summary>Apakah semua file yang dihasilkan dibaca dan diverifikasi user?</summary>
-          <p>Verifikasi dibuat eksplisit, bukan diasumsikan. docs/00-index.md §2.6 mencantumkan semua file yang dihasilkan dan siapa yang memverifikasi: User (sign-off di §2.3), Agent (diisi dan dicek sendiri), Validator (validate-docs.sh, preflight.sh, consistency check), atau N/A — lean mode. Sign-off wajib user mencakup dokumen paling berisiko plus 05-hld, 06-lld, 10-tdd, dan 13-operations-runbook sebelum tahapnya. Setiap [ASSUMPTION] dan keputusan kunci harus diparaf di §2.4 Decisions to confirm; scripts/review-digest.sh mencetak semuanya supaya tidak ada yang ditebak diam-diam.</p>
+          <p>Verifikasi dibuat eksplisit dan bertahap, bukan diasumsikan. Dokumen diisi dan disajikan dalam empat tahap berurutan — Stage 1 business scope (00-index, BRD, PRD), Stage 2 requirements &amp; architecture, Stage 3 quality &amp; delivery, Stage 4 execution pack — dan AI menunggu persetujuanmu di tiap tahap sebelum mengisi tahap berikutnya, jadi kamu tidak pernah diminta mereview 14 dokumen sekaligus. docs/00-index.md §2.6 mencantumkan semua file yang dihasilkan dan siapa yang memverifikasi: User (sign-off di §2.3), Agent (diisi dan dicek sendiri), Validator (validate-docs.sh, preflight.sh, consistency check), atau N/A — lean mode. Setiap [ASSUMPTION] dan keputusan kunci harus diparaf di §2.4 Decisions to confirm; scripts/review-digest.sh --stage &lt;N&gt; mencetak marker tahap berjalan supaya tidak ada yang ditebak diam-diam.</p>
+        </details>
+        <details>
+          <summary>Apakah validator menandai TODO atau link rusak di Markdown repo lamaku?</summary>
+          <p>Tidak. Secara default scan hanya mencakup Markdown milik blueprint: docs/ (tanpa docs/design/*, direktori vendor/build, dan .git) plus README.md dan AGENTS.md root selama membawa sentinel &lt;!-- project-blueprint:scaffold --&gt;. File milik repo seperti CHANGELOG.md dan vendor/ tidak dipindai. Untuk Markdown lama di docs/, pakai .blueprintignore atau --exclude; pakai --include untuk memindai file tambahan secara sengaja. Di dalam file yang dipindai, validator memeriksa placeholder tersisa, code fence, link relatif .md, dan kebersihan secret.</p>
         </details>
         <details>
           <summary>Apakah dokumennya bisa ditulis dalam bahasa Indonesia atau bahasa lain?</summary>
@@ -539,7 +555,7 @@
         </details>
         <details>
           <summary>Apakah langsung menulis kode?</summary>
-          <p>Tidak. Skill ini lebih dulu membuat dokumen dan rencana fase, lalu berhenti untuk verifikasi wajib user sebelum coding. Setelah sign-off, eksekusi berjalan satu fase dalam satu waktu, dan deploy diblokir sampai security gate lulus.</p>
+          <p>Tidak. Dokumen diisi dan di-sign-off berurutan (business scope → requirements &amp; architecture → quality &amp; delivery → execution pack), lalu kesiapan eksekusi (G1-14) dikonfirmasi. Coding dimulai hanya setelah keempat tahap Approved, eksekusi berjalan satu fase dalam satu waktu, dan deploy diblokir sampai security gate lulus.</p>
         </details>
         <details>
           <summary>Bisakah melewati pertanyaan atau memakai rekomendasi default?</summary>

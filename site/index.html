@@ -48,7 +48,7 @@
         "url": "https://github.com/ZeeMaicee"
       },
       "dateCreated": "2026-12-17",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-18",
       "programmingLanguage": [
         "Markdown",
         "Bash",
@@ -89,7 +89,7 @@
           "name": "Can I use it if I already have a design, architecture docs, or an existing repository?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Discovery Round 1C asks what already exists and asks you to share links or files. Screen designs, design systems, and brand assets become the visual source of truth in 09-uiux-spec.md §9 and are never redesigned; existing architecture docs, schemas, API contracts, and baseline tests become the as-is baseline (04-sad.md §1.1, 11-test-plan.md §1.1); and existing repositories are extended safely because the scaffold skips existing files. You can store design references in docs/design/ with consent."
+            "text": "Yes. Discovery Round 1C asks what already exists and asks you to share links or files. Screen designs, design systems, and brand assets become the visual source of truth in 09-uiux-spec.md §9 and are never redesigned; existing architecture docs, schemas, API contracts, and baseline tests become the as-is baseline (04-sad.md §1.1, 11-test-plan.md §1.1); and existing repositories are extended safely because the scaffold skips existing files and deterministic scans cover blueprint-managed Markdown only (docs/ plus scaffold-marked README.md/AGENTS.md), so repo-owned files like CHANGELOG.md and vendor/ never trigger false positives. You can store design references in docs/design/ with consent."
           }
         },
         {
@@ -121,7 +121,15 @@
           "name": "Is every generated file read and verified by the user?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Verification is explicit, not assumed. docs/00-index.md §2.6 lists every generated file and who verifies it: User (signed off in §2.3), Agent (filled and self-checked), Validator (validate-docs.sh, preflight.sh, consistency check), or N/A — lean mode. Mandatory user sign-off covers the highest-risk documents plus 05-hld, 06-lld, 10-tdd, and 13-operations-runbook before their stages. Every [ASSUMPTION] and key decision must be initialed in §2.4 Decisions to confirm; scripts/review-digest.sh prints them all so nothing is silently guessed."
+            "text": "Verification is explicit and staged, not assumed. Documents are filled and presented in four ordered stages — Stage 1 business scope (00-index, BRD, PRD), Stage 2 requirements & architecture, Stage 3 quality & delivery, Stage 4 execution pack — and the AI waits for your approval at each stage before filling the next, so you are never asked to review all 14 documents at once. docs/00-index.md §2.6 lists every generated file and who verifies it: User (signed off in §2.3), Agent (filled and self-checked), Validator (validate-docs.sh, preflight.sh, consistency check), or N/A — lean mode. Every [ASSUMPTION] and key decision must be initialed in §2.4 Decisions to confirm; scripts/review-digest.sh --stage <N> prints the markers for the current stage so nothing is silently guessed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will the validator flag TODO or broken links in my existing repo's Markdown?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. By default scans cover only blueprint-managed Markdown: docs/ (skipping docs/design/*, vendor/build directories, and .git) plus root README.md and AGENTS.md while they carry the <!-- project-blueprint:scaffold --> marker. Repo-owned files such as CHANGELOG.md and vendor/ are not scanned. For legacy Markdown under docs/, use .blueprintignore or --exclude; use --include to scan an extra file deliberately. Within scanned files, the validator checks unresolved placeholders, code fences, relative .md links, and secrets hygiene."
           }
         },
         {
@@ -137,7 +145,7 @@
           "name": "Will it start writing code immediately?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. It first produces the documents and phase plan, then stops for mandatory user verification before coding. After sign-off it executes one phase at a time, and deploy is blocked until the security gates pass."
+            "text": "No. Documents are filled and signed off in order (business scope → requirements & architecture → quality & delivery → execution pack), then execution readiness (G1-14) is confirmed. Coding starts only after all four stages are Approved, it executes one phase at a time, and deploy is blocked until the security gates pass."
           }
         },
         {
@@ -268,12 +276,12 @@
         <article class="phase-card">
           <span class="phase-num">2</span>
           <h3>Documents</h3>
-          <p>14 project documents and the 21-doc agent pack, filled as complete templates with marker discipline (<code>[Fill]</code>, <code>[NEEDS CLARIFICATION]</code>, <code>[ASSUMPTION]</code>).</p>
+          <p>Four ordered sign-off stages — business scope, requirements &amp; architecture, quality &amp; delivery, then the execution pack — filled one stage at a time with marker discipline (<code>[Fill]</code>, <code>[NEEDS CLARIFICATION]</code>, <code>[ASSUMPTION]</code>).</p>
         </article>
         <article class="phase-card">
           <span class="phase-num">2.5</span>
           <h3>Clarify &amp; consistency</h3>
-          <p>Up to 5 targeted clarify questions, deterministic <code>validate-docs.sh</code>, a read-only consistency report, and the reviewer requirements checklist.</p>
+          <p>Per-stage clarify (up to 5 targeted questions), scoped <code>validate-docs.sh --stage &lt;N&gt;</code> and <code>review-digest.sh --stage &lt;N&gt;</code>, and a full read-only consistency report before Stage 4 sign-off.</p>
         </article>
         <article class="phase-card">
           <span class="phase-num">3</span>
@@ -378,7 +386,7 @@
         <div class="section-head">
           <p class="eyebrow">Quality workflow</p>
           <h2 id="quality-title">Guards that keep AI agents inside the plan.</h2>
-          <p>Checks run before code is written and before a phase is called done, so gaps surface as tasks and decisions — not surprises.</p>
+          <p>Checks run before each stage sign-off, before code is written, and before a phase is called done, so gaps surface as tasks and decisions — not surprises.</p>
         </div>
         <div class="quality-grid">
         <article class="quality-card">
@@ -395,15 +403,19 @@
         </article>
         <article class="quality-card">
           <h3>Deterministic checks</h3>
-          <p><code>validate-docs.sh</code> checks required files, unresolved placeholders, code fences, required Mermaid and hard-rule anchors, scope contract, checklists, memory handoff, relative links, and <code>.env</code> hygiene. <code>preflight.sh</code> blocks Phase 4 until execution-ready.</p>
+          <p><code>validate-docs.sh</code> checks required files, unresolved placeholders, code fences, required Mermaid and hard-rule anchors, scope contract, checklists, memory handoff, relative links, and <code>.env</code> hygiene, with <code>--stage &lt;N&gt;</code> scoping checks to the current sign-off stage. <code>review-digest.sh</code> prints every assumption, open clarification, and placeholder for that stage. <code>preflight.sh</code> blocks Phase 4 until execution-ready.</p>
+        </article>
+        <article class="quality-card">
+          <h3>Brownfield-safe scan scope</h3>
+          <p>Deterministic scans cover blueprint-managed Markdown only: <code>docs/</code> plus root <code>README.md</code>/<code>AGENTS.md</code> while they carry <code>&lt;!-- project-blueprint:scaffold --&gt;</code>. Repo-owned files such as <code>CHANGELOG.md</code>, <code>vendor/</code>, and <code>docs/design/*</code> are skipped by default; use <code>.blueprintignore</code> or <code>--exclude</code> for legacy docs under <code>docs/</code>, and <code>--include</code> to scan an extra file.</p>
         </article>
         <article class="quality-card">
           <h3>Converge</h3>
           <p>Before a phase is marked Done — and once more before Gate 2 — code, tests, and docs are compared with the phase intent, and remaining gaps are appended as <code>CT-xx</code> tasks. Existing tasks are never rewritten.</p>
         </article>
         <article class="quality-card">
-          <h3>User verification</h3>
-          <p>After documents and phase plan are ready, the AI stops and presents the verification list, the verification coverage map (every generated file, who verifies it, and when), and Decisions to confirm (every assumption and key decision initialed by the user). Coding starts only after explicit user sign-off.</p>
+          <h3>Staged user verification</h3>
+          <p>Documents are filled and signed off in four ordered stages — business scope → requirements &amp; architecture → quality &amp; delivery → execution pack — and the AI never asks you to review all 14 at once. Each stage is recorded in <code>docs/00-index.md</code> §2.3, assumptions and key decisions are initialed in §2.4, and the coverage map (§2.6) names who verifies every file. Coding starts only after all four stages are Approved and execution readiness is confirmed.</p>
         </article>
         </div>
       </div>
@@ -515,7 +527,7 @@
         </details>
         <details>
           <summary>Can I use it if I already have a design, architecture docs, or an existing repository?</summary>
-          <p>Yes. Discovery Round 1C asks what already exists and asks you to share links or files. Screen designs, design systems, and brand assets become the visual source of truth in 09-uiux-spec.md §9 and are never redesigned; existing architecture docs, schemas, API contracts, and baseline tests become the as-is baseline (04-sad.md §1.1, 11-test-plan.md §1.1); and existing repositories are extended safely because the scaffold skips existing files. You can store design references in docs/design/ with consent.</p>
+          <p>Yes. Discovery Round 1C asks what already exists and asks you to share links or files. Screen designs, design systems, and brand assets become the visual source of truth in 09-uiux-spec.md §9 and are never redesigned; existing architecture docs, schemas, API contracts, and baseline tests become the as-is baseline (04-sad.md §1.1, 11-test-plan.md §1.1); and existing repositories are extended safely because the scaffold skips existing files and deterministic scans cover blueprint-managed Markdown only (docs/ plus scaffold-marked README.md/AGENTS.md), so repo-owned files like CHANGELOG.md and vendor/ never trigger false positives. You can store design references in docs/design/ with consent.</p>
         </details>
         <details>
           <summary>Do I need Node.js or Python?</summary>
@@ -531,7 +543,11 @@
         </details>
         <details>
           <summary>Is every generated file read and verified by the user?</summary>
-          <p>Verification is explicit, not assumed. docs/00-index.md §2.6 lists every generated file and who verifies it: User (signed off in §2.3), Agent (filled and self-checked), Validator (validate-docs.sh, preflight.sh, consistency check), or N/A — lean mode. Mandatory user sign-off covers the highest-risk documents plus 05-hld, 06-lld, 10-tdd, and 13-operations-runbook before their stages. Every [ASSUMPTION] and key decision must be initialed in §2.4 Decisions to confirm; scripts/review-digest.sh prints them all so nothing is silently guessed.</p>
+          <p>Verification is explicit and staged, not assumed. Documents are filled and presented in four ordered stages — Stage 1 business scope (00-index, BRD, PRD), Stage 2 requirements &amp; architecture, Stage 3 quality &amp; delivery, Stage 4 execution pack — and the AI waits for your approval at each stage before filling the next, so you are never asked to review all 14 documents at once. docs/00-index.md §2.6 lists every generated file and who verifies it: User (signed off in §2.3), Agent (filled and self-checked), Validator (validate-docs.sh, preflight.sh, consistency check), or N/A — lean mode. Every [ASSUMPTION] and key decision must be initialed in §2.4 Decisions to confirm; scripts/review-digest.sh --stage &lt;N&gt; prints the markers for the current stage so nothing is silently guessed.</p>
+        </details>
+        <details>
+          <summary>Will the validator flag TODO or broken links in my existing repo&#x27;s Markdown?</summary>
+          <p>No. By default scans cover only blueprint-managed Markdown: docs/ (skipping docs/design/*, vendor/build directories, and .git) plus root README.md and AGENTS.md while they carry the &lt;!-- project-blueprint:scaffold --&gt; marker. Repo-owned files such as CHANGELOG.md and vendor/ are not scanned. For legacy Markdown under docs/, use .blueprintignore or --exclude; use --include to scan an extra file deliberately. Within scanned files, the validator checks unresolved placeholders, code fences, relative .md links, and secrets hygiene.</p>
         </details>
         <details>
           <summary>Can it write documents in Indonesian or another language?</summary>
@@ -539,7 +555,7 @@
         </details>
         <details>
           <summary>Will it start writing code immediately?</summary>
-          <p>No. It first produces the documents and phase plan, then stops for mandatory user verification before coding. After sign-off it executes one phase at a time, and deploy is blocked until the security gates pass.</p>
+          <p>No. Documents are filled and signed off in order (business scope → requirements &amp; architecture → quality &amp; delivery → execution pack), then execution readiness (G1-14) is confirmed. Coding starts only after all four stages are Approved, it executes one phase at a time, and deploy is blocked until the security gates pass.</p>
         </details>
         <details>
           <summary>Can I skip questions or use recommended defaults?</summary>
