@@ -48,7 +48,7 @@
         "url": "https://github.com/ZeeMaicee"
       },
       "dateCreated": "2026-12-17",
-      "dateModified": "2026-12-18",
+      "dateModified": "2026-12-24",
       "programmingLanguage": [
         "Markdown",
         "Bash",
@@ -153,7 +153,7 @@
           "name": "Bisakah melewati pertanyaan atau memakai rekomendasi default?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Round 4 memerlukan izin eksplisit untuk setiap integrasi. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak."
+            "text": "Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Round 4 memerlukan izin eksplisit untuk setiap integrasi. Pertanyaan tanpa opsi rekomendasi — seperti bahasa output, aset yang sudah ada, data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak."
           }
         },
         {
@@ -178,6 +178,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Ada. Salin commands/project-blueprint.md ke ~/.config/opencode/commands/ (atau .opencode/commands/ di proyek) untuk OpenCode, atau ~/.claude/commands/ untuk Claude Code, lalu jalankan /project-blueprint <permintaan>. Command memuat skill dan meneruskan permintaanmu sebagai $ARGUMENTS; prompt bahasa natural juga tetap bisa."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bagaimana cara memastikan skill sudah terpasang dengan benar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Jalankan bash scripts/doctor.sh dari folder skill. Tambahkan path folder proyek untuk sekaligus mengecek mode, bahasa output, dan hasil validator-nya. Baris terakhir berbunyi Result: OK kalau semuanya lengkap; file atau tool yang hilang akan mencetak FAIL beserta alasannya dan keluar dengan kode 1."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Dari mana sebaiknya pemula mulai?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Baca QUICKSTART.id.md untuk panduan lima menit dari instalasi sampai blueprint pertama, atau README.id.md untuk referensi lengkap. references/glossary.md menjelaskan setiap dokumen, peran, marker, gate, ID, dan nilai status dengan bahasa sederhana, dan tabel Pilih jalurmu di README menunjukkan permintaan awal yang cocok untuk ide baru, repo yang sudah ada, atau desain yang sudah ada."
           }
         }
       ]
@@ -517,6 +533,7 @@
           <li>Verifikasi kesiapan deploy aplikasi ini.</li>
           </ul>
           <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Kalau desain visual atau brand sudah ada, <code>ui-ux-pro-max</code> dilewati secara default supaya desain yang ada tetap jadi sumber kebenaran. Di luar Round 4 dan pertanyaan bahasa output, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya. Mau pakai slash command? Salin <code>commands/project-blueprint.md</code> ke <code>~/.config/opencode/commands/</code> (atau <code>.opencode/commands/</code> di proyek) lalu jalankan <code>/project-blueprint &lt;permintaan&gt;</code>.</p>
+          <p class="usage-note">Cek instalasi dengan <code>bash ~/.config/opencode/skills/project-blueprint/scripts/doctor.sh</code>; tambahkan path proyek untuk sekaligus mengecek mode, bahasa output, dan hasil validator-nya. Baris terakhirnya <code>Result: OK</code>. Baru pertama kali? Mulai dari <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/QUICKSTART.id.md">panduan Mulai Cepat</a> atau <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/references/glossary.md">glosarium bahasa sederhana</a>.</p>
         </div>
       </div>
     </section>
@@ -567,7 +584,7 @@
         </details>
         <details>
           <summary>Bisakah melewati pertanyaan atau memakai rekomendasi default?</summary>
-          <p>Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Round 4 memerlukan izin eksplisit untuk setiap integrasi. Pertanyaan tanpa opsi rekomendasi — seperti data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak.</p>
+          <p>Bisa. Balas “default” saat satu round untuk memakai opsi rekomendasi di round itu, atau “default untuk sisanya” untuk semua round berikutnya. Round 4 memerlukan izin eksplisit untuk setiap integrasi. Pertanyaan tanpa opsi rekomendasi — seperti bahasa output, aset yang sudah ada, data sensitif, compliance, timeline, atau target deploy — tidak pernah ditebak.</p>
         </details>
         <details>
           <summary>Apakah ini menangani compliance data pribadi, kartu pembayaran, atau data kesehatan?</summary>
@@ -580,6 +597,14 @@
         <details>
           <summary>Apakah ada slash command?</summary>
           <p>Ada. Salin commands/project-blueprint.md ke ~/.config/opencode/commands/ (atau .opencode/commands/ di proyek) untuk OpenCode, atau ~/.claude/commands/ untuk Claude Code, lalu jalankan /project-blueprint &lt;permintaan&gt;. Command memuat skill dan meneruskan permintaanmu sebagai $ARGUMENTS; prompt bahasa natural juga tetap bisa.</p>
+        </details>
+        <details>
+          <summary>Bagaimana cara memastikan skill sudah terpasang dengan benar?</summary>
+          <p>Jalankan bash scripts/doctor.sh dari folder skill. Tambahkan path folder proyek untuk sekaligus mengecek mode, bahasa output, dan hasil validator-nya. Baris terakhir berbunyi Result: OK kalau semuanya lengkap; file atau tool yang hilang akan mencetak FAIL beserta alasannya dan keluar dengan kode 1.</p>
+        </details>
+        <details>
+          <summary>Dari mana sebaiknya pemula mulai?</summary>
+          <p>Baca QUICKSTART.id.md untuk panduan lima menit dari instalasi sampai blueprint pertama, atau README.id.md untuk referensi lengkap. references/glossary.md menjelaskan setiap dokumen, peran, marker, gate, ID, dan nilai status dengan bahasa sederhana, dan tabel Pilih jalurmu di README menunjukkan permintaan awal yang cocok untuk ide baru, repo yang sudah ada, atau desain yang sudah ada.</p>
         </details>
         </div>
       </div>

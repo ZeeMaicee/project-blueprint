@@ -46,6 +46,7 @@ bash "$ROOT/scripts/scaffold.sh" --help >/dev/null
 bash "$ROOT/scripts/validate-docs.sh" --help >/dev/null
 bash "$ROOT/scripts/review-digest.sh" --help >/dev/null
 bash "$ROOT/scripts/preflight.sh" --help >/dev/null
+bash "$ROOT/scripts/doctor.sh" --help >/dev/null
 pass "help flags exit 0"
 
 # ---------------------------------------------------------------------------
@@ -67,6 +68,41 @@ for doc in README.md README.id.md; do
   assert_contains "$ROOT/$doc" "${TILDE}/.claude/commands/"
 done
 pass "/project-blueprint command file and install instructions are present"
+
+# ---------------------------------------------------------------------------
+echo "== Usability docs =="
+for doc in QUICKSTART.md QUICKSTART.id.md references/glossary.md scripts/doctor.sh; do
+  assert_file "$ROOT/$doc"
+done
+assert_contains "$ROOT/QUICKSTART.md" "[Bahasa Indonesia](QUICKSTART.id.md)"
+assert_contains "$ROOT/QUICKSTART.id.md" "[English](QUICKSTART.md)"
+for doc in QUICKSTART.md QUICKSTART.id.md; do
+  assert_contains "$ROOT/$doc" 'scripts/doctor.sh'
+  assert_contains "$ROOT/$doc" 'references/glossary.md'
+done
+for doc in README.md README.id.md; do
+  assert_contains "$ROOT/$doc" 'QUICKSTART'
+  assert_contains "$ROOT/$doc" 'references/glossary.md'
+  assert_contains "$ROOT/$doc" 'scripts/doctor.sh'
+  assert_contains "$ROOT/$doc" '### Command cheat sheet'
+  assert_contains "$ROOT/$doc" '## Troubleshooting'
+done
+assert_contains "$ROOT/README.md" '## Choose your path'
+assert_contains "$ROOT/README.id.md" '## Pilih jalurmu'
+assert_contains "$ROOT/references/glossary.md" 'G1-14'
+assert_contains "$ROOT/references/glossary.md" 'PRE-xxx'
+assert_contains "$ROOT/SKILL.md" '## Start here'
+assert_contains "$ROOT/SKILL.md" 'references/glossary.md'
+assert_contains "$ROOT/SKILL.md" 'scripts/doctor.sh'
+assert_contains "$CMD_FILE" 'docs/00-index.md'
+assert_contains "$CMD_FILE" 'Round 0'
+assert_contains "$ROOT/site/index.html" 'How do I check that the skill is installed correctly?'
+assert_contains "$ROOT/site/id/index.html" 'Bagaimana cara memastikan skill sudah terpasang dengan benar?'
+assert_contains "$ROOT/site/index.html" 'QUICKSTART.md'
+assert_contains "$ROOT/site/id/index.html" 'QUICKSTART.id.md'
+assert_contains "$ROOT/site/llms.txt" 'QUICKSTART.md'
+assert_contains "$ROOT/site/llms.txt" 'references/glossary.md'
+pass "quick start, glossary, doctor, routing, and site FAQ are documented"
 
 # ---------------------------------------------------------------------------
 echo "== Question bank: portable contract =="
@@ -185,7 +221,9 @@ assert_contains "$PROJECT/AGENTS.md" "Before you write code"
 assert_contains "$PROJECT/AGENTS.md" "four ordered stages"
 assert_contains "$PROJECT/AGENTS.md" "<!-- project-blueprint:scaffold -->"
 assert_contains "$PROJECT/README.md" "four ordered stages"
+assert_contains "$PROJECT/README.md" "## Start here"
 assert_contains "$PROJECT/README.md" "<!-- project-blueprint:scaffold -->"
+assert_contains "$PROJECT/AGENTS.md" "## Session start"
 assert_contains "$PROJECT/docs/00-index.md" "Scope boundaries"
 assert_contains "$PROJECT/docs/00-index.md" "Output language"
 assert_contains "$PROJECT/docs/00-index.md" "Execution readiness"
@@ -322,6 +360,30 @@ grep -q "Result: PASS" "$TMP/validate-clean.txt" || fail "expected PASS result"
 pass "filled scaffold passes validate-docs"
 
 assert_contains "$PROJECT/docs/00-index.md" "| Project mode | Full blueprint |"
+
+# ---------------------------------------------------------------------------
+echo "== Doctor: install and project health =="
+bash "$ROOT/scripts/doctor.sh" >"$TMP/doctor-skill.txt" 2>&1 || {
+  cat "$TMP/doctor-skill.txt" >&2
+  fail "doctor.sh should pass on the skill installation"
+}
+grep -qF "Result: OK" "$TMP/doctor-skill.txt" || fail "doctor.sh should report Result: OK"
+bash "$ROOT/scripts/doctor.sh" "$PROJECT" >"$TMP/doctor-project.txt" 2>&1 || {
+  cat "$TMP/doctor-project.txt" >&2
+  fail "doctor.sh should pass on a filled project"
+}
+grep -qF "project mode: Full blueprint" "$TMP/doctor-project.txt" || fail "doctor should report the project mode"
+grep -qF "output language: English" "$TMP/doctor-project.txt" || fail "doctor should report the output language"
+grep -qF "validate-docs: PASS" "$TMP/doctor-project.txt" || fail "doctor should report validator success"
+mkdir -p "$TMP/broken-skill/scripts"
+cp "$ROOT/scripts/doctor.sh" "$TMP/broken-skill/scripts/"
+if bash "$TMP/broken-skill/scripts/doctor.sh" >"$TMP/doctor-bad.txt" 2>&1; then
+  fail "doctor.sh should fail when skill files are missing"
+fi
+grep -qF "Result: FAIL" "$TMP/doctor-bad.txt" || fail "doctor.sh should report Result: FAIL on a broken install"
+expect_exit 2 bash "$ROOT/scripts/doctor.sh" --bogus-flag
+expect_exit 2 bash "$ROOT/scripts/doctor.sh" "$TMP/does-not-exist"
+pass "doctor.sh verifies the install, reports project health, and fails clearly"
 
 # ---------------------------------------------------------------------------
 echo "== Review digest: assumptions and open questions =="

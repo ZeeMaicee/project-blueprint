@@ -11,6 +11,10 @@ Works with OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Ant
 - [GitHub repository](https://github.com/ZeeMaicee/project-blueprint)
 - [README (English)](https://github.com/ZeeMaicee/project-blueprint/blob/master/README.md)
 - [README (Bahasa Indonesia)](https://github.com/ZeeMaicee/project-blueprint/blob/master/README.id.md)
+- [Quick Start (English)](https://github.com/ZeeMaicee/project-blueprint/blob/master/QUICKSTART.md)
+- [Quick Start (Bahasa Indonesia)](https://github.com/ZeeMaicee/project-blueprint/blob/master/QUICKSTART.id.md)
+- [Glossary (plain-language map)](https://github.com/ZeeMaicee/project-blueprint/blob/master/references/glossary.md)
+- [Slash command](https://github.com/ZeeMaicee/project-blueprint/blob/master/commands/project-blueprint.md)
 - [SKILL.md](https://github.com/ZeeMaicee/project-blueprint/blob/master/SKILL.md)
 - [Changelog](https://github.com/ZeeMaicee/project-blueprint/blob/master/CHANGELOG.md)
 - [Releases](https://github.com/ZeeMaicee/project-blueprint/releases)
@@ -53,4 +57,6 @@ Slash command: copy `commands/project-blueprint.md` into `~/.config/opencode/com
 
 ## Requirements
 
-`bash` and `perl` for the scaffold, validator, and preflight scripts, plus `git` for the tracked-secrets check. No Node.js or Python runtime is required.
+`bash` and `perl` for the scaffold, validator, doctor, and preflight scripts, plus `git` for the tracked-secrets check. No Node.js or Python runtime is required.
+
+Check an installation with `bash scripts/doctor.sh` (from the skill folder), or a generated project with `bash scripts/doctor.sh <project-dir>`. It ends with `Result: OK` when the skill files, templates, required tools, and project checks pass.

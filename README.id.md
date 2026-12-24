@@ -5,9 +5,19 @@
 
 [Website](https://zeemaicee.github.io/project-blueprint/id/) | [English](README.md) | Bahasa Indonesia
 
+**Tautan cepat:** [Mulai cepat](QUICKSTART.id.md) · [Glosarium](references/glossary.md) · [Install](#install) · [Pemakaian](#pemakaian) · [Troubleshooting](#troubleshooting)
+
 Agent Skill portabel yang mengubah ide proyek — atau desain, arsitektur, maupun codebase yang sudah ada — menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
 
 Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, kontrak scope, checklist kesiapan eksekusi, project memory yang terhubung bukti, checklist kualitas requirement milik reviewer, dan rencana eksekusi bertahap dengan security gate wajib. Dokumen juga diperiksa untuk ambiguitas, konsistensi antar-dokumen, dan kesesuaian dokumen dengan kode (convergence). Skill ini bekerja untuk proyek greenfield maupun brownfield: kalau desain layar, brand guideline, dokumen arsitektur, atau repo sudah ada, semuanya dicatat sebagai source of truth lalu dilanjutkan — bukan didesain ulang atau dibangun ulang. Bisa dipakai di OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, dan harness lain yang mendukung format `SKILL.md`.
+
+## Mulai di sini
+
+1. **Pasang** skill dan slash command opsional — lihat [Install](#install).
+2. **Jalankan** `/project-blueprint <permintaanmu>` atau prompt bahasa natural — lihat [Pemakaian](#pemakaian).
+3. **Ikuti checkpoint-nya**: jawab discovery, setujui satu tahap dalam satu waktu, konfirmasi kesiapan eksekusi, lalu bangun satu fase dalam satu waktu.
+
+[QUICKSTART.id.md](QUICKSTART.id.md) memandu instalasi, eksekusi pertama, empat tahap sign-off, dan troubleshooting dalam sekitar lima menit. Cek instalasi dengan `bash scripts/doctor.sh`, atau cek proyek hasil generate dengan `bash scripts/doctor.sh <project-dir>`; baris terakhirnya harus `Result: OK`.
 
 ## Yang dilakukan
 
@@ -21,6 +31,18 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 | 4. Execution | Satu fase dalam satu waktu; scope guard dengan change request `CR-xx`; baca/tulis handoff memory per sesi; converge check menambahkan gap sebagai task `CT-xx` sebelum fase dinyatakan Done |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, verdict converge akhir, audit memory (`VR-12`), checklist web launch untuk proyek ber-UI web (`WR-01`) |
 | 6. Post-deploy gate | Restore drill (0 error), monitoring, runbook & DRP terverifikasi, cek ulang web live (`PD-09`), hasil deploy dicatat di memory |
+
+## Pilih jalurmu
+
+| Tujuanmu | Mulai dengan | Yang terjadi |
+|---|---|---|
+| Mulai dari ide | `/project-blueprint Mulai proyek baru: …` | Discovery Full atau Lean, lalu dokumen bertahap |
+| Melanjutkan repo yang sudah ada | `/project-blueprint Dokumentasikan dan kembangkan repo ini: …` (jalankan dari root repo) | File yang ada dilewati dan tidak pernah ditimpa; kode, skema, API, dan test saat ini menjadi baseline as-is |
+| Memakai desain atau brand yang sudah ada | Sertakan link Figma, screenshot, atau brand guide di pesanmu | Desain yang ada menjadi sumber kebenaran visual di `09-uiux-spec.md` dan tidak didesain ulang |
+| Melanjutkan pekerjaan sebelumnya | `/project-blueprint Lanjutkan blueprint ini` | Membaca `docs/00-index.md`, checklist, dan project memory, lalu menyebut langkah berikutnya |
+| Hanya membuat dokumen tertentu | `/project-blueprint Buatkan PRD, ERD, dan arsitektur untuk ide ini` | Menjalankan discovery, lalu mengisi dokumen yang diminta di dalam alur bertahap |
+| Merencanakan atau mengeksekusi fase | `/project-blueprint Pecah pekerjaan jadi fase dan siapkan fase 1` | Mengecek sign-off tahap, menyusun rencana fase, menyiapkan kesiapan, dan menunggu `G1-14` |
+| Memeriksa kesiapan deploy | `/project-blueprint Verifikasi kesiapan deploy proyek ini` | Menjalankan consistency review, cek Gate 2, dan (untuk UI web) checklist web launch |
 
 ## Mode proyek
 
@@ -277,7 +299,19 @@ Salin folder ini ke direktori skill harness (harness apa pun yang mendukung `SKI
 | Gemini CLI | `~/.gemini/skills/` atau `~/.agents/skills/` |
 | Antigravity | `~/.gemini/config/skills/` (atau `.agents/skills/` di workspace) |
 
-Tidak ada dependensi runtime selain `bash` dan `perl` untuk script scaffold dan validator.
+Tidak ada dependensi runtime selain `bash` dan `perl` untuk script scaffold dan validator, plus `git` untuk pengecekan tracked-secret.
+
+### Cek instalasi
+
+Jalankan doctor untuk memverifikasi file skill, template, command, dan tool yang dibutuhkan:
+
+```sh
+bash ~/.config/opencode/skills/project-blueprint/scripts/doctor.sh
+# atau arahkan ke proyek hasil generate:
+bash ~/.config/opencode/skills/project-blueprint/scripts/doctor.sh /path/to/project
+```
+
+Baris terakhirnya `Result: OK`. File, tool, atau pengecekan proyek yang hilang akan mencetak `FAIL:` beserta alasannya dan exit code 1.
 
 ## Pemakaian
 
@@ -298,11 +332,61 @@ bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "Nama Proyek" --mode full
 # Untuk Lean, gunakan --mode lean sejak awal.
 ```
 
+### Command cheat sheet
+
+Setel dua path ini sekali; scaffold mencetak keduanya.
+
+```sh
+SKILL_DIR="$HOME/.config/opencode/skills/project-blueprint"
+PROJECT_DIR="$HOME/projects/my-app"
+STAGE=1
+PHASE=phase-01-setup.md
+```
+
+| Tugas | Command |
+|---|---|
+| Cek instalasi atau proyek | `bash "$SKILL_DIR/scripts/doctor.sh" "$PROJECT_DIR"` |
+| Scaffold proyek | `bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "Nama Proyek" --mode full` |
+| Scaffold proyek kecil | `bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "Nama Proyek" --mode lean` |
+| Validasi tahap berjalan | `bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage "$STAGE"` |
+| Daftar asumsi dan pertanyaan terbuka | `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` |
+| Siapkan kesiapan eksekusi | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare` |
+| Cek kesiapan akhir sebelum coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` |
+
+## Glosarium
+
+[references/glossary.md](references/glossary.md) memetakan setiap dokumen, peran agent, marker, gate, ID, dan status ke bahasa yang mudah dipahami. Kode yang paling sering muncul:
+
+| Kode | Arti |
+|---|---|
+| `G1-11` / `G1-12` / `G1-13` | Sign-off bertahap selesai / consistency check bersih / checklist requirement sudah direview |
+| `G1-14` / `G1-15` | Kesiapan eksekusi terkonfirmasi / requirement web launch terdokumentasi |
+| `VR-10` / `VR-11` / `VR-12` | Sign-off deployment / converge akhir / audit memory (Gate 2) |
+| `WR-01` / `PD-09` | Checklist web launch selesai / cek ulang web live setelah deploy |
+| `PRE-xxx` / `CHK-xxx` / `WL-xx` | Cek pre-execution / cek kualitas requirement / cek web launch |
+| `CR-xx` / `CT-xx` / `SH-xx` | Change request / task convergence / handoff sesi |
+| `[NEEDS CLARIFICATION]` / `[ASSUMPTION]` | Hal kritikal yang harus ditanya / default yang harus dikonfirmasi user |
+
+## Troubleshooting
+
+| Gejala | Yang harus dilakukan |
+|---|---|
+| Pertanyaan muncul sebagai daftar teks bernomor, bukan kartu pilihan | Harness-mu tidak punya tool pertanyaan terstruktur atau pemanggilannya gagal; fallback ini normal. Balas dengan huruf, label, atau jawabanmu sendiri |
+| `default` tidak menjawab bahasa output atau integrasi | Pertanyaan itu memang tanpa default; jawab secara eksplisit |
+| `README.md`, `AGENTS.md`, atau dokumen yang sudah ada tidak diubah scaffold | File yang ada sengaja dipertahankan. Pakai `FORCE=1` hanya dengan persetujuan eksplisit kalau memang ingin menimpanya |
+| Scaffold baru gagal di `validate-docs.sh` karena placeholder | Wajar: template berisi marker `[Fill: ...]` sampai AI mengisinya |
+| `preflight.sh` mengembalikan `NOT READY` | Baca baris `ERROR:` pertama, perbaiki catatan itu, lalu jalankan ulang. Script ini tidak pernah menggantikan konfirmasi user |
+| `doctor.sh` melaporkan file atau tool yang hilang | Clone ulang skill dan pasang requirement yang kurang (`bash`, `perl`, atau `git`) |
+| Salah pilih bahasa output | Bilang eksplisit ke AI; AI memperbarui `Output language` di `docs/00-index.md` dan melanjutkan dengan bahasa baru |
+| Ingin lebih sedikit dokumen | Pilih Lean mode di Round 0 atau pakai `--mode lean`. Upgrade nanti berupa change request `CR-xx` |
+
 ## Struktur repo
 
 ```text
 project-blueprint/
 ├── SKILL.md
+├── QUICKSTART.md
+├── QUICKSTART.id.md
 ├── commands/
 │   └── project-blueprint.md
 ├── README.md
@@ -321,6 +405,7 @@ project-blueprint/
 │   │   ├── scan_docs.pl
 │   │   └── preflight_checks.pl
 │   ├── scaffold.sh
+│   ├── doctor.sh
 │   ├── validate-docs.sh
 │   ├── review-digest.sh
 │   └── preflight.sh
@@ -337,6 +422,7 @@ project-blueprint/
 │   ├── check-question-bank.pl
 │   └── check-site.pl
 └── references/
+    ├── glossary.md
     ├── discovery.md
     ├── question-tools.md
     ├── clarify.md

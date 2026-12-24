@@ -10,6 +10,15 @@ Hard rules, mandatory security controls, required approvals and applicable gate 
 
 Instructions for AI coding agents working on this repository. Read this first.
 
+## Session start
+
+At the start of every session:
+
+1. Read `docs/00-index.md` — scope boundaries (§1.1), stage sign-offs (§2.3), decisions to confirm (§2.4), coverage map (§2.6), and the next pending stage or gate.
+2. Read `docs/agents/14-project-memory.md` — last session handoff, open questions, and relevant ADRs.
+3. Check the active phase file in `docs/phases/` if one exists.
+4. Tell the user where the project stands and the one next action, in the recorded `Output language`.
+
 ## Project overview
 
 [Fill: one paragraph — what this project is, who it serves, and its current state.]

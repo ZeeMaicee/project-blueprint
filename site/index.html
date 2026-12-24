@@ -48,7 +48,7 @@
         "url": "https://github.com/ZeeMaicee"
       },
       "dateCreated": "2026-12-17",
-      "dateModified": "2026-12-18",
+      "dateModified": "2026-12-24",
       "programmingLanguage": [
         "Markdown",
         "Bash",
@@ -153,7 +153,7 @@
           "name": "Can I skip questions or use recommended defaults?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Round 4 requires explicit permission for each integration. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed."
+            "text": "Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Round 4 requires explicit permission for each integration. Questions without a recommended option — such as output language, existing assets, sensitive data, compliance, timeline, or deploy target — are never guessed."
           }
         },
         {
@@ -178,6 +178,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Yes. Copy commands/project-blueprint.md into ~/.config/opencode/commands/ (or .opencode/commands/ in a project) for OpenCode, or ~/.claude/commands/ for Claude Code, then run /project-blueprint <request>. The command loads the skill and passes your request as $ARGUMENTS; natural-language prompts work too."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I check that the skill is installed correctly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run bash scripts/doctor.sh from the skill folder. Add a project folder path to also check its mode, output language, and validator result. The last line reads Result: OK when everything is in place; any missing file or tool prints FAIL with the reason and exits with code 1."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where should a beginner start?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Read QUICKSTART.md for a five-minute install-to-first-blueprint walkthrough, or README.md for the full reference. references/glossary.md explains every document, role, marker, gate, ID, and status value in plain language, and the README Choose your path table shows which request to start with for a new idea, an existing repository, or an existing design."
           }
         }
       ]
@@ -517,6 +533,7 @@
           <li>Verify deploy readiness for this app.</li>
           </ul>
           <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. When you already have a visual design or brand, <code>ui-ux-pro-max</code> is skipped by default so the existing design stays the source of truth. Outside Round 4 and the output-language question, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds. Prefer a slash command? Copy <code>commands/project-blueprint.md</code> into <code>~/.config/opencode/commands/</code> (or <code>.opencode/commands/</code> in a project) and run <code>/project-blueprint &lt;request&gt;</code>.</p>
+          <p class="usage-note">Check the installation with <code>bash ~/.config/opencode/skills/project-blueprint/scripts/doctor.sh</code>; add a project path to also check its mode, output language, and validator result. It ends with <code>Result: OK</code>. New here? Start with the <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/QUICKSTART.md">Quick Start guide</a> or the <a href="https://github.com/ZeeMaicee/project-blueprint/blob/master/references/glossary.md">plain-language glossary</a>.</p>
         </div>
       </div>
     </section>
@@ -567,7 +584,7 @@
         </details>
         <details>
           <summary>Can I skip questions or use recommended defaults?</summary>
-          <p>Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Round 4 requires explicit permission for each integration. Questions without a recommended option — such as sensitive data, compliance, timeline, or deploy target — are never guessed.</p>
+          <p>Yes. Reply “default” during a round to accept the recommended option for that round, or “default for the rest” to apply it to all remaining rounds. Round 4 requires explicit permission for each integration. Questions without a recommended option — such as output language, existing assets, sensitive data, compliance, timeline, or deploy target — are never guessed.</p>
         </details>
         <details>
           <summary>Does it handle privacy, payment, or health data compliance?</summary>
@@ -580,6 +597,14 @@
         <details>
           <summary>Is there a slash command?</summary>
           <p>Yes. Copy commands/project-blueprint.md into ~/.config/opencode/commands/ (or .opencode/commands/ in a project) for OpenCode, or ~/.claude/commands/ for Claude Code, then run /project-blueprint &lt;request&gt;. The command loads the skill and passes your request as $ARGUMENTS; natural-language prompts work too.</p>
+        </details>
+        <details>
+          <summary>How do I check that the skill is installed correctly?</summary>
+          <p>Run bash scripts/doctor.sh from the skill folder. Add a project folder path to also check its mode, output language, and validator result. The last line reads Result: OK when everything is in place; any missing file or tool prints FAIL with the reason and exits with code 1.</p>
+        </details>
+        <details>
+          <summary>Where should a beginner start?</summary>
+          <p>Read QUICKSTART.md for a five-minute install-to-first-blueprint walkthrough, or README.md for the full reference. references/glossary.md explains every document, role, marker, gate, ID, and status value in plain language, and the README Choose your path table shows which request to start with for a new idea, an existing repository, or an existing design.</p>
         </details>
         </div>
       </div>

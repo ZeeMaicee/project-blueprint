@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-24
+
+### Added
+
+- **Quick start guides** (`QUICKSTART.md`, `QUICKSTART.id.md`): a five-minute path from install to the first blueprint, plus what happens next, choose-your-path, everyday commands, and troubleshooting, in English and Bahasa Indonesia.
+- **Plain-language glossary** (`references/glossary.md`): maps modes, all 15 project documents, the 21-document agent pack, markers, statuses, IDs (`G1-*`, `VR-*`, `WR-01`, `PD-*`, `PRE-xxx`, `CHK-xxx`, `CR-xx`, `CT-xx`, `SH-xx`), scripts, and suggested user-facing phrasing.
+- **`scripts/doctor.sh`**: checks required tools (`bash`, `perl`, `git`), skill files, script and Perl helper syntax, template and checklist counts, scaffold files, and the slash command. With a project path it also reports project mode, output language, and `validate-docs.sh` status. Ends with `Result: OK`, or `Result: FAIL` with exit code 1.
+- Landing-site FAQ entries (EN and ID, visible `<details>` and `FAQPage` JSON-LD kept in sync) for checking the installation and where beginners should start; `site/llms.txt` links to the quick start, glossary, and slash command.
+
+### Changed
+
+- `SKILL.md` adds a "Start here" orientation with a request-to-phase routing table, glossary-first plain-language explanations, and doctor guidance.
+- `commands/project-blueprint.md` routes existing projects to `docs/00-index.md` and project memory first, starts new requests at Phase 0, and sets the reply-language behavior until Q0.2 is answered.
+- `README.md` and `README.id.md` add start-here, choose-your-path, check-your-installation, command cheat sheet, glossary, and troubleshooting sections; `CONTRIBUTING.md` documents `doctor.sh`.
+- Generated scaffold `README.md` adds "Start here" and `AGENTS.md` adds "Session start", so users and agents immediately see reading order and the next checkpoint.
+- `tests/smoke.sh` covers the new docs, doctor install/project/failure paths, command routing, scaffold start sections, and site FAQ entries.
+
 ## [1.10.0] - 2026-12-24
 
 ### Added

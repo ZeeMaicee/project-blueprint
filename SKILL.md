@@ -9,6 +9,24 @@ Turn a project idea into a documented, secure, sequentially executable plan befo
 
 > **Slash command:** when installed with the bundled `commands/project-blueprint.md`, run `/project-blueprint <request>` in OpenCode (or Claude Code) to load this skill and start the workflow below. The skill and the command are plain Markdown; no extra runtime is required.
 
+## Start here
+
+Follow the phases in order; never skip a gate. Each phase ends at a user checkpoint, so the user always knows what to review next.
+
+1. **Orient the user.** Tell them once, in the language of their first message, what will happen (discovery → staged documents → execution readiness → phases → deploy gates) and that they can reply `default` or `default for the rest` (Indonesian: `default` / `default untuk sisanya`) outside Round 4 and Q0.2. Use `references/glossary.md` to explain IDs, gates, modes, and statuses in plain language the first time they appear.
+2. **Route the request.** Use the table below to pick the entry point. If the project already has `docs/00-index.md`, read `docs/00-index.md` and the last handoff in `docs/agents/14-project-memory.md` before acting.
+3. **Run one phase at a time.** Stop at every user checkpoint: stage approvals (§2.3), decisions to confirm (§2.4), execution readiness (`G1-14`), and each phase result. Never write code before all four stages are Approved, `G1-14` is confirmed, and `preflight.sh` returns `READY`.
+4. **Close every checkpoint clearly.** Summarize what changed, list open decisions or findings, and state the one concrete next action the user must take or approve.
+
+| User request | Start at | First action |
+|---|---|---|
+| New project or idea | Phase 0 | Ask Round 0 (mode + output language), then the discovery rounds |
+| Existing design, documents, architecture, or repository | Phase 0 with Round 1C | Collect links/paths, record them as source of truth, read before asking questions they already answer |
+| Specific documents only (for example PRD, ERD) | Phase 0, then the matching stage | Run discovery first, then fill only applicable documents in stage order |
+| Continue an existing blueprint | The next pending checkpoint | Read `00-index.md`, checklists, and project memory; name the next unfinished stage or gate |
+| Break work into phases or start coding | Phase 3 → Phase 4 | Verify Stages 1–4 Approved and execution readiness; then plan or execute one phase |
+| Review deploy or security readiness | Phase 5 → Phase 6 | Full consistency check, Gate 2 (and web launch checks for web UIs), then post-deploy Gate 3 evidence |
+
 ## When to use
 
 - Starting a new project or repository, or extending an existing one (web app, API, mobile, CLI, data).
@@ -71,6 +89,8 @@ bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "<Project Name>" --mode "$M
 ```
 
 This creates `docs/` with 15 templates, `docs/agents/` with the vibe coding pack, `docs/checklists/requirements.md`, `docs/checklists/pre-execution.md`, `docs/checklists/web-launch.md`, `docs/design/` (optional existing-design references), `README.md`, `AGENTS.md`, `.env.example`, and `.gitignore`.
+
+If the user's installation or project behaves unexpectedly, run `bash "$SKILL_DIR/scripts/doctor.sh"` (or add `"$PROJECT_DIR"` to also check the project's mode, output language, and validator status) and report the failed check plainly before continuing.
 
 **Lean mode (`--mode lean`)**: creates only the core documents (`00-index`, `01-brd`, `02-prd`, `03-srs`, `04-sad`, `07-ddd`, `08-api-spec`, `09-uiux-spec`, `11-test-plan`, `12-deployment-plan`, `13-operations-runbook`, `14-drp`; the API/UI specs stay conditional) and the core agent pack (`README`, `00-project-rules`, `03-orchestrator`, `04-planner-agent`, `12-reporter-agent`, `14-project-memory`, `15-workflow`, `20-roadmap`). It sets `Project mode` to `Lean mode` in `00-index.md` and marks `05-hld`, `06-lld`, and `10-tdd` `N/A` in the tracker. `validate-docs.sh` reads the mode from `00-index.md` and requires only the documents the mode generates. Security gates, checklists, and user verification are unchanged. Upgrading later to the Full blueprint is a `CR-xx` change request that adds the skipped documents.
 
@@ -228,6 +248,8 @@ Full blueprint layout is shown. Lean mode omits `05-hld.md`, `06-lld.md`, `10-td
 
 | File | Use |
 |---|---|
+| `QUICKSTART.md`, `QUICKSTART.id.md` | Short install-to-first-run guide and troubleshooting for users (English / Bahasa Indonesia) |
+| `references/glossary.md` | Plain-language map of documents, roles, markers, gates, IDs, statuses, scripts, and phrasing for users |
 | `references/discovery.md` | Question bank for Phase 0 (batches of at most 3 questions) |
 | `references/question-tools.md` | Portable question protocol: harness matrix, limits, field mapping, plain-text fallback, recovery rules |
 | `references/clarify.md` | Marker semantics, ambiguity scan, targeted clarify questions (before each stage sign-off in Phase 2.5) |
@@ -245,6 +267,7 @@ Full blueprint layout is shown. Lean mode omits `05-hld.md`, `06-lld.md`, `10-td
 | `references/vibe-coding/` | 21 ready-to-fill agent/workflow templates for `docs/agents/` |
 | `references/document-templates/` | 15 ready-to-fill document templates |
 | `scripts/scaffold.sh` | Generate the project documentation scaffold |
+| `scripts/doctor.sh` | Check the installation (`bash scripts/doctor.sh`) and, with a project path, mode, output language, and validator status |
 | `scripts/validate-docs.sh` | Deterministic checks (default scan: `docs/` + scaffold-marked root `README.md`/`AGENTS.md`; `--stage 1-4`, `--include`, `--exclude`, `.blueprintignore`): placeholders, fences, links, diagrams, secrets hygiene |
 | `scripts/review-digest.sh` | Lists every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder for a stage (`--stage 1-4`, `--include`, `--exclude`) for Decisions to confirm (§2.4) |
 | `scripts/preflight.sh` | Deterministic execution-readiness check before Phase 4 |
@@ -252,4 +275,4 @@ Full blueprint layout is shown. Lean mode omits `05-hld.md`, `06-lld.md`, `10-td
 
 ## Portability
 
-This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`, `scripts/review-digest.sh`, `scripts/preflight.sh`) with shared Perl helpers and Git for repository checks. Interactive questions use whichever structured question tool the harness exposes, mapped to one portable contract (`references/question-tools.md`), with a numbered plain-text fallback, so it works in any harness that supports Agent Skills (`SKILL.md`). Discovery Q0.2 asks explicitly whether the remaining questions, generated documents, reports, and phase summaries should use `Bahasa Indonesia` or `English` (recorded in `00-index.md` `Output language`; no default answer), while template headings stay canonical English and document codes, filenames, table labels, and IDs stay unchanged so agents and tools can parse them consistently.
+This skill uses only Markdown instructions and small bash scripts (`scripts/scaffold.sh`, `scripts/validate-docs.sh`, `scripts/review-digest.sh`, `scripts/preflight.sh`, `scripts/doctor.sh`) with shared Perl helpers and Git for repository checks. Interactive questions use whichever structured question tool the harness exposes, mapped to one portable contract (`references/question-tools.md`), with a numbered plain-text fallback, so it works in any harness that supports Agent Skills (`SKILL.md`). Discovery Q0.2 asks explicitly whether the remaining questions, generated documents, reports, and phase summaries should use `Bahasa Indonesia` or `English` (recorded in `00-index.md` `Output language`; no default answer), while template headings stay canonical English and document codes, filenames, table labels, and IDs stay unchanged so agents and tools can parse them consistently.

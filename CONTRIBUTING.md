@@ -22,7 +22,7 @@ xmllint --noout site/sitemap.xml site/assets/favicon.svg
 npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
 ```
 
-CI runs the same checks. Run them before opening a PR.
+CI runs the same checks. Run them before opening a PR. `bash scripts/doctor.sh` checks that the skill files, templates, and required tools are present; add a project path to also check that project's mode, output language, and validator result.
 
 ## Editing rules
 
@@ -34,6 +34,7 @@ CI runs the same checks. Run them before opening a PR.
 - **Question bank** (`references/discovery.md`) must follow `references/question-tools.md` and pass `perl tests/check-question-bank.pl references/discovery.md`: at most 3 questions per round, header ≤12 characters, 2–3 options (2–4 for multi-select), 1–5 word labels, no hardcoded `Other`.
 - Never commit secrets, `.env` files, or personal data.
 - When generated output changes (scaffold files, script behavior), update `tests/smoke.sh` and run it.
+- Keep `QUICKSTART.md`, `QUICKSTART.id.md`, and `references/glossary.md` in sync with user-facing workflow changes; any new script must also be checked by `scripts/doctor.sh`.
 - Update `CHANGELOG.md` under `[Unreleased]` or the upcoming version.
 
 ## Commit and PR style

@@ -10,6 +10,12 @@ Hard rules, mandatory security controls, required approvals and applicable gate 
 
 [Fill: one-paragraph description of what this project is and who it serves.]
 
+## Start here
+
+1. Open `docs/00-index.md` — confirm `Project mode` and `Output language`, then read the current stage and gates.
+2. Complete Stage 1 first (`docs/01-brd.md`, `docs/02-prd.md`) and get sign-off in `docs/00-index.md` §2.3 before any later stage.
+3. Before coding, complete `docs/checklists/pre-execution.md`, confirm `G1-14` in `docs/00-index.md` §2.5, and require `preflight.sh` to return `READY`.
+
 ## Quick start
 
 | Step | Command |

@@ -5,9 +5,19 @@
 
 [Website](https://zeemaicee.github.io/project-blueprint/) | English | [Bahasa Indonesia](README.id.md)
 
+**Quick links:** [Quick start](QUICKSTART.md) · [Glossary](references/glossary.md) · [Install](#install) · [Usage](#usage) · [Troubleshooting](#troubleshooting)
+
 A portable Agent Skill that turns a project idea — or an existing design, architecture, or codebase — into a documented, secure, sequentially executable plan — **before** code is written.
 
 It generates a complete documentation suite, an `AGENTS.md` for AI agents, a scope contract, a pre-execution readiness checklist, an evidence-linked project memory, a reviewer-owned requirements checklist, and a phased execution plan with mandatory security gates. It also checks the documents for ambiguity, cross-document consistency, and docs-to-code convergence. It works for greenfield projects and brownfield projects alike: when screen designs, brand guidelines, architecture documents, or an existing repository already exist, they are recorded as source of truth and extended instead of redesigned or rebuilt. Works in OpenCode, Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, and any other harness that supports the `SKILL.md` format.
+
+## Start here
+
+1. **Install** the skill and the optional slash command — see [Install](#install).
+2. **Run** `/project-blueprint <your request>` or a natural-language prompt — see [Usage](#usage).
+3. **Follow the checkpoints**: answer discovery, approve one stage at a time, confirm execution readiness, then build one phase at a time.
+
+[QUICKSTART.md](QUICKSTART.md) walks through install, your first run, the four sign-off stages, and troubleshooting in about five minutes. Check an installation with `bash scripts/doctor.sh`, or a generated project with `bash scripts/doctor.sh <project-dir>`; the last line should be `Result: OK`.
 
 ## What it does
 
@@ -21,6 +31,18 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, a sco
 | 4. Execution | One phase at a time; scope guard with `CR-xx` change requests; memory read/handoff per session; converge check appends remaining gaps as `CT-xx` tasks before a phase is Done |
 | 5. Pre-deploy gate | Reduce attack surface, harden access, visibility & recovery, final converge verdict, memory audit (`VR-12`), web launch checklist for web UIs (`WR-01`) |
 | 6. Post-deploy gate | Restore drill (0 errors), monitoring, runbook & DRP verified, live web re-check (`PD-09`), deploy recorded in memory |
+
+## Choose your path
+
+| I want to… | Start with | What happens |
+|---|---|---|
+| Start from an idea | `/project-blueprint Start a new project: …` | Full or Lean discovery, then staged documents |
+| Extend an existing repository | `/project-blueprint Document and extend this repo: …` (run from the repo root) | Existing files are skipped and never overwritten; current code, schema, API, and tests become the as-is baseline |
+| Use an existing design or brand | Include the Figma link, screenshots, or brand guide in your message | The existing design becomes the visual source of truth in `09-uiux-spec.md` and is never redesigned |
+| Continue previous work | `/project-blueprint Continue this blueprint` | Reads `docs/00-index.md`, checklists, and project memory, then names the next pending step |
+| Create only specific documents | `/project-blueprint Write a PRD, ERD, and architecture for this idea` | Runs discovery, then fills the requested documents inside the staged workflow |
+| Plan or execute a phase | `/project-blueprint Break the work into phases and prepare phase 1` | Checks stage sign-offs, builds the phase plan, prepares readiness, and waits for `G1-14` |
+| Check deploy readiness | `/project-blueprint Verify deploy readiness for this project` | Runs the consistency review, Gate 2 checks, and (for web UIs) the web launch checklist |
 
 ## Project modes
 
@@ -277,7 +299,19 @@ Copy this folder into the harness skills directory (any harness that supports `S
 | Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/` |
 | Antigravity | `~/.gemini/config/skills/` (or `.agents/skills/` in the workspace) |
 
-No runtime dependencies beyond `bash` and `perl` for the scaffold and validator scripts.
+No runtime dependencies beyond `bash` and `perl` for the scaffold and validator scripts, plus `git` for the tracked-secrets check.
+
+### Check your installation
+
+Run the doctor to verify the skill files, templates, commands, and required tools:
+
+```sh
+bash ~/.config/opencode/skills/project-blueprint/scripts/doctor.sh
+# or point it at a generated project:
+bash ~/.config/opencode/skills/project-blueprint/scripts/doctor.sh /path/to/project
+```
+
+It ends with `Result: OK`. Any missing file, tool, or project check prints `FAIL:` with the reason and exit code 1.
 
 ## Usage
 
@@ -298,11 +332,61 @@ bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "My Project" --mode full
 # For Lean, use --mode lean on the first run.
 ```
 
+### Command cheat sheet
+
+Set these once; the scaffold prints both paths.
+
+```sh
+SKILL_DIR="$HOME/.config/opencode/skills/project-blueprint"
+PROJECT_DIR="$HOME/projects/my-app"
+STAGE=1
+PHASE=phase-01-setup.md
+```
+
+| Task | Command |
+|---|---|
+| Check the installation or a project | `bash "$SKILL_DIR/scripts/doctor.sh" "$PROJECT_DIR"` |
+| Scaffold a project | `bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "My Project" --mode full` |
+| Scaffold a small project | `bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "My Project" --mode lean` |
+| Validate the current stage | `bash "$SKILL_DIR/scripts/validate-docs.sh" "$PROJECT_DIR" --stage "$STAGE"` |
+| List assumptions and open questions | `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` |
+| Prepare execution readiness | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare` |
+| Final readiness check before coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` |
+
+## Glossary
+
+[references/glossary.md](references/glossary.md) maps every document, agent role, marker, gate, ID, and status value to plain language. Most-used codes:
+
+| Code | Meaning |
+|---|---|
+| `G1-11` / `G1-12` / `G1-13` | Staged sign-off complete / consistency check clean / requirements checklist reviewed |
+| `G1-14` / `G1-15` | Execution readiness confirmed / web launch requirements documented |
+| `VR-10` / `VR-11` / `VR-12` | Deployment sign-off / final converge / memory audit (Gate 2) |
+| `WR-01` / `PD-09` | Web launch checklist complete / live web re-check after deploy |
+| `PRE-xxx` / `CHK-xxx` / `WL-xx` | Pre-execution check / requirements-quality check / web launch check |
+| `CR-xx` / `CT-xx` / `SH-xx` | Change request / convergence task / session handoff |
+| `[NEEDS CLARIFICATION]` / `[ASSUMPTION]` | Critical unknown to ask / default for the user to confirm |
+
+## Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| Questions appear as a numbered text list instead of selectable cards | Your harness has no structured question tool or the call failed; the fallback is expected. Reply with letters, labels, or your own answer |
+| `default` did not answer the output language or an integration | Those questions have no default by design; answer them explicitly |
+| Existing `README.md`, `AGENTS.md`, or docs were left untouched by the scaffold | Existing files are preserved on purpose. Use `FORCE=1` only with explicit approval when you truly want to overwrite them |
+| A fresh scaffold fails `validate-docs.sh` on placeholders | Expected: templates contain `[Fill: ...]` markers until the AI fills them |
+| `preflight.sh` returns `NOT READY` | Read the first `ERROR:` line, fix that record, and rerun. It never replaces user confirmation |
+| `doctor.sh` reports a missing file or tool | Re-clone the skill and install the missing requirement (`bash`, `perl`, or `git`) |
+| I chose the wrong output language | Tell the AI explicitly; it updates `Output language` in `docs/00-index.md` and continues in the new language |
+| I want fewer documents | Pick Lean mode in Round 0 or pass `--mode lean`. Upgrading later is a `CR-xx` change request |
+
 ## Repo structure
 
 ```text
 project-blueprint/
 ├── SKILL.md
+├── QUICKSTART.md
+├── QUICKSTART.id.md
 ├── commands/
 │   └── project-blueprint.md
 ├── README.md
@@ -321,6 +405,7 @@ project-blueprint/
 │   │   ├── scan_docs.pl
 │   │   └── preflight_checks.pl
 │   ├── scaffold.sh
+│   ├── doctor.sh
 │   ├── validate-docs.sh
 │   ├── review-digest.sh
 │   └── preflight.sh
@@ -337,6 +422,7 @@ project-blueprint/
 │   ├── check-question-bank.pl
 │   └── check-site.pl
 └── references/
+    ├── glossary.md
     ├── discovery.md
     ├── question-tools.md
     ├── clarify.md
