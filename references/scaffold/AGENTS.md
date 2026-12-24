@@ -28,6 +28,8 @@ All planning and design documents live in `docs/`. Read applicable files in orde
 8. `docs/checklists/` — requirements quality, pre-execution readiness, and (for web UIs) web launch checks
 9. `docs/design/` — existing design references (mockups, screenshots, tokens, brand guide), when present
 
+Write user-facing messages, document prose, reports, and summaries in the `Output language` recorded in `docs/00-index.md` (`Bahasa Indonesia` or `English`). Keep canonical English headings, table headers, field labels, status values, markers, IDs, document codes, filenames, and script output unchanged.
+
 If code and docs disagree, stop and ask the user which one is correct. Do not silently pick one.
 
 Existing screen designs, design systems, brand guidelines, architecture documents, and untouched code paths recorded in `docs/00-index.md` §1.1 are source of truth references. Read and follow them; do not redesign, replace, or rewrite them from scratch without explicit user approval.

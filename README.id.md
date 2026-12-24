@@ -24,7 +24,7 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 
 ## Mode proyek
 
-Discovery Round 0 menanyakan `How much documentation should this project get?` (dalam bahasa user) dengan tiga pilihan. Tiap mode juga bisa dipilih langsung: tulis "mode lean" di prompt untuk melewati pertanyaan mode, atau pakai `--mode lean` di scaffold.
+Discovery Round 0 menanyakan dua pertanyaan sekaligus: Q0.1 `How much documentation should this project get?` dengan tiga pilihan, dan Q0.2 bahasa output (`Bahasa Indonesia` atau `English`, tanpa default). Tiap mode juga bisa dipilih langsung: tulis "mode lean" di prompt untuk melewati pertanyaan mode, atau pakai `--mode lean` di scaffold.
 
 | Mode | Yang didapat | Discovery | Security gate & verifikasi user |
 |---|---|---|---|
@@ -36,7 +36,9 @@ Discovery Round 0 menanyakan `How much documentation should this project get?` (
 
 ## Bahasa
 
-Pertanyaan, label opsi, dokumen yang dihasilkan, laporan, dan ringkasan fase mengikuti bahasa user — permintaan berbahasa Indonesia menghasilkan dokumen berbahasa Indonesia. Heading template tetap canonical English, dan kode dokumen, nama file, serta ID tidak berubah supaya agent, script, dan tool bisa mem-parsing-nya secara konsisten.
+Round 0 menanyakan Q0.2 bersamaan dengan mode proyek: pertanyaan berikutnya, dokumen yang dihasilkan, laporan, dan ringkasan fase mau memakai `Bahasa Indonesia` atau `English`? Jawabannya dicatat sebagai `Output language` di Project brief (`docs/00-index.md`). Tidak ada opsi rekomendasi, jadi `default` tidak pernah menjawabnya dan bahasa tidak pernah ditebak; kalau pesan pertama sudah menyebut bahasa, jawaban itu dikonfirmasi di ringkasan. Pertanyaan sebelum Q0.2 memakai bahasa pesan pertama.
+
+Setelah Q0.2, isi dokumen, pertanyaan, deskripsi opsi, laporan, dan ringkasan fase memakai bahasa output pilihan itu. Heading template, header tabel, label field kanonik (`Project mode`, `Output language`), nilai status, marker, ID, kode dokumen, nama file, dan output script deterministik tetap canonical English supaya agent, script, dan tool bisa mem-parsing-nya secara konsisten.
 
 ## Desain, dokumen, dan kode yang sudah ada
 
@@ -214,7 +216,7 @@ Discovery dan clarify memakai tool pertanyaan terstruktur yang disediakan harnes
 | Cline / Roo / Kilo | `ask_followup_question` | — (satu pertanyaan per call) |
 | Harness tanpa tool pertanyaan | daftar bernomor teks | checklist teks |
 
-Batas kanonik mengikuti harness paling ketat: **maksimal 3 pertanyaan per call**, header ≤12 karakter (bila tool punya field header), 2–3 opsi (2–4 untuk multi-select), label 1–5 kata, opsi rekomendasi di urutan pertama, dan deskripsi satu baris yang terpisah. Pertanyaan selalu diajukan dalam bahasa user. Free text tetap tersedia lewat field "Other" bawaan tool atau fallback; jangan menambah opsi `Other` manual bila UI sudah menyediakannya. Kalau tool tidak ada, nonaktif, gagal validasi, atau auto-skip tanpa jawaban user, batch yang sama ditanyakan ulang sebagai daftar bernomor teks — jawaban hasil auto-generate tidak pernah dicatat. `tests/check-question-bank.pl` menegakkan batas ini pada `references/discovery.md` di CI.
+Batas kanonik mengikuti harness paling ketat: **maksimal 3 pertanyaan per call**, header ≤12 karakter (bila tool punya field header), 2–3 opsi (2–4 untuk multi-select), label 1–5 kata, opsi rekomendasi di urutan pertama, dan deskripsi satu baris yang terpisah. Pertanyaan memakai bahasa pesan pertama, lalu bahasa output pilihan Q0.2 setelah dijawab. Free text tetap tersedia lewat field "Other" bawaan tool atau fallback; jangan menambah opsi `Other` manual bila UI sudah menyediakannya. Kalau tool tidak ada, nonaktif, gagal validasi, atau auto-skip tanpa jawaban user, batch yang sama ditanyakan ulang sebagai daftar bernomor teks — jawaban hasil auto-generate tidak pernah dicatat. `tests/check-question-bank.pl` menegakkan batas ini pada `references/discovery.md` di CI.
 
 ## Install
 
@@ -241,6 +243,20 @@ Bisa juga menyimpan repo di path lain dan mendaftarkannya di `opencode.jsonc`:
   "skills": ["~/path/to/project-blueprint"]
 }
 ```
+
+### Slash command (`/project-blueprint`)
+
+Repo ini menyertakan `commands/project-blueprint.md`. Salin ke direktori commands, lalu jalankan `/project-blueprint <permintaanmu>`; command memuat skill ini dan meneruskan permintaanmu sebagai `$ARGUMENTS`.
+
+OpenCode global (setelah skill terpasang global):
+
+```sh
+mkdir -p ~/.config/opencode/commands
+cp ~/.config/opencode/skills/project-blueprint/commands/project-blueprint.md \
+  ~/.config/opencode/commands/
+```
+
+OpenCode project-local: salin `commands/project-blueprint.md` ke `.opencode/commands/`. Claude Code global atau project-local: salin file yang sama ke `~/.claude/commands/` atau `.claude/commands/`. Harness lain bisa menempelkan isi command ke custom prompt-nya atau memakai bahasa natural.
 
 ### Claude Code
 
@@ -287,6 +303,8 @@ bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "Nama Proyek" --mode full
 ```text
 project-blueprint/
 ├── SKILL.md
+├── commands/
+│   └── project-blueprint.md
 ├── README.md
 ├── README.id.md
 ├── CHANGELOG.md

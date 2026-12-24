@@ -15,7 +15,7 @@ use File::Basename qw(dirname basename);
 
 our @EXPORT_OK = qw(
     blueprint_markdown_files blueprint_scan parse_markdown_text
-    read_project_mode valid_na_docs allowed_na_docs stage_manifest
+    read_project_mode read_output_language valid_na_docs allowed_na_docs stage_manifest
     project_docs agent_docs document_stage read_text markdown_lines phase_files
 );
 
@@ -162,6 +162,25 @@ sub read_project_mode {
     return ('', 'invalid');
 }
 
+sub read_output_language {
+    my ($target) = @_;
+    my @lines = _read_index_lines($target);
+    my ($value, $count) = ('', 0);
+    for my $line (@lines) {
+        if ($line =~ /^\|\s*Output language\s*\|\s*(.*?)\s*\|\s*$/) {
+            $value = $1;
+            $count++;
+        }
+    }
+    return ('', 'missing') unless $count;
+    return ('', 'ambiguous') if $count > 1;
+    my $v = lc $value;
+    $v =~ s/^\s+|\s+$//g;
+    return ('Bahasa Indonesia', 'ok') if $v eq 'bahasa indonesia';
+    return ('English', 'ok') if $v eq 'english';
+    return ('', 'invalid');
+}
+
 # Parse the Document tracker (§3) only. Returns a hashref:
 #   statuses => { basename => status }, duplicates => [names], invalid_na => [docs], na => { site-relative => 1 }
 sub _tracker_state {
@@ -298,6 +317,7 @@ sub blueprint_scan {
     }
 
     my ($detected_mode, $mode_state) = read_project_mode($resolved);
+    my ($output_language, $language_state) = read_output_language($resolved);
     my $mode = defined $opt{mode} && length $opt{mode} ? $opt{mode} : $detected_mode;
     $mode = 'full' unless length $mode && exists $ALLOWED_NA{$mode};
 
@@ -413,6 +433,8 @@ sub blueprint_scan {
         target => $resolved,
         mode => $mode,
         mode_state => $mode_state,
+        output_language => $output_language,
+        language_state => $language_state,
         stage => $stage,
         files => \@file_list,
         manifest => \@manifest,

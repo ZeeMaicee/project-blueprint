@@ -16,6 +16,7 @@ Set `SKILL_DIR` to the absolute directory containing the loaded Project Blueprin
 |---|---|
 | Problem | [Fill: what problem are we solving?] |
 | Project mode | [Fill: Full blueprint / Lean mode / Custom subset] |
+| Output language | [Fill: Bahasa Indonesia / English] |
 | Target users | [Fill: roles/personas] |
 | Core value | [Fill: one sentence] |
 | Tech stack | [Fill: FE / BE / DB / hosting / CI/CD / auth] |

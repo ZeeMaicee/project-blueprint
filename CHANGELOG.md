@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-24
+
+### Added
+
+- **Slash command `/project-blueprint`.** `commands/project-blueprint.md` is a portable Markdown command (YAML `description`, no shell template) that loads the skill and forwards the user's request as `$ARGUMENTS`. Install it in `~/.config/opencode/commands/` (or `.opencode/commands/`) for OpenCode, or `~/.claude/commands/` for Claude Code; natural-language prompts keep working.
+- **Q0.2 output-language question.** Discovery Round 0 now asks the project mode and output language together: `Bahasa Indonesia` or `English` (header `Language`, no recommended option, never answered by `default`). The answer is recorded as `Output language` in `docs/00-index.md` and drives the remaining questions, document prose, reports, and summaries, while canonical English headings, table headers, field labels, status values, markers, IDs, document codes, filenames, and deterministic script output stay unchanged.
+- **Language validation.** `validate-docs.sh` and `preflight.sh` reject a missing, ambiguous, or invalid `Output language` row (`Bahasa Indonesia` or `English`); the validator also prints the detected language.
+- Regression coverage grows from 220 to 239 assertions: command packaging, README/landing/`llms.txt` documentation, template and Q0.2 no-default checks, invalid and Indonesian language-row fixtures, and question-bank mutation cases for a recommended language option and wrong option labels.
+
+### Changed
+
+- `SKILL.md`, `references/discovery.md`, `references/question-tools.md`, `references/document-templates/00-index.md`, generated `AGENTS.md`, `00-project-rules.md`, reporter/communication agents, README EN/ID, landing-site FAQ (EN/ID), and `site/llms.txt` document Q0.2 and the slash command; the default fast path excludes Round 4 and Q0.2.
+- `scripts/smoke.sh` fills the new template row in its staged and full fixtures and checks the command file, install instructions, and both language options.
+
 ## [1.9.0] - 2026-12-18
 
 This release addresses all 21 findings in [issue #2](https://github.com/ZeeMaicee/project-blueprint/issues/2).

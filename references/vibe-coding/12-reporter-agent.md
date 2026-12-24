@@ -48,7 +48,7 @@ Produces clear status reports for the user and the orchestrator. No fluff, no hi
 - Never claim something is done without evidence.
 - Never hide a failing test or open defect.
 - Keep it short; link instead of pasting long logs.
-- Report in the user's language.
+- Report in the selected `Output language` from `docs/00-index.md`.
 - Report before asking to proceed to the next phase.
 
 ## 5. Done criteria

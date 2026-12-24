@@ -24,7 +24,7 @@ It generates a complete documentation suite, an `AGENTS.md` for AI agents, a sco
 
 ## Project modes
 
-Discovery Round 0 asks `How much documentation should this project get?` with three choices. Each mode is also available directly: mention "lean mode" in your prompt to skip the question, or pass `--mode lean` to the scaffold.
+Discovery Round 0 asks two questions together: Q0.1 `How much documentation should this project get?` with three choices, and Q0.2 the output language (`Bahasa Indonesia` or `English`, no default). Each mode is also available directly: mention "lean mode" in your prompt to skip the mode question, or pass `--mode lean` to the scaffold.
 
 | Mode | What you get | Discovery | Security gates & user verification |
 |---|---|---|---|
@@ -36,7 +36,9 @@ Discovery Round 0 asks `How much documentation should this project get?` with th
 
 ## Language
 
-Questions, option labels, generated documents, reports, and phase summaries follow the user's language — an Indonesian request produces Indonesian documents. Template headings stay canonical English, and document codes, filenames, and IDs stay unchanged so agents, scripts, and tools can parse them consistently.
+Round 0 asks Q0.2 together with the project mode: should the remaining questions, generated documents, reports, and phase summaries use `Bahasa Indonesia` or `English`? The answer is recorded as `Output language` in the Project brief (`docs/00-index.md`). It has no recommended option, so `default` never answers it and it is never guessed; if the first message already states a language, that answer is confirmed in the summary. Questions before Q0.2 use the language of the first message.
+
+After Q0.2, document prose, question prompts, option descriptions, reports, and phase summaries use the selected output language. Template headings, table headers, canonical field labels (`Project mode`, `Output language`), status values, markers, IDs, document codes, filenames, and deterministic script output stay canonical English so agents, scripts, and tools can parse them consistently.
 
 ## Existing design, docs, and code
 
@@ -214,7 +216,7 @@ Discovery and clarify use whichever structured question tool the harness exposes
 | Cline / Roo / Kilo | `ask_followup_question` | — (one question per call) |
 | Any harness without a question tool | numbered plain-text list | plain-text checklist |
 
-The canonical limits follow the strictest harness: **at most 3 questions per call**, header ≤12 characters (where the tool has one), 2–3 options (2–4 for multi-select), 1–5 word labels, recommended option first, and a separate one-line description. Questions are always asked in the user's language. Free text stays available through the tool's own "Other" field or fallback; never add a manual `Other` option where the UI already adds one. If a tool is missing, disabled, fails validation, or auto-skips without real user input, the same batch is re-asked as a numbered plain-text list — auto-generated answers are never recorded. `tests/check-question-bank.pl` enforces the limits on `references/discovery.md` in CI.
+The canonical limits follow the strictest harness: **at most 3 questions per call**, header ≤12 characters (where the tool has one), 2–3 options (2–4 for multi-select), 1–5 word labels, recommended option first, and a separate one-line description. Questions use the language of the first message, then the Q0.2 output language once answered. Free text stays available through the tool's own "Other" field or fallback; never add a manual `Other` option where the UI already adds one. If a tool is missing, disabled, fails validation, or auto-skips without real user input, the same batch is re-asked as a numbered plain-text list — auto-generated answers are never recorded. `tests/check-question-bank.pl` enforces the limits on `references/discovery.md` in CI.
 
 ## Install
 
@@ -241,6 +243,20 @@ You can also keep the repo anywhere and register it in `opencode.jsonc`:
   "skills": ["~/path/to/project-blueprint"]
 }
 ```
+
+### Slash command (`/project-blueprint`)
+
+The repo ships `commands/project-blueprint.md`. Copy it into your commands directory, then run `/project-blueprint <your request>`; the command loads this skill and forwards your request as `$ARGUMENTS`.
+
+OpenCode global (after installing the skill globally):
+
+```sh
+mkdir -p ~/.config/opencode/commands
+cp ~/.config/opencode/skills/project-blueprint/commands/project-blueprint.md \
+  ~/.config/opencode/commands/
+```
+
+OpenCode project-local: copy `commands/project-blueprint.md` into `.opencode/commands/`. Claude Code global or project-local: copy the same file into `~/.claude/commands/` or `.claude/commands/`. Other harnesses can paste the command body into their custom prompt or use natural language instead.
 
 ### Claude Code
 
@@ -287,6 +303,8 @@ bash "$SKILL_DIR/scripts/scaffold.sh" "$PROJECT_DIR" "My Project" --mode full
 ```text
 project-blueprint/
 ├── SKILL.md
+├── commands/
+│   └── project-blueprint.md
 ├── README.md
 ├── README.id.md
 ├── CHANGELOG.md

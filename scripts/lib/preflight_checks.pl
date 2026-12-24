@@ -3,7 +3,7 @@
 
 use strict;
 use warnings;
-use BlueprintScan qw(read_project_mode valid_na_docs read_text markdown_lines
+use BlueprintScan qw(read_project_mode read_output_language valid_na_docs read_text markdown_lines
     project_docs agent_docs document_stage phase_files);
 
 my ($target, $phase_rel, $prepare, $quiet, $warnings) = @ARGV;
@@ -192,6 +192,7 @@ my @CHK_IDS = (
 );
 
 my ($mode, $mode_state) = read_project_mode($target);
+my ($output_language, $language_state) = read_output_language($target);
 my $effective_mode = ($mode_state eq 'ok' && length $mode) ? $mode : 'full';
 my $valid_na = valid_na_docs($target, $effective_mode);
 my %valid_na = %$valid_na;
@@ -201,6 +202,13 @@ my %waived_chk;
 
 # ---------------------------------------------------------------------------
 hdr('Index: scope contract, sign-off, decisions, readiness, coverage, gates');
+
+if ($language_state ne 'ok') {
+    err("Output language row in docs/00-index.md is $language_state (expected Bahasa Indonesia or English)");
+}
+else {
+    ok("Output language row is $output_language");
+}
 
 my $index_path = "$target/docs/00-index.md";
 my ($ilines, $ierr) = read_lines($index_path);

@@ -43,7 +43,7 @@ NEXT: <recommended next step>
 - Never silently change scope, contracts, or data models.
 - Report blockers immediately, not at the end.
 - Decisions go to `14-project-memory.md`.
-- Use the user's language in user-facing messages.
+- Use the selected `Output language` from `docs/00-index.md` in user-facing messages.
 
 ## 4. Escalation path
 

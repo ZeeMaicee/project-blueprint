@@ -137,7 +137,7 @@
           "name": "Apakah dokumennya bisa ditulis dalam bahasa Indonesia atau bahasa lain?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Bisa. Pertanyaan, label opsi, dokumen yang dihasilkan, laporan, dan ringkasan fase mengikuti bahasa kamu — permintaan berbahasa Indonesia menghasilkan dokumen berbahasa Indonesia. Heading template tetap canonical English dan kode dokumen, nama file, serta ID tidak berubah supaya agent dan tool bisa mem-parsing-nya secara konsisten."
+            "text": "Bisa. Round 0 menanyakan Q0.2 apakah pertanyaan berikutnya, dokumen yang dihasilkan, laporan, dan ringkasan fase memakai Bahasa Indonesia atau English. Tidak ada default rekomendasi dan jawabannya dicatat sebagai Output language di docs/00-index.md. Heading template, label field, kode dokumen, nama file, dan ID tetap canonical English supaya agent dan tool bisa mem-parsing-nya secara konsisten."
           }
         },
         {
@@ -170,6 +170,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Bisa. Discovery menanyakan preferensi frontend, backend, database, auth, hosting, CI/CD, monitoring, dan backup, dengan opsi rekomendasi yang bisa diterima atau diganti."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah ada slash command?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ada. Salin commands/project-blueprint.md ke ~/.config/opencode/commands/ (atau .opencode/commands/ di proyek) untuk OpenCode, atau ~/.claude/commands/ untuk Claude Code, lalu jalankan /project-blueprint <permintaan>. Command memuat skill dan meneruskan permintaanmu sebagai $ARGUMENTS; prompt bahasa natural juga tetap bisa."
           }
         }
       ]
@@ -260,7 +268,7 @@
         <div class="section-head">
           <p class="eyebrow">Cara kerja</p>
           <h2 id="how-title">Dari pertanyaan pertama sampai deploy gate, dalam satu alur terpandu.</h2>
-          <p>Discovery bertanya dalam round berisi maksimal tiga pertanyaan, dengan opsi berbahasa jelas dan shortcut default untuk pilihan rekomendasi. Round 0 memilih mode proyek — Full blueprint, Lean mode, atau Custom subset. Desain, dokumen arsitektur, dan kode yang sudah ada ditanyakan eksplisit di Round 1C; jawaban kritis — data sensitif, compliance, timeline, target deploy — tidak pernah ditebak.</p>
+          <p>Discovery bertanya dalam round berisi maksimal tiga pertanyaan, dengan opsi berbahasa jelas dan shortcut default untuk pilihan rekomendasi. Round 0 memilih mode proyek — Full blueprint, Lean mode, atau Custom subset — dan menanyakan Q0.2 untuk bahasa output: Bahasa Indonesia atau English, tanpa default. Desain, dokumen arsitektur, dan kode yang sudah ada ditanyakan eksplisit di Round 1C; jawaban kritis — bahasa output, data sensitif, compliance, timeline, target deploy — tidak pernah ditebak.</p>
         </div>
         <div class="phase-grid">
         <article class="phase-card">
@@ -508,7 +516,7 @@
           <li>Pecah development jadi fase dan mulai fase 1.</li>
           <li>Verifikasi kesiapan deploy aplikasi ini.</li>
           </ul>
-          <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Kalau desain visual atau brand sudah ada, <code>ui-ux-pro-max</code> dilewati secara default supaya desain yang ada tetap jadi sumber kebenaran. Di luar Round 4, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya.</p>
+          <p class="usage-note">Skill pihak ketiga opsional (<code>ui-ux-pro-max</code> dan <code>security-audit</code>) hanya di-install setelah jawaban “ya” eksplisit di Round 4 discovery. Kalau desain visual atau brand sudah ada, <code>ui-ux-pro-max</code> dilewati secara default supaya desain yang ada tetap jadi sumber kebenaran. Di luar Round 4 dan pertanyaan bahasa output, ketik <code>default</code> untuk opsi rekomendasi atau <code>default untuk sisanya</code> untuk semua round berikutnya. Mau pakai slash command? Salin <code>commands/project-blueprint.md</code> ke <code>~/.config/opencode/commands/</code> (atau <code>.opencode/commands/</code> di proyek) lalu jalankan <code>/project-blueprint &lt;permintaan&gt;</code>.</p>
         </div>
       </div>
     </section>
@@ -551,7 +559,7 @@
         </details>
         <details>
           <summary>Apakah dokumennya bisa ditulis dalam bahasa Indonesia atau bahasa lain?</summary>
-          <p>Bisa. Pertanyaan, label opsi, dokumen yang dihasilkan, laporan, dan ringkasan fase mengikuti bahasa kamu — permintaan berbahasa Indonesia menghasilkan dokumen berbahasa Indonesia. Heading template tetap canonical English dan kode dokumen, nama file, serta ID tidak berubah supaya agent dan tool bisa mem-parsing-nya secara konsisten.</p>
+          <p>Bisa. Round 0 menanyakan Q0.2 apakah pertanyaan berikutnya, dokumen yang dihasilkan, laporan, dan ringkasan fase memakai Bahasa Indonesia atau English. Tidak ada default rekomendasi dan jawabannya dicatat sebagai Output language di docs/00-index.md. Heading template, label field, kode dokumen, nama file, dan ID tetap canonical English supaya agent dan tool bisa mem-parsing-nya secara konsisten.</p>
         </details>
         <details>
           <summary>Apakah langsung menulis kode?</summary>
@@ -568,6 +576,10 @@
         <details>
           <summary>Bisakah memakai tech stack sendiri?</summary>
           <p>Bisa. Discovery menanyakan preferensi frontend, backend, database, auth, hosting, CI/CD, monitoring, dan backup, dengan opsi rekomendasi yang bisa diterima atau diganti.</p>
+        </details>
+        <details>
+          <summary>Apakah ada slash command?</summary>
+          <p>Ada. Salin commands/project-blueprint.md ke ~/.config/opencode/commands/ (atau .opencode/commands/ di proyek) untuk OpenCode, atau ~/.claude/commands/ untuk Claude Code, lalu jalankan /project-blueprint &lt;permintaan&gt;. Command memuat skill dan meneruskan permintaanmu sebagai $ARGUMENTS; prompt bahasa natural juga tetap bisa.</p>
         </details>
         </div>
       </div>

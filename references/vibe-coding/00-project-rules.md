@@ -28,6 +28,8 @@ Read in this order before doing anything:
 5. `docs/agents/` — roles, workflow, standards
 6. `docs/phases/` — the active phase
 
+Write user-facing messages, document prose, reports, and summaries in the `Output language` recorded in `docs/00-index.md` (`Bahasa Indonesia` or `English`). Keep canonical English headings, table headers, field labels, status values, markers, IDs, document codes, filenames, and script output unchanged.
+
 If code and docs disagree, **stop and ask**. Do not silently pick one.
 
 ## 2. User verification gate (before any code)

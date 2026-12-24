@@ -298,6 +298,21 @@ check('F-06 failed index read',1,qr/git ls-files failed/,'bash',$v,$custom);
 my $skill = read_file("$root/SKILL.md");
 like($skill,qr/\A---\nname: project-blueprint\ndescription: [^\n]{1,1024}\n---\n/,'F-12 portable frontmatter');
 like($skill,qr/Preserve canonical English headings, table headers, field labels/,'F-13 preserve structural labels');
+like($skill,qr{/project-blueprint},'F-22 SKILL.md documents the slash command');
+like($skill,qr/Q0\.2.*Output language/s,'F-22 SKILL.md documents the output-language question');
+my $command = read_file("$root/commands/project-blueprint.md");
+like($command,qr/\A---\ndescription: [^\n]+\n---\n\n# Project Blueprint\n/,'F-22 slash command has portable frontmatter and heading');
+like($command,qr/\$ARGUMENTS/,'F-22 slash command forwards arguments');
+unlike($command,qr/^template:/m,'F-22 slash command never runs shell templates');
+for my $doc (qw(README.md README.id.md)) {
+    my $text = read_file("$root/$doc");
+    like($text,qr{commands/project-blueprint\.md}, "F-22 $doc documents the command file");
+    like($text,qr{Q0\.2|Output language}, "F-22 $doc documents output language");
+}
+like(read_file("$root/site/index.html"),qr{/project-blueprint},'F-22 English landing documents the slash command');
+like(read_file("$root/site/id/index.html"),qr{/project-blueprint},'F-22 Indonesian landing documents the slash command');
+like(read_file("$root/site/llms.txt"),qr{/project-blueprint},'F-22 llms.txt documents the slash command');
+like(read_file("$root/references/document-templates/00-index.md"),qr/^\| Output language \| \[Fill: Bahasa Indonesia \/ English\] \|$/m,'F-22 template records Output language');
 my $index_src = read_file("$root/references/document-templates/00-index.md");
 unlike($index_src,qr/^\| CR-01 .*\[Fill/m,'F-09 no speculative change request');
 like($index_src,qr/Start §2.4, §2.6, §3, §6 and project memory in Stage 1/,'F-09 early records initialized');
@@ -343,6 +358,11 @@ edit("$full/$idx", sub { $_ .= "\n| 04-sad.md | N/A |\n" });
 check('F-03 rows outside tracker ignored',1,qr/missing required document: docs\/04-sad.md/,'bash',$v,$full);
 rename "$tmp/missing-sad",$sad or die $!;
 write_file("$full/$idx",$original_index);
+edit("$full/$idx", sub { s/\| Output language \| English \|/| Output language | French |/ });
+check('F-22 invalid output language',1,qr/Output language row.*invalid/,'bash',$v,$full);
+edit("$full/$idx", sub { s/\| Output language \| French \|/| Output language | Bahasa Indonesia |/ });
+check('F-22 Indonesian output language',0,qr/output language: Bahasa Indonesia/,'bash',$v,$full);
+write_file("$full/$idx",$original_index);
 edit("$custom/$idx", sub { s/04-sad.md \| Approved/04-sad.md | N\/A/ });
 check('F-03 Custom must retain core evidence',1,qr/not allowed for mode 'custom': docs\/04-sad/,'bash',$d,$custom);
 my $base = read_file("$root/references/security-baseline.md");
@@ -354,6 +374,8 @@ my $integrations = read_file("$root/references/integrations.md");
 like($integrations,qr/VR-09 blocks deployment while enabled/,'F-19 audit failure policy');
 unlike($integrations,qr/rm -rf .*security-audit|Yes, install & use \(Recommended\)/,'F-11 no default install or deletion');
 my $bank = read_file("$root/references/discovery.md");
+like($bank,qr/Q0\.2 — Output language.*`Bahasa Indonesia` — Write documents/s,'F-22 Q0.2 offers the two output languages');
+like($bank,qr/It has no `\(Recommended\)` option.*never answer it/,'F-22 Q0.2 has no default');
 like($bank,qr/Exclude Round 4 from all defaults.*separate explicit yes per skill/, 'F-11 explicit consent per integration');
 like($bank,qr/Skip Round 4 and record both optional skills as `No — lean mode`/,'F-11 Lean opt-out');
 like(read_file("$root/references/clarify.md"),qr/at most 3 per message.*remaining 2/,'F-18 clarify batch limit');
@@ -362,6 +384,8 @@ for my $case (
     ['duplicate header',qr/header: `Timeline`/,'header: `Mode`',1,qr/duplicate header/],
     ['late recommendation',qr/`Health data`/,'`Health data (Recommended)`',1,qr/recommendation must be first/],
     ['sensitive recommendation',qr/`Health data`/,'`Health data (Recommended)`',1,qr/no recommendation allowed for Q2.2/],
+    ['language recommendation',qr/`Bahasa Indonesia` — Write documents/,'`Bahasa Indonesia (Recommended)` — Write documents',1,qr/no recommendation allowed for Q0.2/],
+    ['language options',qr/`English` — Write documents/,'`French` — Write documents',1,qr/output language must offer exactly/],
     ['install default',qr/`Yes, install & use`/,'`Yes, install & use (Recommended)`',1,qr/no recommendation allowed for Q4.1/],
     ['empty bank',qr/.*/s,'',1,qr/missing round/],
     ['Unicode header',qr/header: `Timeline`/,'header: `Été123456789`',0,qr/portable contract/],

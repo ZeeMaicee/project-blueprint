@@ -22,7 +22,7 @@ Hard rules, mandatory security controls, required approvals and applicable gate 
 
 | Document | Purpose |
 |---|---|
-| `docs/00-index.md` | Brief, project mode, scope boundaries (§1.1), trackers, gates |
+| `docs/00-index.md` | Brief, project mode, output language, scope boundaries (§1.1), trackers, gates |
 | `docs/01-brd.md` … `docs/14-drp.md` | Project documents (Lean mode skips some; documents marked `N/A` were not generated) |
 | `docs/checklists/requirements.md` | Reviewer-owned requirements-quality checklist |
 | `docs/checklists/pre-execution.md` | Execution-readiness checklist before the first line of code (`G1-14`) |

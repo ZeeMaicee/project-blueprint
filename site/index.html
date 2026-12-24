@@ -137,7 +137,7 @@
           "name": "Can it write documents in Indonesian or another language?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Questions, option labels, generated documents, reports, and phase summaries follow your language — an Indonesian request produces Indonesian documents. Template headings stay canonical English and document codes, filenames, and IDs stay unchanged so agents and tools can parse them consistently."
+            "text": "Yes. Round 0 asks Q0.2 whether the remaining questions, generated documents, reports, and phase summaries should use Bahasa Indonesia or English. It has no recommended default and is recorded as Output language in docs/00-index.md. Template headings, field labels, document codes, filenames, and IDs stay canonical English so agents and tools can parse them consistently."
           }
         },
         {
@@ -170,6 +170,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Yes. Discovery asks about frontend, backend, database, auth, hosting, CI/CD, monitoring, and backup preferences, with recommended options you can accept or override."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a slash command?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Copy commands/project-blueprint.md into ~/.config/opencode/commands/ (or .opencode/commands/ in a project) for OpenCode, or ~/.claude/commands/ for Claude Code, then run /project-blueprint <request>. The command loads the skill and passes your request as $ARGUMENTS; natural-language prompts work too."
           }
         }
       ]
@@ -260,7 +268,7 @@
         <div class="section-head">
           <p class="eyebrow">How it works</p>
           <h2 id="how-title">From first question to deploy gate, in one guided flow.</h2>
-          <p>Discovery asks in rounds of at most three questions, with plain-language options and an optional default shortcut for recommended choices. Round 0 picks the project mode — Full blueprint, Lean mode, or a Custom subset. Existing design, architecture docs, and code are asked explicitly in Round 1C; critical answers — sensitive data, compliance, timeline, deploy target — are never guessed.</p>
+          <p>Discovery asks in rounds of at most three questions, with plain-language options and an optional default shortcut for recommended choices. Round 0 picks the project mode — Full blueprint, Lean mode, or a Custom subset — and asks Q0.2 for the output language: Bahasa Indonesia or English, with no default. Existing design, architecture docs, and code are asked explicitly in Round 1C; critical answers — output language, sensitive data, compliance, timeline, deploy target — are never guessed.</p>
         </div>
         <div class="phase-grid">
         <article class="phase-card">
@@ -508,7 +516,7 @@
           <li>Break development into phases and start phase 1.</li>
           <li>Verify deploy readiness for this app.</li>
           </ul>
-          <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. When you already have a visual design or brand, <code>ui-ux-pro-max</code> is skipped by default so the existing design stays the source of truth. Outside Round 4, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds.</p>
+          <p class="usage-note">Optional third-party skills (<code>ui-ux-pro-max</code> and <code>security-audit</code>) are installed only after an explicit “yes” in discovery Round 4. When you already have a visual design or brand, <code>ui-ux-pro-max</code> is skipped by default so the existing design stays the source of truth. Outside Round 4 and the output-language question, type <code>default</code> for the recommended options or <code>default for the rest</code> for all remaining rounds. Prefer a slash command? Copy <code>commands/project-blueprint.md</code> into <code>~/.config/opencode/commands/</code> (or <code>.opencode/commands/</code> in a project) and run <code>/project-blueprint &lt;request&gt;</code>.</p>
         </div>
       </div>
     </section>
@@ -551,7 +559,7 @@
         </details>
         <details>
           <summary>Can it write documents in Indonesian or another language?</summary>
-          <p>Yes. Questions, option labels, generated documents, reports, and phase summaries follow your language — an Indonesian request produces Indonesian documents. Template headings stay canonical English and document codes, filenames, and IDs stay unchanged so agents and tools can parse them consistently.</p>
+          <p>Yes. Round 0 asks Q0.2 whether the remaining questions, generated documents, reports, and phase summaries should use Bahasa Indonesia or English. It has no recommended default and is recorded as Output language in docs/00-index.md. Template headings, field labels, document codes, filenames, and IDs stay canonical English so agents and tools can parse them consistently.</p>
         </details>
         <details>
           <summary>Will it start writing code immediately?</summary>
@@ -568,6 +576,10 @@
         <details>
           <summary>Can I use my own tech stack?</summary>
           <p>Yes. Discovery asks about frontend, backend, database, auth, hosting, CI/CD, monitoring, and backup preferences, with recommended options you can accept or override.</p>
+        </details>
+        <details>
+          <summary>Is there a slash command?</summary>
+          <p>Yes. Copy commands/project-blueprint.md into ~/.config/opencode/commands/ (or .opencode/commands/ in a project) for OpenCode, or ~/.claude/commands/ for Claude Code, then run /project-blueprint &lt;request&gt;. The command loads the skill and passes your request as $ARGUMENTS; natural-language prompts work too.</p>
         </details>
         </div>
       </div>

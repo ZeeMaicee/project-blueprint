@@ -67,7 +67,7 @@ sub finalize_question {
         if ($label =~ /\(Recommended\)/i) {
             push @errors, "$file:$line: recommendation must be first and unique" if $i || $label !~ / \(Recommended\)$/;
             push @errors, "$file:$line: no recommendation allowed for $id"
-                if $id && $id =~ /^Q(?:1\.[4678]|2\.[23]|4\.\d+)$/;
+                if $id && $id =~ /^Q(?:0\.2|1\.[4678]|2\.[23]|4\.\d+)$/;
         }
         $i++;
         push @errors, "$file:$line: add a gloss to '$label'"
@@ -88,6 +88,13 @@ sub finalize_question {
 
         if ($desc =~ /^\s*$/ || $desc =~ /\s$/) {
             push @errors, "$file:$line: $q_title: option '$label' needs a trimmed one-line description";
+        }
+    }
+
+    if (($q_title // '') =~ /^Q0\.2\b/) {
+        my %labels = map { $_->[1] => 1 } @q_options;
+        if (@q_options != 2 || !$labels{'Bahasa Indonesia'} || !$labels{'English'}) {
+            push @errors, "$file:$q_line: $q_title: output language must offer exactly 'Bahasa Indonesia' and 'English'";
         }
     }
 
@@ -161,7 +168,7 @@ close $fh;
 for my $code (qw(0 1A 1B 1C 2A 2B 3A 3B 3C 4 5A 5B 5C 5D 6)) {
     push @errors, "$file: missing round $code" unless $rounds{$code};
 }
-for my $id (qw(Q0.1 Q1.4 Q1.6 Q1.7 Q1.8 Q2.2 Q2.3 Q4.1 Q4.2)) {
+for my $id (qw(Q0.1 Q0.2 Q1.4 Q1.6 Q1.7 Q1.8 Q2.2 Q2.3 Q4.1 Q4.2)) {
     push @errors, "$file: missing question $id" unless $ids{$id};
 }
 push @errors, "$file: missing explicit deployment target" unless $deploy_target;

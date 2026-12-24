@@ -48,6 +48,7 @@ my %anchors = (
     'docs/00-index.md' => [
         '1.1 Scope boundaries',
         'Project mode',
+        'Output language',
         'Decisions to confirm',
         'Stage approvals',
         'Stage 1 — Business scope',
@@ -101,6 +102,8 @@ my (@errors, @warnings);
 sub ok { print "ok:    $_[0]\n" unless $quiet }
 push @errors, "Project mode row in docs/00-index.md is $res->{mode_state} (expected Full blueprint, Lean mode, or Custom subset)"
     if $res->{mode_state} ne 'ok';
+push @errors, "Output language row in docs/00-index.md is $res->{language_state} (expected Bahasa Indonesia or English)"
+    if $res->{language_state} ne 'ok';
 push @errors, "missing required document: $_" for @{ $res->{missing_required} };
 push @errors, "required document hidden by exclude/ignore pattern '$_->{pattern}': $_->{rel}"
     for @{ $res->{excluded_required} };
@@ -163,6 +166,7 @@ for my $pair ([ main => \@main ], [ extra => \@extra ]) {
 
 if ($validate) {
     ok("project mode: $res->{mode}");
+    ok("output language: $res->{output_language}") if $res->{language_state} eq 'ok';
     ok("stage scan: cumulative through Stage $stage") if defined $stage;
     ok("marked N/A: $_") for @{ $res->{valid_na} };
     ok("excluded by pattern '$_->{pattern}': $_->{rel}") for @{ $res->{excluded} };
@@ -177,6 +181,7 @@ if ($validate) {
 
 print "Review digest — $target\n";
 print "Project mode: $res->{mode}\n";
+print "Output language: $res->{output_language}\n" if $res->{language_state} eq 'ok';
 if (defined $stage) {
     print "Scope: cumulative blueprint manifest through Stage $stage\n";
 }

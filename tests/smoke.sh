@@ -49,6 +49,26 @@ bash "$ROOT/scripts/preflight.sh" --help >/dev/null
 pass "help flags exit 0"
 
 # ---------------------------------------------------------------------------
+echo "== Slash command packaging =="
+CMD_FILE="$ROOT/commands/project-blueprint.md"
+assert_file "$CMD_FILE"
+[[ "$(head -n 1 "$CMD_FILE")" == "---" ]] || fail "slash command needs YAML frontmatter"
+grep -q '^description: ' "$CMD_FILE" || fail "slash command needs a description"
+assert_contains "$CMD_FILE" 'project-blueprint'
+assert_contains "$CMD_FILE" "\$ARGUMENTS"
+if grep -q '^template:' "$CMD_FILE" || grep -q '!`' "$CMD_FILE"; then
+  fail "slash command must not set template or run shell blocks"
+fi
+TILDE='~'
+for doc in README.md README.id.md; do
+  assert_contains "$ROOT/$doc" 'commands/project-blueprint.md'
+  assert_contains "$ROOT/$doc" '/project-blueprint'
+  assert_contains "$ROOT/$doc" "${TILDE}/.config/opencode/commands/"
+  assert_contains "$ROOT/$doc" "${TILDE}/.claude/commands/"
+done
+pass "/project-blueprint command file and install instructions are present"
+
+# ---------------------------------------------------------------------------
 echo "== Question bank: portable contract =="
 if ! perl "$ROOT/tests/check-question-bank.pl" "$ROOT/references/discovery.md" >"$TMP/question-bank.txt" 2>&1; then
   cat "$TMP/question-bank.txt" >&2
@@ -69,9 +89,13 @@ grep -q "Q1.7 — Existing documents and architecture" "$ROOT/references/discove
 grep -q "Q1.8 — Existing code or repository" "$ROOT/references/discovery.md" || fail "discovery should ask about existing code or a repository"
 pass "discovery Round 1C covers existing design, documents, and code"
 
-grep -q "Round 0 — Project mode" "$ROOT/references/discovery.md" || fail "discovery should include Round 0 for the project mode"
+grep -q "Round 0 — Project mode and output language" "$ROOT/references/discovery.md" || fail "discovery should include Round 0 for the project mode and output language"
 grep -q "Q0.1 — Project documentation mode" "$ROOT/references/discovery.md" || fail "discovery should ask for the project mode"
-pass "discovery Round 0 asks for the project mode"
+grep -q "Q0.2 — Output language" "$ROOT/references/discovery.md" || fail "discovery should ask for the output language"
+grep -q "^  - \`Bahasa Indonesia\` —" "$ROOT/references/discovery.md" || fail "Q0.2 should offer Bahasa Indonesia"
+grep -q "^  - \`English\` —" "$ROOT/references/discovery.md" || fail "Q0.2 should offer English"
+grep -q '^| Output language |' "$ROOT/references/document-templates/00-index.md" || fail "00-index should record Output language"
+pass "discovery Round 0 asks for the project mode and output language (Bahasa Indonesia or English)"
 
 # ---------------------------------------------------------------------------
 echo "== Landing site: SEO and static assets =="
@@ -163,6 +187,7 @@ assert_contains "$PROJECT/AGENTS.md" "<!-- project-blueprint:scaffold -->"
 assert_contains "$PROJECT/README.md" "four ordered stages"
 assert_contains "$PROJECT/README.md" "<!-- project-blueprint:scaffold -->"
 assert_contains "$PROJECT/docs/00-index.md" "Scope boundaries"
+assert_contains "$PROJECT/docs/00-index.md" "Output language"
 assert_contains "$PROJECT/docs/00-index.md" "Execution readiness"
 assert_contains "$PROJECT/docs/00-index.md" "Stage approvals"
 assert_contains "$PROJECT/docs/00-index.md" "Document sign-off"
@@ -225,7 +250,7 @@ STAGED="$TMP/staged-app"
 bash "$ROOT/scripts/scaffold.sh" "$STAGED" "Staged App" >/dev/null
 expect_exit 1 bash "$ROOT/scripts/validate-docs.sh" "$STAGED" --stage 1 --quiet
 for stage1_doc in 00-index.md 01-brd.md 02-prd.md; do
-  perl -pi -e 's/\{\{PROJECT_NAME\}\}/Staged App/g; s/\{\{DATE\}\}/2026-12-17/g; s/\[Fill(?::[^\]]*)?\]/filled/g; s/\bTODO\b/done/g; s/\bTBD\b/determined/g;' "$STAGED/docs/$stage1_doc"
+  perl -pi -e 's/\{\{PROJECT_NAME\}\}/Staged App/g; s/\{\{DATE\}\}/2026-12-17/g; s/\| Output language \| \[Fill: Bahasa Indonesia \/ English\] \|/| Output language | English |/g; s/\[Fill(?::[^\]]*)?\]/filled/g; s/\bTODO\b/done/g; s/\bTBD\b/determined/g;' "$STAGED/docs/$stage1_doc"
 done
 bash "$ROOT/scripts/validate-docs.sh" "$STAGED" --stage 1 >"$TMP/staged-validate-1.txt" 2>&1 || {
   cat "$TMP/staged-validate-1.txt" >&2
@@ -248,7 +273,7 @@ pass "stage 1 passes while later stages stay untouched; stage 2+ placeholders ar
 echo "== Validate: filled project passes =="
 fill_placeholders() {
   find "$1" -type d -name .git -prune -o -type f -name '*.md' -exec \
-    perl -pi -e 's/\{\{PROJECT_NAME\}\}/Demo App/g; s/\{\{DATE\}\}/2026-12-17/g; s/\[Fill(?::[^\]]*)?\]/filled/g; s/\bTODO\b/done/g; s/\bTBD\b/determined/g;' {} +
+    perl -pi -e 's/\{\{PROJECT_NAME\}\}/Demo App/g; s/\{\{DATE\}\}/2026-12-17/g; s/\| Output language \| \[Fill: Bahasa Indonesia \/ English\] \|/| Output language | English |/g; s/\[Fill(?::[^\]]*)?\]/filled/g; s/\bTODO\b/done/g; s/\bTBD\b/determined/g;' {} +
 }
 
 make_phase() {
