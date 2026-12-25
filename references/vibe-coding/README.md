@@ -34,7 +34,7 @@ This folder contains the agent orchestration documents for {{PROJECT_NAME}}. The
 | 14-project-memory.md | ADRs, lessons, constraints, session handoffs, archive | this pack |
 | 15-workflow.md | End-to-end workflow | this pack |
 | 16-repository-structure.md | Repo layout | LLD |
-| 17-coding-standard.md | Code conventions | LLD |
+| 17-coding-standard.md | Code conventions and efficient-code rules | LLD |
 | 18-testing-standard.md | Test conventions | Test plan |
 | 19-deployment.md | Agent index for deployment | `docs/12-deployment-plan.md` |
 | 20-roadmap.md | Milestones and phases | tracker/phases |

@@ -112,9 +112,11 @@ Stop and ask the user when:
 - [ ] Memory read; last handoff and open questions reviewed
 - [ ] Phase file and acceptance criteria read
 - [ ] Tasks follow the traceable format (`T-001 [P] [FR-xx] [path] ...`); tests first
+- [ ] Tasks are implementation-sized per the code-efficiency rules; any size trigger is justified in the evidence
 - [ ] Tasks assigned with handoff format
 - [ ] Implementation complete
 - [ ] Tests pass
+- [ ] Code-efficiency check passed (reuse first, no dead or duplicated code or speculative abstraction; net diff size recorded)
 - [ ] Security checks pass
 - [ ] For web UIs: touched pages pass web launch checks (`docs/checklists/web-launch.md`) with evidence, or `N/A — no web UI` is recorded
 - [ ] Converge check verdict is `Converged` (all mandatory gaps fixed)

@@ -66,6 +66,18 @@ No Phase 4 work starts until all four staged sign-offs in `docs/00-index.md` §2
 
 Before ending any session, append a session handoff to `docs/agents/14-project-memory.md`, even if the phase is unfinished.
 
+## Code efficiency
+
+Write the smallest readable code that solves the task. Bloated, generic "AI-looking" code is a defect.
+
+- Search the repository and the standard library/framework/existing dependencies first; reuse or extend instead of creating near-duplicates.
+- Prefer editing an existing file over adding a wrapper, layer, helper file, or config flag for a single caller. No speculative code, placeholder stubs, dead code, unused dependencies, or `utils` grab-bags.
+- Keep functions short and flat; pick the simplest data structure and algorithm; avoid N+1 queries and needless loops, copies, or derived state.
+- Comments explain non-obvious *why* only: no narration, banners, or commented-out code. No boilerplate that hides errors; validate once at the boundary.
+- Match existing repo idioms, names, and formatting; do not reformat or rewrite unrelated working code. Remove unused code in the same change.
+- Size trigger: a new file over ~200 lines, a function over ~50 lines, or ~150+ net new lines means stop and simplify unless the task evidence records why the size is required. Report the net diff size when marking a task Done.
+- Concise is not cryptic. Never drop input validation, error handling, types, accessibility, security checks, or tests to save lines. See `docs/agents/17-coding-standard.md` §3.1 when the full pack is installed.
+
 ## Vibe coding pack
 
 `docs/agents/` defines the agent roles, project memory, workflow, and roadmap that apply to this project. Start with `00-project-rules.md` and follow the loop in `15-workflow.md`; `docs/agents/README.md` lists the files included in this project's mode (Lean mode ships the core pack; the full pack adds roles, communication, and standards documents).

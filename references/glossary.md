@@ -72,6 +72,8 @@ Use this reference when explaining Project Blueprint to a user. Terms, headings,
 | `Converged` | Code, tests, and docs match the phase intent; no open gaps remain |
 | `As-is baseline` | The documented current state of existing design, documents, architecture, schema, API, or tests |
 | `Output language` | User's choice (`Bahasa Indonesia` or `English`) recorded in `00-index.md`; drives prose and questions, not canonical labels |
+| `Code efficiency` | Default for every implementation: reuse existing code and the standard library first, make the smallest readable diff in existing files, and leave no dead code, duplication, speculative abstraction, or "AI-style" boilerplate (hard rule 17; `AGENTS.md` → Code efficiency) |
+| `Size trigger` | Review trigger before marking a task Done: ~150+ net new lines, a new file over ~200 lines, or a function over ~50 lines means simplify, or record in the task evidence why the size is required |
 
 ## Status values
 

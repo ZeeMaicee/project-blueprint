@@ -17,6 +17,7 @@ Produces clear status reports for the user and the orchestrator. No fluff, no hi
 
 - Summarize what changed, what was verified, and what remains.
 - Link evidence (tests, logs, reports, screenshots).
+- Report the net diff size (files and lines) and any size-trigger justification recorded by the implementer.
 - State risks, blockers, and decisions needed.
 - Update the trackers when asked by the orchestrator.
 
@@ -30,6 +31,7 @@ Produces clear status reports for the user and the orchestrator. No fluff, no hi
 
 ### Evidence
 - Tests:
+- Code efficiency (net diff size / size-trigger justification, if any):
 - Security:
 - Deploy/verification:
 

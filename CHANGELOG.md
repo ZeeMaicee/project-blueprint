@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-25
+
+### Added
+
+- **Code-efficiency default** — new hard rule 17 in `SKILL.md` and a "Code efficiency" section in every generated `AGENTS.md` and `README.md`: the executing agent writes the smallest readable code that solves the task, reuses existing code and the standard library first, prefers the smallest diff in existing files, and avoids speculative abstractions, pass-through wrappers, one-caller helpers, generic `utils` grab-bags, dead code, unused dependencies, and narrating comments or banners.
+- **Size trigger and evidence** — a change of roughly 150+ net new lines, a new file over ~200 lines, or a function over ~50 lines requires the agent to stop and simplify, or record in task evidence why the size is required; the net diff size is reported in phase evidence and the reporter summary. Concise never overrides validation, error handling, typing, accessibility, security, or tests.
+- **Role and gate coverage** — `17-coding-standard.md` §3.1 (efficient code standard), `00-project-rules.md` §6 and Definition of Done, backend/frontend/QA agents, planner and architect agents, `03-orchestrator.md`, `12-reporter-agent.md`, `15-workflow.md`, `18-testing-standard.md`, and the converge check (`references/converge.md`) now flag duplication, dead code, unused dependencies, and speculative abstractions instead of leaving them as later cleanup. README (EN/ID), quick start (EN/ID), glossary, and `site/llms.txt` document the behavior.
+
 ## [1.12.0] - 2026-12-25
 
 ### Added

@@ -28,6 +28,7 @@ Turns requirements into small, sequential, testable phases. Owns the phase files
 - One phase = one shippable slice, roughly 1–3 working days.
 - Maximum ~7 tasks per phase.
 - Every task is testable, has a clear output, and names the exact file path(s).
+- Keep tasks implementation-sized: if a task needs a new file over ~200 lines or ~150+ net new lines, split it or simplify the design before starting.
 - Prefer "login works end to end" over "all models" or "all UI".
 - Tests first inside each slice: write failing tests → implement → pass → security review.
 - MVP first: P1 story slices before P2/P3.
@@ -142,6 +143,7 @@ Checkpoint: all security checks below pass.
 
 - [ ] Phase files created and linked from the tracker
 - [ ] Every task has a trace tag, exact file path(s), `[P]` only when truly parallel, and a checkpoint per group
+- [ ] Tasks are implementation-sized: no task requires sprawling new files or layers that should be split or simplified
 - [ ] Tests-first order and MVP-first order are respected
 - [ ] Acceptance criteria are measurable
 - [ ] Security checks match `references/security-gates.md`

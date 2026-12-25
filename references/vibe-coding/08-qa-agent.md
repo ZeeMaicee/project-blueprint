@@ -19,6 +19,7 @@ Verifies that each phase and release meets its acceptance criteria and quality b
 - Execute web launch checks (`docs/checklists/web-launch.md`) and the compatibility matrix (`docs/11-test-plan.md` §9) for projects with a web UI.
 - Verify mobile on a real phone, cross-browser behavior, links, 404, contrast, forms, metadata, `robots.txt`/noindex, sitemap, privacy links, and analytics events.
 - Add regression tests for every fixed defect.
+- Review each phase diff for code economy: duplicated logic, dead code, unused dependencies, speculative abstractions, and explain-what comments; report bloat, and verify that any large diff reviewed under the size trigger is justified in the evidence.
 - Record evidence: commands, logs, screenshots, device/browser versions, report links.
 - Report defects with severity, steps, expected vs actual.
 - Confirm Gate 2 evidence before deployment, including `WR-01` when the project has a web UI.
@@ -55,5 +56,6 @@ Verifies that each phase and release meets its acceptance criteria and quality b
 - [ ] Compatibility matrix filled with device/browser/version and results
 - [ ] Defects logged with evidence
 - [ ] Regression tests added for fixes
+- [ ] Code-efficiency review completed: no dead or duplicated code, unused dependencies, or speculative abstraction; size trigger reviewed
 - [ ] Gate evidence recorded in the phase file (including `WR-01` when a web UI exists)
 - [ ] Reporter and orchestrator informed

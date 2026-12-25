@@ -20,6 +20,7 @@ Coordinates the vibe coding loop. Owns state, sequencing, and gate decisions. Do
 - Run the preflight check and require the pre-execution checklist (`G1-14`) before dispatch.
 - Confirm dependencies are Done before starting.
 - Enforce the scope contract (`docs/00-index.md` §1.1) and stop out-of-scope work.
+- Require every implementation to follow the code-efficiency rules (`AGENTS.md` → Code efficiency, `17-coding-standard.md` §3.1): reuse first, smallest readable diff, no dead or duplicated code, no speculative abstraction.
 - Read the project memory and last handoff before dispatch; require a handoff before ending.
 - Assign tasks to planner, architect, backend, frontend, QA, security, DevOps, and reporter.
 - Enforce one-phase-at-a-time and the stop conditions.
@@ -69,6 +70,7 @@ flowchart LR
 - Never allow edits outside the scope contract (`docs/00-index.md` §1.1); stop and ask for a `CR-xx`.
 - Never start a phase whose dependencies are not Done.
 - Never mark a phase Done without acceptance criteria, security checks, a `Converged` verdict, and a current memory handoff.
+- Never accept a task result that is bloated, speculative, or larger than the task needs: require simplification or a recorded justification under the size trigger.
 - Never bypass Gate 2 before deploy or Gate 3 after deploy.
 - Never let two agents edit the same files at the same time.
 - Record every decision in `14-project-memory.md`; read it before each phase.

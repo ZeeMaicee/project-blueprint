@@ -94,6 +94,11 @@ assert_contains "$ROOT/references/glossary.md" 'PRE-xxx'
 assert_contains "$ROOT/SKILL.md" '## Start here'
 assert_contains "$ROOT/SKILL.md" 'references/glossary.md'
 assert_contains "$ROOT/SKILL.md" 'scripts/doctor.sh'
+assert_contains "$ROOT/SKILL.md" 'Efficient code, not bloated code'
+assert_contains "$ROOT/README.md" '**Efficient code**'
+assert_contains "$ROOT/README.id.md" '**Efficient code**'
+assert_contains "$ROOT/references/converge.md" 'code economy'
+assert_contains "$ROOT/references/glossary.md" 'Size trigger'
 assert_contains "$CMD_FILE" 'docs/00-index.md'
 assert_contains "$CMD_FILE" 'Round 0'
 assert_contains "$ROOT/site/index.html" 'How do I check that the skill is installed correctly?'
@@ -224,6 +229,22 @@ assert_contains "$PROJECT/README.md" "four ordered stages"
 assert_contains "$PROJECT/README.md" "## Start here"
 assert_contains "$PROJECT/README.md" "<!-- project-blueprint:scaffold -->"
 assert_contains "$PROJECT/AGENTS.md" "## Session start"
+assert_contains "$PROJECT/AGENTS.md" "## Code efficiency"
+assert_contains "$PROJECT/AGENTS.md" "smallest readable code"
+assert_contains "$PROJECT/AGENTS.md" "standard library"
+assert_contains "$PROJECT/AGENTS.md" "Size trigger"
+assert_contains "$PROJECT/docs/agents/00-project-rules.md" "smallest readable code"
+assert_contains "$PROJECT/docs/agents/00-project-rules.md" "Size trigger"
+assert_contains "$PROJECT/docs/agents/17-coding-standard.md" "### 3.1 Efficient code"
+assert_contains "$PROJECT/docs/agents/17-coding-standard.md" "Size trigger"
+assert_contains "$PROJECT/docs/agents/17-coding-standard.md" "Concise is not cryptic"
+assert_contains "$PROJECT/docs/agents/06-backend-agent.md" "smallest readable implementation"
+assert_contains "$PROJECT/docs/agents/07-frontend-agent.md" "smallest readable implementation"
+assert_contains "$PROJECT/docs/agents/08-qa-agent.md" "code economy"
+assert_contains "$PROJECT/docs/agents/03-orchestrator.md" "code-efficiency rules"
+assert_contains "$PROJECT/docs/agents/15-workflow.md" "Code-efficiency check"
+assert_contains "$PROJECT/docs/agents/12-reporter-agent.md" "net diff size"
+assert_contains "$PROJECT/README.md" "Code efficiency"
 assert_contains "$PROJECT/docs/00-index.md" "Scope boundaries"
 assert_contains "$PROJECT/docs/00-index.md" "Output language"
 assert_contains "$PROJECT/docs/00-index.md" "Execution readiness"
@@ -531,6 +552,12 @@ assert_contains "$LEAN/docs/00-index.md" "| ui-ux-pro-max | No — lean mode |"
 assert_contains "$LEAN/docs/00-index.md" "| 05-hld.md | N/A |"
 assert_file "$LEAN/docs/13-operations-runbook.md"
 assert_contains "$LEAN/docs/00-index.md" "| 13-operations-runbook.md | Draft |"
+assert_contains "$LEAN/AGENTS.md" "## Code efficiency"
+assert_contains "$LEAN/AGENTS.md" "Size trigger"
+assert_contains "$LEAN/docs/agents/00-project-rules.md" "smallest readable code"
+assert_contains "$LEAN/docs/agents/03-orchestrator.md" "code-efficiency rules"
+assert_contains "$LEAN/docs/agents/15-workflow.md" "Code-efficiency check"
+assert_contains "$LEAN/docs/agents/12-reporter-agent.md" "net diff size"
 assert_contains "$LEAN/docs/00-index.md" "2.6 Verification coverage map"
 assert_contains "$LEAN/docs/00-index.md" "| \`docs/05-hld.md\` | User | Stage 2 approval | N/A — lean mode |"
 assert_contains "$LEAN/docs/00-index.md" "| \`docs/agents/01-system-overview.md\` | Agent + Validator | Stage 4 approval | N/A — lean mode |"

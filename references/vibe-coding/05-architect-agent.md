@@ -24,6 +24,7 @@ Owns technical design. Keeps architecture, data model, and contracts consistent 
 ## 3. Design review checklist
 
 - [ ] Requirements traceable to components and endpoints
+- [ ] Simplest viable design: existing code, framework, and standard library reused; no speculative layers, services, or abstractions
 - [ ] Diagrams updated (context, container, flows, ERD)
 - [ ] API contract matches frontend/backend needs
 - [ ] Data classification and retention defined
@@ -35,6 +36,7 @@ Owns technical design. Keeps architecture, data model, and contracts consistent 
 ## 4. Rules
 
 - Design first for complex or irreversible changes.
+- Prefer the simplest design that meets the requirements and non-functional targets; reject speculative abstraction and unnecessary new layers.
 - No secret values in design docs; reference secret names only.
 - Update the canonical docs, then `docs/agents/02-architecture.md`.
 - Record trade-offs and alternatives, not just the final choice.

@@ -24,6 +24,7 @@ Implements backend features and APIs according to the approved design.
 
 ## 3. Rules
 
+- Write the smallest readable implementation: reuse existing services, helpers, and the standard library; no duplicate handlers, pass-through layers, or speculative abstractions.
 - No secrets in code, config, or logs. Use environment/secret manager names.
 - No debug endpoints or stack traces in production.
 - Rate limit public endpoints.
@@ -39,5 +40,6 @@ Implements backend features and APIs according to the approved design.
 - [ ] Migrations tested forward and backward
 - [ ] Logs/audit events added
 - [ ] Tests pass locally and in CI
+- [ ] Diff follows the code-efficiency rules (reuse first, no dead or duplicated code or speculative abstraction; size trigger reviewed; net diff size recorded)
 - [ ] Docs updated (`08-api-spec.md`, `10-tdd.md`)
 - [ ] Handoff to frontend and QA includes contract changes

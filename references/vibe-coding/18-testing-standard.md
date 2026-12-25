@@ -29,6 +29,7 @@
 - No production PII in fixtures.
 - One behavior per test; clear arrange/act/assert.
 - Test names describe behavior, not implementation.
+- Keep tests lean: reuse fixtures and helpers, avoid copy-pasted cases and oversized snapshots.
 - Never skip or delete a failing test to make CI pass.
 - For web UIs, test on at least one real phone (not only a desktop simulator) and record the device model, OS, and browser version.
 - Before release, execute `docs/checklists/web-launch.md` (`WL-01`–`WL-20`) and fill the compatibility matrix in `docs/11-test-plan.md` §9; failed applicable items block Gate 2 (`WR-01`).

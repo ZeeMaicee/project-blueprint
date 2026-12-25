@@ -15,7 +15,7 @@ Run after each phase's implementation (before marking the phase Done), and run a
 ## Steps
 
 1. **Build the intent inventory.** List every requirement, acceptance criterion, endpoint, entity/field constraint, security check, and test case the phase claims to deliver.
-2. **Inspect the current state** (read-only): routes/handlers, validation, migrations/schema, UI screens and states, tests, config. Do not use `git diff` as the source of truth — assess the present state.
+2. **Inspect the current state** (read-only): routes/handlers, validation, migrations/schema, UI screens and states, tests, config. Do not use `git diff` as the source of truth — assess the present state. Check code economy too: duplicated logic, dead code, unused dependencies, speculative abstractions, and files or functions far larger than the task needs.
 3. **Classify each item:** Satisfied / Partial / Missing / Contradicts (code or docs wrong) / Unverifiable (no evidence).
 4. **Check hard rules.** Any violation of `references/security-baseline.md` or an open security check is CRITICAL.
 5. **Report findings** in chat with a compact table (item, status, severity, evidence).
@@ -45,8 +45,10 @@ Run after each phase's implementation (before marking the phase Done), and run a
 |---|---|
 | CRITICAL | Hard-rule violation, failed security check, or missing must-have acceptance criterion |
 | HIGH | Must-have requirement, endpoint, entity, or acceptance criterion missing or only partially implemented |
-| MEDIUM | Edge case, non-functional target, or test coverage missing |
-| LOW | Cleanup, naming, or minor doc drift |
+| MEDIUM | Edge case, non-functional target, test coverage missing, or duplicated/speculative implementation that hides behavior or blocks reuse |
+| LOW | Cleanup, naming, dead code or cosmetic bloat, or minor doc drift |
+
+Dead code and speculative abstractions are never left "for later": fix them in the same phase, or record a LOW item with an owner when touching the code is out of scope.
 
 ## Output
 

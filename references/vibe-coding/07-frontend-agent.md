@@ -27,6 +27,7 @@ Implements the user interface according to `docs/09-uiux-spec.md` and the API co
 
 ## 3. Rules
 
+- Write the smallest readable implementation: reuse existing components, tokens, and native platform features before adding wrappers or dependencies; keep markup, styles, and client state minimal.
 - No hardcoded secrets or API keys in the frontend.
 - No client-side authorization as the only control; server enforces access.
 - Do not invent new colors, fonts, or spacing outside the design system.
@@ -51,6 +52,7 @@ Implements the user interface according to `docs/09-uiux-spec.md` and the API co
 - [ ] Analytics events for touched CTAs/forms fire and are documented
 - [ ] API integration matches the contract
 - [ ] Tests pass
+- [ ] Diff follows the code-efficiency rules (reuse first, no dead or duplicated code or speculative abstraction; size trigger reviewed; net diff size recorded)
 - [ ] `docs/checklists/web-launch.md` rows for touched pages updated with evidence (or N/A — no web UI)
 - [ ] Docs updated
 - [ ] Handoff to QA includes routes, devices/browsers to test, and test data

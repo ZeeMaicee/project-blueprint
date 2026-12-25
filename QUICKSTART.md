@@ -11,7 +11,7 @@ Project Blueprint makes an AI coding agent design with you **before** it writes 
 - 14 project documents plus `docs/00-index.md` (or the Lean set for small projects).
 - A 21-document vibe coding agent pack in `docs/agents/` plus `AGENTS.md`.
 - Three checklists: requirements quality, execution readiness, and web launch readiness.
-- A phased plan with traceable tasks, test-first order, security gates, and an append-only project memory.
+- A phased plan with traceable tasks, test-first order, security gates, the code-efficiency default (reuse first, smallest readable diff, no bloated "AI-looking" code), and an append-only project memory.
 
 Every mode keeps the same security gates and user sign-off checkpoints.
 

@@ -11,7 +11,7 @@ Project Blueprint membuat agent AI coding merancang bersama kamu **sebelum** men
 - 14 dokumen proyek plus `docs/00-index.md` (atau set Lean untuk proyek kecil).
 - Agent pack vibe coding 21 dokumen di `docs/agents/` plus `AGENTS.md`.
 - Tiga checklist: kualitas requirement, kesiapan eksekusi, dan kesiapan web launch.
-- Rencana fase dengan task yang bisa dilacak, urutan tests-first, security gate, dan project memory append-only.
+- Rencana fase dengan task yang bisa dilacak, urutan tests-first, security gate, default efisiensi kode (pakai ulang dulu, diff terkecil yang terbaca, tanpa kode "berbau AI" yang membengkak), dan project memory append-only.
 
 Semua mode mempertahankan security gate dan checkpoint persetujuan user yang sama.
 

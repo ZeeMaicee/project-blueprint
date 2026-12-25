@@ -77,7 +77,7 @@ Before the first line of code, the agent completes `docs/checklists/pre-executio
 
 ## Agent instructions
 
-See `AGENTS.md` and `docs/agents/00-project-rules.md`.
+See `AGENTS.md` and `docs/agents/00-project-rules.md`. Code is written as the smallest readable change: reuse existing code and the standard library first, no speculative abstractions, dead code, or bloated diffs (`AGENTS.md` → Code efficiency).
 
 ## License
 

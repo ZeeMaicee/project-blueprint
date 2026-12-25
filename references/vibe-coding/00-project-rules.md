@@ -89,6 +89,10 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 
 ## 6. Code rules
 
+- Write the smallest readable code that solves the task (`17-coding-standard.md` §3.1): reuse existing code and the standard library/framework first; no speculative abstractions, pass-through wrappers, duplicate helpers, dead code, unused dependencies, or "AI-style" narrating comments and banners.
+- Prefer editing existing files with the smallest correct diff; never reformat or rewrite unrelated working code.
+- Size trigger: a change of roughly 150+ net new lines, a new file over ~200 lines, or a function over ~50 lines means stop and simplify, or record in the task evidence why the size is required. Report the net diff size when closing a task.
+- Concise is not cryptic: never drop validation, error handling, typing, accessibility, security, or tests to save lines.
 - Follow `17-coding-standard.md` and `18-testing-standard.md`.
 - Every change has tests; never disable a failing test to pass.
 - No debug code, commented-out blocks, or secrets in logs.
@@ -117,6 +121,7 @@ If code and docs disagree, **stop and ask**. Do not silently pick one.
 
 - [ ] Acceptance criteria pass
 - [ ] Tests pass and new tests added
+- [ ] Code-efficiency check passed: reuse first, no dead or duplicated code or speculative abstraction, size trigger reviewed, net diff size recorded
 - [ ] Security checks for the phase pass
 - [ ] For web UIs: touched pages pass web launch checks (`docs/checklists/web-launch.md`) with evidence, or `N/A — no web UI` is recorded
 - [ ] Converge verdict is `Converged` (no open CRITICAL/HIGH/MEDIUM gaps)
