@@ -1,0 +1,28 @@
+# Secrets — never commit real values
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build artifacts
+dist/
+build/
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Local tooling
+.idea/
+.vscode/

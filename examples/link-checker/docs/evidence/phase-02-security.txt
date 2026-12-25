@@ -1,0 +1,8 @@
+Phase 02 security and release evidence — Link Checker
+Date: 2026-12-20
+- MFA: enabled on both GitHub maintainer accounts and both PyPI maintainer accounts (verified in account settings).
+- Secret scan: gitleaks detect — 0 findings; .env ignored by .gitignore; no runtime env vars required.
+- Least privilege: GitHub Actions default token read-only; only the protected `release` environment job requests `id-token: write`.
+- Publishing: PyPI trusted publisher configured for repository link-checker, workflow release.yml, environment `release`; no long-lived PyPI token stored.
+- Dependency check: tests/test_contract.py asserts zero runtime dependencies in pyproject.toml; passed.
+- Network check: scanner imports only stdlib modules with no network use; TC-03 passed with network disabled.

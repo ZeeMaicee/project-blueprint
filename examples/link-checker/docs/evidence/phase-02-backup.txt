@@ -1,0 +1,7 @@
+Phase 02 backup and restore drill evidence — Link Checker
+Date: 2026-12-20
+- Backup configuration verified: primary GitHub repository, maintainer laptop clone, offsite bare mirror bucket (12 monthly snapshots), immutable release archive (object lock 180 days), offline encrypted drive.
+- Access separation: owner account cannot delete the immutable bucket; backup account cannot push to the repository; both use MFA.
+- Restore drill: cloned the bare mirror into an empty temporary directory; `git fsck --full` returned 0 errors; HEAD matched tag v1.0.0.
+- Duration: 2 minutes; errors: 0.
+- Tabletop exercise: 30 minutes; scenario D-02 (account compromise) and D-03 (tag deletion); actions agreed to revoke OIDC trust and restore from mirror.

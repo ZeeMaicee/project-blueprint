@@ -118,6 +118,15 @@ esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+if [[ ! -f "$SKILL_DIR/VERSION" ]]; then
+  echo "error: skill VERSION file not found: $SKILL_DIR/VERSION" >&2
+  exit 1
+fi
+SKILL_VERSION="$(tr -d '[:space:]' < "$SKILL_DIR/VERSION")"
+if [[ ! "$SKILL_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "error: invalid skill version '$SKILL_VERSION' in $SKILL_DIR/VERSION" >&2
+  exit 1
+fi
 TPL_DIR="$SKILL_DIR/references/document-templates"
 VIBE_DIR="$SKILL_DIR/references/vibe-coding"
 CHECKLIST_DIR="$SKILL_DIR/references/checklists"
@@ -204,6 +213,7 @@ LEAN_SKIP_DOCS=" 05-hld.md 06-lld.md 10-tdd.md "
 LEAN_AGENT_DOCS=" README.md 00-project-rules.md 03-orchestrator.md 04-planner-agent.md 12-reporter-agent.md 14-project-memory.md 15-workflow.md 20-roadmap.md "
 
 LAST_RENDERED=0
+CREATED_RELS=()
 render() {
   # render <source> <destination>
   local src="$1"
@@ -222,8 +232,12 @@ render() {
   if [[ "$rel" == *.md ]]; then name="${PROJECT_NAME//|/\\|}"; fi
   PROJECT_NAME="$name" DOC_DATE="$DOC_DATE" \
     perl -pe 's/\{\{PROJECT_NAME\}\}/$ENV{PROJECT_NAME}/g; s/\{\{DATE\}\}/$ENV{DOC_DATE}/g' "$src" > "$dest"
+  if [[ "$rel" == *.md ]]; then
+    printf '\n<!-- project-blueprint: v%s -->\n' "$SKILL_VERSION" >> "$dest"
+  fi
 
   LAST_RENDERED=1
+  CREATED_RELS+=("$rel")
   echo "create: $dest"
 }
 
@@ -298,7 +312,12 @@ render "$SCAFFOLD_DIR/AGENTS.md" "$TARGET/AGENTS.md"
 render "$SCAFFOLD_DIR/.env.example" "$TARGET/.env.example"
 render "$SCAFFOLD_DIR/gitignore" "$TARGET/.gitignore"
 
+printf '%s\n' "${CREATED_RELS[@]+"${CREATED_RELS[@]}"}" | \
+  perl -I"$SKILL_DIR/scripts/lib" -MBlueprintManifest=record_scaffold \
+  -e 'record_scaffold($ARGV[0], $ARGV[1], $ARGV[2])' "$TARGET" "$MODE" "$SKILL_VERSION"
+
 printf '\nScaffold ready: %s (%s, %s)\n' "$PROJECT_NAME" "$MODE" "$DOC_DATE"
+printf 'Scaffold version: v%s (manifest: .project-blueprint.json)\n' "$SKILL_VERSION"
 printf 'SKILL_DIR=%q\nPROJECT_DIR=%q\n' "$SKILL_DIR" "$TARGET"
 cat <<'EOF'
 

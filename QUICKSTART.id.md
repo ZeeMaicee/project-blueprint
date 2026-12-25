@@ -101,6 +101,10 @@ AI tidak pernah menyajikan 14 dokumen sekaligus, tidak mulai coding sebelum keem
 | Merencanakan atau mengeksekusi fase | `/project-blueprint Pecah pekerjaan jadi fase dan siapkan fase 1` | Mengecek sign-off tahap, menyusun rencana fase, menyiapkan kesiapan, dan menunggu `G1-14` |
 | Memeriksa kesiapan deploy | `/project-blueprint Verifikasi kesiapan deploy proyek ini` | Menjalankan consistency review, cek Gate 2, dan (untuk UI web) checklist web launch |
 
+## Kapan jangan pakai
+
+Lewati Project Blueprint, atau pakai Lean mode saja, untuk script sekali pakai atau spike, perbaikan kecil di repo yang sudah ada, proyek yang tidak akan diimplementasikan, proses yang sudah diwajibkan organisasimu, sertifikasi hukum atau SLA uptime, atau pipeline otonom tanpa manusia yang bisa memberi sign-off. Daftar lengkapnya ada di [README.id.md](README.id.md#kapan-jangan-pakai). Untuk melihat proyek Lean mode yang sudah jadi sebelum memulai proyekmu, baca [`examples/link-checker`](examples/link-checker) dan [`examples/README.md`](examples/README.md).
+
 ## Di mana semua file berada
 
 | Lokasi | Isinya |
@@ -131,6 +135,9 @@ PROJECT_DIR="$HOME/projects/my-app"
 | Siapkan kesiapan eksekusi | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md --prepare` |
 | Cek kesiapan akhir sebelum coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md` |
 | Cek closeout setelah semua fase Done | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
+| Cek perubahan upgrade template | `bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR" --dry-run` |
+| Perbarui template (file yang diedit masuk ke `*.blueprint-new`) | `bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR"` |
+| Lacak requirement → task → test → bukti | `bash "$SKILL_DIR/scripts/trace-report.sh" "$PROJECT_DIR" --strict` |
 
 ## Troubleshooting
 
@@ -146,11 +153,14 @@ PROJECT_DIR="$HOME/projects/my-app"
 | `doctor.sh` melaporkan file atau tool yang hilang | Clone ulang skill dan pasang requirement yang kurang (`bash`, `perl`, atau `git`) |
 | Salah pilih bahasa output | Bilang eksplisit ke AI; AI memperbarui `Output language` di `docs/00-index.md` dan melanjutkan dengan bahasa baru |
 | Ingin lebih sedikit dokumen | Pilih Lean mode di Round 0 atau pakai `--mode lean`. Upgrade nanti berupa change request `CR-xx` |
+| `upgrade.sh` membuat file `*.blueprint-new` | File itu diedit setelah scaffold atau berasal dari scaffold lama tanpa `.project-blueprint.json`; file aslinya tidak disentuh. Gabungkan manual, lalu hapus salinan `.blueprint-new` |
+| `trace-report.sh --strict` gagal karena warning | Tambahkan trace yang kurang (tag task, test case, link BR → FR) atau jalankan tanpa `--strict` untuk melihat warning saja |
 
 ## Pelajari lebih lanjut
 
 - [README.id.md](README.id.md) — referensi lengkap fitur, mode, instalasi, dan command.
 - [references/glossary.md](references/glossary.md) — peta istilah dokumen, ID, gate, marker, dan status dalam bahasa sederhana.
+- [`examples/link-checker`](examples/link-checker) dan [`examples/README.md`](examples/README.md) — proyek Lean mode jadi yang bisa dibaca dan diverifikasi dengan `validate-docs.sh`, `preflight.sh --closeout`, `trace-report.sh --strict`, dan `upgrade.sh --dry-run`.
 - [SKILL.md](SKILL.md) — alur kerja yang diikuti agent.
 - [references/discovery.md](references/discovery.md) — bank pertanyaan lengkap.
 - [references/consistency-check.md](references/consistency-check.md), [references/converge.md](references/converge.md), dan [references/security-gates.md](references/security-gates.md) — detail kualitas dan gate.

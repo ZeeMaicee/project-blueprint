@@ -12,9 +12,10 @@ usage() {
 Usage: doctor.sh [project-dir]
 
 Checks the Project Blueprint installation: required commands (bash, perl, git),
-skill files, templates, checklists, and the optional /project-blueprint command.
-When [project-dir] is given, also checks whether the project is scaffolded,
-reports its mode and output language, and runs validate-docs.sh in quiet mode.
+VERSION, skill files, templates, checklists, helper scripts, and the optional
+/project-blueprint command. When [project-dir] is given, also checks whether
+the project is scaffolded, reports its mode and output language, and runs
+validate-docs.sh in quiet mode.
 
 Exit code 0 = healthy (and project valid, if given), 1 = problems found,
 2 = usage error.
@@ -88,6 +89,16 @@ check_cmd "required command" bash
 check_cmd "required command" perl
 check_cmd "required command" git
 
+check_file "VERSION present" "$SKILL_DIR/VERSION"
+if [[ -f "$SKILL_DIR/VERSION" ]]; then
+  version_value="$(tr -d '[:space:]' < "$SKILL_DIR/VERSION")"
+  if [[ "$version_value" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    ok "version: v$version_value"
+  else
+    fail "VERSION is not a semantic version: '$version_value'"
+  fi
+fi
+
 check_file "SKILL.md present" "$SKILL_DIR/SKILL.md"
 if [[ -f "$SKILL_DIR/SKILL.md" ]] && [[ "$(head -n 1 "$SKILL_DIR/SKILL.md")" == "---" ]] &&
    grep -q '^name: project-blueprint$' "$SKILL_DIR/SKILL.md"; then
@@ -103,14 +114,14 @@ else
   fail "slash command does not forward \$ARGUMENTS"
 fi
 
-for helper in scaffold validate-docs review-digest preflight doctor; do
+for helper in scaffold validate-docs review-digest preflight upgrade trace-report doctor; do
   check_file "script present: $helper.sh" "$SCRIPT_DIR/$helper.sh"
   if [[ -f "$SCRIPT_DIR/$helper.sh" ]]; then
     check_run "shell syntax: $helper.sh" bash -n "$SCRIPT_DIR/$helper.sh"
   fi
 done
 
-for helper in BlueprintScan.pm scan_docs.pl preflight_checks.pl; do
+for helper in BlueprintScan.pm BlueprintManifest.pm scan_docs.pl preflight_checks.pl upgrade_project.pl trace_report.pl; do
   check_file "Perl helper present: $helper" "$SCRIPT_DIR/lib/$helper"
   if [[ -f "$SCRIPT_DIR/lib/$helper" ]]; then
     check_run "Perl syntax: $helper" perl -I"$SCRIPT_DIR/lib" -c "$SCRIPT_DIR/lib/$helper"
@@ -152,6 +163,8 @@ done
 
 check_file "glossary present" "$SKILL_DIR/references/glossary.md"
 check_file "quick start present" "$SKILL_DIR/QUICKSTART.md"
+check_file "worked example present" "$SKILL_DIR/examples/link-checker/docs/00-index.md"
+check_file "examples index present" "$SKILL_DIR/examples/README.md"
 
 if [[ -n "$PROJECT" ]]; then
   echo

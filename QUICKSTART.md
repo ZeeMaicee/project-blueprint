@@ -101,6 +101,10 @@ The AI never presents all 14 documents at once, never starts coding before all f
 | Plan or execute a phase | `/project-blueprint Break the work into phases and prepare phase 1` | Checks Stage sign-offs, builds the phase plan, prepares readiness, and waits for `G1-14` |
 | Check deploy readiness | `/project-blueprint Verify deploy readiness for this project` | Runs the consistency review, Gate 2 checks, and (for web UIs) the web launch checklist |
 
+## When not to use
+
+Skip Project Blueprint, or use Lean mode only, for a throwaway script or spike, a small fix in an existing repository, a project nobody will implement, a process your organization already mandates, legal certification or an uptime SLA, or an unattended pipeline with no human available to sign off. See [README.md](README.md#when-not-to-use) for the full list. To see a finished Lean-mode project before starting your own, read [`examples/link-checker`](examples/link-checker) and [`examples/README.md`](examples/README.md).
+
 ## Where everything lives
 
 | Location | What it is |
@@ -131,6 +135,9 @@ PROJECT_DIR="$HOME/projects/my-app"
 | Prepare execution readiness | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md --prepare` |
 | Check final readiness before coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md` |
 | Closeout check after every phase is Done | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
+| Check what a template upgrade would change | `bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR" --dry-run` |
+| Refresh templates (edited files go to `*.blueprint-new`) | `bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR"` |
+| Trace requirements → tasks → tests → evidence | `bash "$SKILL_DIR/scripts/trace-report.sh" "$PROJECT_DIR" --strict` |
 
 ## Troubleshooting
 
@@ -146,11 +153,14 @@ PROJECT_DIR="$HOME/projects/my-app"
 | `doctor.sh` reports a missing file or tool | Re-clone the skill and install the missing requirement (`bash`, `perl`, or `git`) |
 | I chose the wrong output language | Tell the AI explicitly; it updates `Output language` in `docs/00-index.md` and continues in the new language |
 | I want fewer documents | Pick Lean mode in Round 0 or pass `--mode lean`. Upgrading later is a `CR-xx` change request |
+| `upgrade.sh` writes `*.blueprint-new` files | Those files were edited after scaffolding or come from an older scaffold without `.project-blueprint.json`; the originals were left untouched. Merge by hand, then delete the `.blueprint-new` copy |
+| `trace-report.sh --strict` fails on warnings | Add the missing trace (task tag, test case, BR → FR link) or run without `--strict` to see warnings only |
 
 ## Learn more
 
 - [README.md](README.md) — full feature, mode, install, and command reference.
 - [references/glossary.md](references/glossary.md) — plain-language map of documents, IDs, gates, markers, and statuses.
+- [`examples/link-checker`](examples/link-checker) and [`examples/README.md`](examples/README.md) — a finished Lean-mode project you can read and verify with `validate-docs.sh`, `preflight.sh --closeout`, `trace-report.sh --strict`, and `upgrade.sh --dry-run`.
 - [SKILL.md](SKILL.md) — the workflow the agent follows.
 - [references/discovery.md](references/discovery.md) — the complete question bank.
 - [references/consistency-check.md](references/consistency-check.md), [references/converge.md](references/converge.md), and [references/security-gates.md](references/security-gates.md) — quality and gate details.

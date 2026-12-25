@@ -44,6 +44,17 @@ Skill ini menghasilkan suite dokumentasi lengkap, `AGENTS.md` untuk agent AI, ko
 | Merencanakan atau mengeksekusi fase | `/project-blueprint Pecah pekerjaan jadi fase dan siapkan fase 1` | Mengecek sign-off tahap, menyusun rencana fase, menyiapkan kesiapan, dan menunggu `G1-14` |
 | Memeriksa kesiapan deploy | `/project-blueprint Verifikasi kesiapan deploy proyek ini` | Menjalankan consistency review, cek Gate 2, dan (untuk UI web) checklist web launch |
 
+## Kapan jangan pakai
+
+Project Blueprint sengaja dibuat menyeluruh: ini alur dokumentasi dan verifikasi, bukan generator kode. Lewati skill ini, atau pakai Lean mode saja, kalau:
+
+- Kamu cuma butuh script sekali pakai, prototipe sekali buang, atau spike yang nanti dihapus — sign-off bertahap dan file fase lebih mahal daripada kodenya.
+- Pekerjaannya perbaikan kecil (typo, bump dependency, perbaikan satu baris) di repo yang sudah ada — pakai alur issue dan pull request repo itu.
+- Tidak akan ada yang menulis atau merawat kodenya — scaffold dan gate baru berguna kalau implementasi berlanjut.
+- Organisasimu sudah mewajibkan proses dan template yang bertabrakan dengan ini — pertahankan prosesmu dan ambil hanya checklist atau konvensi yang cocok.
+- Kamu butuh sertifikasi hukum, penetration test, SLA uptime, atau proteksi runtime — skill ini menyusun requirement dan security gate, tetapi bukan audit, review hukum, atau layanan hosting.
+- Kamu butuh pipeline otonom tanpa manusia yang bisa memberi sign-off — empat persetujuan tahap dan konfirmasi `G1-14` wajib dan tidak pernah disetujui otomatis.
+
 ## Mode proyek
 
 Discovery Round 0 menanyakan dua pertanyaan sekaligus: Q0.1 `How much documentation should this project get?` dengan tiga pilihan, dan Q0.2 bahasa output (`Bahasa Indonesia` atau `English`, tanpa default). Tiap mode juga bisa dipilih langsung: tulis "mode lean" di prompt untuk melewati pertanyaan mode, atau pakai `--mode lean` di scaffold.
@@ -138,6 +149,8 @@ Pemeriksaan ini berjalan sebelum tiap sign-off tahap, sebelum kode ditulis, dan 
 - **Clarify** — berjalan pada dokumen tiap tahap dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan (dalam batch maksimal 3 pertanyaan), lalu menulis jawabannya kembali ke dokumen.
 - **Consistency check** — `scripts/validate-docs.sh <project-dir> [--stage <1-4>]` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, kontrak scope, aset verifikasi (§2.4 Decisions to confirm, §2.6 coverage map), token status yang persis kanonik di `docs/00-index.md` §2.6, §4, dan §5, catatan kesiapan eksekusi, checklist, handoff memory, link Markdown relatif, dan kebersihan `.env`. `--stage` membatasi scan Markdown ke dokumen blueprint kumulatif sampai tahap sign-off tersebut. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
 - **Preflight** — `scripts/preflight.sh` memeriksa kesiapan eksekusi secara deterministik sebelum baris kode pertama: validator bersih, kontrak scope ada, checklist lengkap dan ditandatangani, fase aktif punya task/AC/SC yang bisa dilacak, handoff memory ada. Setelah fase terakhir Done, `--closeout` memeriksa semua baris dan file fase berstatus Done lengkap dengan tanggal dan bukti, semua task/AC/SC tercentang, handoff terbaru mencakup fase terakhir, dan bukti web-launch lokal tercatat; Gate 2 dan Gate 3 tetap menjadi gate deploy terpisah. Script ini tidak pernah menggantikan konfirmasi user.
+- **Upgrade template** — `scripts/upgrade.sh <project-dir> [--dry-run]` memperbarui proyek yang dihasilkan scaffold versi lama. `VERSION` menjadi satu-satunya sumber versi skill; `scaffold.sh` menambahkan `<!-- project-blueprint: vX.Y.Z -->` di akhir setiap file Markdown hasil render dan menulis `.project-blueprint.json` yang mencatat versi scaffold serta SHA-256 setiap file template yang belum tersentuh (tanpa baris marker versi). File yang masih cocok dengan hash manifest diperbarui di tempat, marker versi disegarkan tanpa mengubah isi milikmu, dan file yang sudah kamu edit tidak pernah ditimpa — template baru ditulis di sebelahnya sebagai `<file>.blueprint-new` untuk digabung manual. Proyek tanpa manifest (scaffold lama) dianggap sudah dikustomisasi. `--dry-run` menampilkan rencana dan diff tanpa menulis apa pun; file yang hilang hanya dilaporkan, tidak dibuat ulang.
+- **Laporan traceability** — `scripts/trace-report.sh <project-dir> [--strict]` mencetak matriks requirement → task fase → acceptance/security criterion → test case → bukti. Error: FR tanpa task fase, tag task yang menunjuk ID tak terdefinisi, AC/SC tanpa task atau baris bukti, test case yang merujuk requirement tak dikenal, dan baris bukti selesai yang menyebut path file yang tidak ada. Warning — FR yang hanya muncul di satu dokumen, NFR tanpa task atau test case, BR yang tidak terhubung ke FR — baru menggagalkan dengan `--strict`; baris NFR yang ditandai `N/A` (misalnya NFR kualitas web di proyek non-web) dilaporkan sebagai `N/A`, bukan gap.
 - **Converge** — sebelum fase dinyatakan Done (dan sekali lagi sebelum Gate 2), membandingkan kode, test, dan dokumen dengan intent fase lalu menambahkan gap sebagai task `CT-xx`. Task lama tidak pernah ditulis ulang.
 - **Project memory** — `references/memory-protocol.md` mengatur cara agent membaca memory di awal sesi, menulis keputusan/pelajaran/handoff, menjaga entri terhubung bukti, memadatkan/mengarsipkan entri lama, dan mengaudit memory sebelum Gate 2 (`VR-12`).
 
@@ -167,11 +180,29 @@ bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"
 
 # Cek closeout setelah semua fase Done (Gate 2 dan Gate 3 tetap terpisah)
 bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout
+
+# Perbarui proyek dari scaffold versi lama (file yang kamu edit tidak pernah ditimpa)
+bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR" --dry-run
+bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR"
+
+# Traceability requirement → task → test → bukti
+bash "$SKILL_DIR/scripts/trace-report.sh" "$PROJECT_DIR" --strict
 ```
 
 Proyek baru sebaiknya berupa repositori Git sebelum diedit (`git init && git add -A && git commit -m "chore: scaffold"`). Tanpa Git, `validate-docs.sh` memberi peringatan bahwa file `.env`-style yang di-track tidak bisa diperiksa.
 
 Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md), dan [`references/checklists/web-launch.md`](references/checklists/web-launch.md).
+
+## Contoh proyek
+
+[`examples/link-checker`](examples/link-checker) adalah proyek Lean mode lengkap untuk CLI Python 3.11 fiktif tetapi realistis yang memeriksa link Markdown. Contoh ini mencakup sign-off semua tahap, dokumen API/UI dan NFR web yang `N/A`, task yang bisa dilacak, file bukti yang selesai, project memory, dan closeout, sementara Gate 2 dan Gate 3 tetap `Not started`. [`examples/README.md`](examples/README.md) mencantumkan urutan baca dan cara memverifikasinya:
+
+```sh
+bash scripts/validate-docs.sh examples/link-checker
+bash scripts/preflight.sh examples/link-checker --closeout
+bash scripts/trace-report.sh examples/link-checker --strict
+bash scripts/upgrade.sh examples/link-checker --dry-run
+```
 
 ## Verifikasi user sebelum coding
 
@@ -359,6 +390,9 @@ PHASE=phase-01-setup.md
 | Siapkan kesiapan eksekusi | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare` |
 | Cek kesiapan akhir sebelum coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` |
 | Cek closeout setelah semua fase Done | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
+| Cek perubahan upgrade template | `bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR" --dry-run` |
+| Perbarui template dan tulis `*.blueprint-new` untuk file yang diedit | `bash "$SKILL_DIR/scripts/upgrade.sh" "$PROJECT_DIR"` |
+| Lacak requirement → task → test → bukti | `bash "$SKILL_DIR/scripts/trace-report.sh" "$PROJECT_DIR" --strict` |
 
 ## Glosarium
 
@@ -388,6 +422,8 @@ PHASE=phase-01-setup.md
 | `doctor.sh` melaporkan file atau tool yang hilang | Clone ulang skill dan pasang requirement yang kurang (`bash`, `perl`, atau `git`) |
 | Salah pilih bahasa output | Bilang eksplisit ke AI; AI memperbarui `Output language` di `docs/00-index.md` dan melanjutkan dengan bahasa baru |
 | Ingin lebih sedikit dokumen | Pilih Lean mode di Round 0 atau pakai `--mode lean`. Upgrade nanti berupa change request `CR-xx` |
+| `upgrade.sh` membuat file `*.blueprint-new` | File itu diedit setelah scaffold atau berasal dari scaffold lama tanpa `.project-blueprint.json`; file aslinya tidak disentuh. Gabungkan template baru secara manual, lalu hapus salinan `.blueprint-new` |
+| `trace-report.sh --strict` gagal karena warning | Tambahkan trace yang kurang (tag task, test case, link BR → FR) atau jalankan tanpa `--strict` untuk melihat warning saja. Baris NFR bertanda `N/A` sudah dilaporkan sebagai `N/A` |
 
 ## Struktur repo
 
@@ -404,20 +440,29 @@ project-blueprint/
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── LICENSE
+├── VERSION
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml
 │       └── pages.yml
 ├── scripts/
 │   ├── lib/
+│   │   ├── BlueprintManifest.pm
 │   │   ├── BlueprintScan.pm
 │   │   ├── scan_docs.pl
-│   │   └── preflight_checks.pl
+│   │   ├── preflight_checks.pl
+│   │   ├── upgrade_project.pl
+│   │   └── trace_report.pl
 │   ├── scaffold.sh
+│   ├── upgrade.sh
 │   ├── doctor.sh
 │   ├── validate-docs.sh
 │   ├── review-digest.sh
+│   ├── trace-report.sh
 │   └── preflight.sh
+├── examples/
+│   ├── README.md
+│   └── link-checker/
 ├── site/
 │   ├── index.html
 │   ├── id/index.html

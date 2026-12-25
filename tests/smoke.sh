@@ -46,6 +46,8 @@ bash "$ROOT/scripts/scaffold.sh" --help >/dev/null
 bash "$ROOT/scripts/validate-docs.sh" --help >/dev/null
 bash "$ROOT/scripts/review-digest.sh" --help >/dev/null
 bash "$ROOT/scripts/preflight.sh" --help >/dev/null
+bash "$ROOT/scripts/upgrade.sh" --help >/dev/null
+bash "$ROOT/scripts/trace-report.sh" --help >/dev/null
 bash "$ROOT/scripts/doctor.sh" --help >/dev/null
 pass "help flags exit 0"
 
@@ -107,7 +109,23 @@ assert_contains "$ROOT/site/index.html" 'QUICKSTART.md'
 assert_contains "$ROOT/site/id/index.html" 'QUICKSTART.id.md'
 assert_contains "$ROOT/site/llms.txt" 'QUICKSTART.md'
 assert_contains "$ROOT/site/llms.txt" 'references/glossary.md'
-pass "quick start, glossary, doctor, routing, and site FAQ are documented"
+for doc in README.md README.id.md QUICKSTART.md QUICKSTART.id.md SKILL.md; do
+  assert_contains "$ROOT/$doc" 'scripts/upgrade.sh'
+  assert_contains "$ROOT/$doc" 'scripts/trace-report.sh'
+  assert_contains "$ROOT/$doc" 'examples/link-checker'
+done
+assert_contains "$ROOT/README.md" '## When not to use'
+assert_contains "$ROOT/README.id.md" '## Kapan jangan pakai'
+assert_contains "$ROOT/SKILL.md" '## When not to use'
+assert_contains "$ROOT/QUICKSTART.md" '## When not to use'
+assert_contains "$ROOT/QUICKSTART.id.md" '## Kapan jangan pakai'
+for doc in README.md README.id.md QUICKSTART.md QUICKSTART.id.md references/glossary.md site/llms.txt; do
+  assert_contains "$ROOT/$doc" 'upgrade.sh'
+  assert_contains "$ROOT/$doc" 'trace-report.sh'
+done
+assert_contains "$ROOT/references/glossary.md" '.project-blueprint.json'
+assert_contains "$ROOT/references/glossary.md" 'examples/link-checker'
+pass "quick start, glossary, doctor, routing, upgrade, traceability, and site FAQ are documented"
 
 # ---------------------------------------------------------------------------
 echo "== Question bank: portable contract =="
@@ -213,6 +231,11 @@ assert_file "$PROJECT/docs/checklists/pre-execution.md"
 assert_file "$PROJECT/docs/checklists/web-launch.md"
 assert_file "$PROJECT/docs/phases/.gitkeep"
 assert_file "$PROJECT/docs/design/.gitkeep"
+assert_file "$PROJECT/.project-blueprint.json"
+assert_contains "$PROJECT/.project-blueprint.json" '"version" : "1.14.0"'
+assert_contains "$PROJECT/.project-blueprint.json" '"mode" : "full"'
+assert_contains "$PROJECT/.project-blueprint.json" '"docs/00-index.md"'
+assert_contains "$PROJECT/docs/00-index.md" '<!-- project-blueprint: v1.14.0 -->'
 
 doc_count="$(find "$PROJECT/docs" -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')"
 [[ "$doc_count" == "15" ]] || fail "expected 15 project documents, got $doc_count"
@@ -414,6 +437,10 @@ bash "$ROOT/scripts/doctor.sh" "$PROJECT" >"$TMP/doctor-project.txt" 2>&1 || {
 grep -qF "project mode: Full blueprint" "$TMP/doctor-project.txt" || fail "doctor should report the project mode"
 grep -qF "output language: English" "$TMP/doctor-project.txt" || fail "doctor should report the output language"
 grep -qF "validate-docs: PASS" "$TMP/doctor-project.txt" || fail "doctor should report validator success"
+grep -qF "ok:   version: v1.14.0" "$TMP/doctor-skill.txt" || fail "doctor should report the skill version"
+grep -qF "ok:   script present: upgrade.sh" "$TMP/doctor-skill.txt" || fail "doctor should check upgrade.sh"
+grep -qF "ok:   script present: trace-report.sh" "$TMP/doctor-skill.txt" || fail "doctor should check trace-report.sh"
+grep -qF "ok:   Perl helper present: BlueprintManifest.pm" "$TMP/doctor-skill.txt" || fail "doctor should check BlueprintManifest.pm"
 mkdir -p "$TMP/broken-skill/scripts"
 cp "$ROOT/scripts/doctor.sh" "$TMP/broken-skill/scripts/"
 if bash "$TMP/broken-skill/scripts/doctor.sh" >"$TMP/doctor-bad.txt" 2>&1; then
@@ -658,6 +685,202 @@ rm -f "$PROJECT/.env"
 git -C "$PROJECT" rm --cached -q .env
 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validate-docs should pass after untracking .env"
 pass "tracked .env is caught; untracked .env is fine"
+
+# ---------------------------------------------------------------------------
+echo "== Upgrade: refresh templates without overwriting user edits =="
+UP="$TMP/upgrade-app"
+bash "$ROOT/scripts/scaffold.sh" "$UP" "Upgrade App" >"$TMP/scaffold-upgrade.txt"
+grep -qF "Scaffold version: v1.14.0 (manifest: .project-blueprint.json)" "$TMP/scaffold-upgrade.txt" || fail "scaffold should print the version and manifest path"
+expect_exit 0 bash "$ROOT/scripts/upgrade.sh" "$UP" --dry-run --quiet
+grep -qF "0 manual merge(s)" "$TMP/out.txt" || fail "fresh scaffold should have no manual merges"
+grep -qF "Result: DRY RUN (no files changed)" "$TMP/out.txt" || fail "dry-run should report DRY RUN"
+[[ ! -e "$UP/docs/01-brd.md.blueprint-new" ]] || fail "dry-run must not write .blueprint-new files"
+bash "$ROOT/scripts/upgrade.sh" "$UP" --quiet >"$TMP/upgrade-noop.txt" 2>&1 || fail "upgrade on a fresh scaffold should succeed"
+grep -qF "Result: UP TO DATE" "$TMP/upgrade-noop.txt" || fail "fresh scaffold should be up to date"
+pass "fresh scaffold is up to date and --dry-run writes nothing"
+
+perl -pi -e 's/<!-- project-blueprint: v\d+\.\d+\.\d+ -->/<!-- project-blueprint: v0.9.0 -->/' "$UP/docs/04-sad.md"
+printf '\nUser note kept after marker change.\n' >>"$UP/docs/04-sad.md"
+bash "$ROOT/scripts/upgrade.sh" "$UP" >"$TMP/upgrade-marker.txt" 2>&1 || fail "marker refresh should succeed"
+grep -qF "version marker: docs/04-sad.md" "$TMP/upgrade-marker.txt" || fail "old version marker should be refreshed"
+grep -qF "Result: UPGRADED" "$TMP/upgrade-marker.txt" || fail "marker refresh should report UPGRADED"
+assert_contains "$UP/docs/04-sad.md" '<!-- project-blueprint: v1.14.0 -->'
+assert_contains "$UP/docs/04-sad.md" 'User note kept after marker change.'
+assert_not_contains "$UP/docs/04-sad.md" 'v0.9.0'
+pass "version marker is refreshed without touching user content"
+
+printf '# Old BRD\n\nold template body\n' >"$UP/docs/01-brd.md"
+printf '\n[user] local decision kept in the original.\n' >>"$UP/docs/01-brd.md"
+perl -I"$ROOT/scripts/lib" -MBlueprintManifest=sha256_text,template_core -MJSON::PP -e '
+  my $root = shift;
+  my $path = "$root/.project-blueprint.json";
+  open my $fh, "<:raw", $path or die $!;
+  local $/; my $m = JSON::PP->new->decode(<$fh>); close $fh;
+  $m->{files}{"docs/01-brd.md"} = sha256_text(template_core("# Old BRD\n\nold template body\n"));
+  open my $out, ">:raw", $path or die $!;
+  print $out JSON::PP->new->canonical->pretty->encode($m); close $out;
+' "$UP"
+cp "$UP/docs/01-brd.md" "$TMP/upgrade-brd-orig.md"
+bash "$ROOT/scripts/upgrade.sh" "$UP" >"$TMP/upgrade-merge.txt" 2>&1 || fail "upgrade with a customized file should still exit 0"
+grep -qF "manual merge (customized): docs/01-brd.md -> docs/01-brd.md.blueprint-new" "$TMP/upgrade-merge.txt" || fail "customized file should be written as .blueprint-new"
+grep -qF "Result: UPGRADED WITH REVIEW" "$TMP/upgrade-merge.txt" || fail "customized file should require review"
+assert_file "$UP/docs/01-brd.md.blueprint-new"
+assert_contains "$UP/docs/01-brd.md" '[user] local decision kept in the original.'
+assert_not_contains "$UP/docs/01-brd.md.blueprint-new" '[user] local decision kept in the original.'
+cmp -s "$UP/docs/01-brd.md" "$TMP/upgrade-brd-orig.md" || fail "customized original must not be modified"
+pass "customized file is never overwritten; candidate is written as .blueprint-new"
+
+SAFE="$TMP/upgrade-safe"
+bash "$ROOT/scripts/scaffold.sh" "$SAFE" "Upgrade Safe" >/dev/null
+printf '# Old template\n\nold body\n' >"$SAFE/README.md"
+perl -I"$ROOT/scripts/lib" -MBlueprintManifest=sha256_text,template_core -MJSON::PP -e '
+  my $root = shift;
+  my $path = "$root/.project-blueprint.json";
+  open my $fh, "<:raw", $path or die $!;
+  local $/; my $m = JSON::PP->new->decode(<$fh>); close $fh;
+  open my $rf, "<:raw", "$root/README.md" or die $!;
+  my $old = <$rf>; close $rf;
+  $m->{files}{"README.md"} = sha256_text(template_core($old));
+  open my $out, ">:raw", $path or die $!;
+  print $out JSON::PP->new->canonical->pretty->encode($m); close $out;
+' "$SAFE"
+bash "$ROOT/scripts/upgrade.sh" "$SAFE" --dry-run >"$TMP/upgrade-safe-dry.txt" 2>&1 || fail "safe-update dry-run should succeed"
+grep -qF "safe update (untouched since scaffold): README.md" "$TMP/upgrade-safe-dry.txt" || fail "untouched file with a changed template should be a safe update"
+grep -qF "Result: DRY RUN" "$TMP/upgrade-safe-dry.txt" || fail "safe-update dry-run should report DRY RUN"
+assert_contains "$SAFE/README.md" '# Old template'
+bash "$ROOT/scripts/upgrade.sh" "$SAFE" --quiet >"$TMP/upgrade-safe.txt" 2>&1 || fail "safe-update run should succeed"
+grep -qF "Result: UPGRADED" "$TMP/upgrade-safe.txt" || fail "safe update should report UPGRADED"
+assert_contains "$SAFE/README.md" '# Upgrade Safe'
+[[ ! -e "$SAFE/README.md.blueprint-new" ]] || fail "safe update must not create .blueprint-new"
+pass "untouched template file is safely updated in place"
+
+LEG="$TMP/upgrade-legacy"
+bash "$ROOT/scripts/scaffold.sh" "$LEG" "Upgrade Legacy" >/dev/null
+rm "$LEG/.project-blueprint.json"
+printf '\nLegacy user line.\n' >>"$LEG/README.md"
+bash "$ROOT/scripts/upgrade.sh" "$LEG" >"$TMP/upgrade-legacy.txt" 2>&1 || fail "legacy upgrade should exit 0"
+grep -qF "Manifest: missing" "$TMP/upgrade-legacy.txt" || fail "legacy project should report a missing manifest"
+grep -qF "manual merge (legacy or custom file): README.md -> README.md.blueprint-new" "$TMP/upgrade-legacy.txt" || fail "legacy customized file should be a manual merge"
+grep -qF "Result: UPGRADED WITH REVIEW" "$TMP/upgrade-legacy.txt" || fail "legacy project with edits should require review"
+assert_contains "$LEG/README.md" 'Legacy user line.'
+assert_file "$LEG/README.md.blueprint-new"
+assert_file "$LEG/.project-blueprint.json"
+pass "legacy project without a manifest is never overwritten"
+
+MISS="$TMP/upgrade-missing"
+bash "$ROOT/scripts/scaffold.sh" "$MISS" "Upgrade Missing" >/dev/null
+rm "$MISS/docs/07-ddd.md"
+bash "$ROOT/scripts/upgrade.sh" "$MISS" >"$TMP/upgrade-missing.txt" 2>&1 || fail "missing file report should exit 0"
+grep -qF "missing: docs/07-ddd.md" "$TMP/upgrade-missing.txt" || fail "missing template file should be reported"
+grep -qF "1 missing" "$TMP/upgrade-missing.txt" || fail "summary should count the missing file"
+grep -qF "Result: UP TO DATE WITH MISSING FILES" "$TMP/upgrade-missing.txt" || fail "missing file should surface in the result"
+[[ ! -e "$MISS/docs/07-ddd.md" ]] || fail "upgrade must not recreate missing files"
+pass "missing template files are reported, not recreated"
+
+expect_exit 2 bash "$ROOT/scripts/upgrade.sh" "$TMP/does-not-exist"
+expect_exit 2 bash "$ROOT/scripts/upgrade.sh" "$TMP"
+expect_exit 2 bash "$ROOT/scripts/upgrade.sh" --bogus "$UP"
+pass "upgrade usage errors exit 2"
+
+# ---------------------------------------------------------------------------
+echo "== Traceability report =="
+TRACE="$ROOT/scripts/trace-report.sh"
+TR="$TMP/trace-app"
+cp -R "$ROOT/examples/link-checker" "$TR"
+bash "$TRACE" "$TR" --strict >"$TMP/trace-clean.txt" 2>&1 || {
+  cat "$TMP/trace-clean.txt" >&2
+  fail "worked example should pass trace-report --strict"
+}
+grep -qF "Result: PASS" "$TMP/trace-clean.txt" || fail "trace-report should report PASS"
+grep -qF "| NFR-13 | SRS | — | — | N/A |" "$TMP/trace-clean.txt" || fail "N/A NFRs should be reported as N/A"
+grep -qF "| FR-01 | PRD, SRS |" "$TMP/trace-clean.txt" || fail "FR-01 should be covered by phase tasks"
+pass "trace-report passes --strict on a fully traced project and reports N/A NFRs"
+
+TRACE_PHASE1="$TR/docs/phases/phase-01-scanner.md"
+TRACE_PHASE2="$TR/docs/phases/phase-02-report-release.md"
+TRACE_TEST="$TR/docs/11-test-plan.md"
+cp "$TRACE_PHASE1" "$TMP/trace-phase1.bak"
+cp "$TRACE_PHASE2" "$TMP/trace-phase2.bak"
+cp "$TRACE_TEST" "$TMP/trace-test.bak"
+
+perl -pi -e 's/\[FR-02\]/[FR-01]/g' "$TRACE_PHASE2"
+expect_exit 1 bash "$TRACE" "$TR" --quiet
+grep -qF "ERROR: FR-02 has no phase task trace" "$TMP/out.txt" || fail "FR without a phase task should be an error"
+cp "$TMP/trace-phase2.bak" "$TRACE_PHASE2"
+pass "FR without a phase task is caught"
+
+perl -pi -e 's/\[NFR-03\]/[NFR-99]/' "$TRACE_PHASE2"
+expect_exit 1 bash "$TRACE" "$TR" --quiet
+grep -qF "ERROR: phase-02-report-release task T-012 traces to undefined requirement NFR-99" "$TMP/out.txt" || fail "undefined task tag should be an error"
+cp "$TMP/trace-phase2.bak" "$TRACE_PHASE2"
+pass "phase task tagged to an undefined requirement is caught"
+
+grep -v '^| AC-03 |' "$TRACE_PHASE1" >"$TMP/trace-phase1-noac3.md"
+cp "$TMP/trace-phase1-noac3.md" "$TRACE_PHASE1"
+expect_exit 1 bash "$TRACE" "$TR" --quiet
+grep -qF "ERROR: phase-01-scanner AC-03 is not mapped to any task trace or evidence row" "$TMP/out.txt" || fail "unmapped AC should be an error"
+cp "$TMP/trace-phase1.bak" "$TRACE_PHASE1"
+pass "acceptance criterion without a task or evidence row is caught"
+
+perl -pi -e 's/\(`docs\/evidence\/phase-02-tests\.txt`\)/(`docs\/evidence\/missing-proof.txt`)/ if /^\| AC-01 \|/' "$TRACE_PHASE2"
+expect_exit 1 bash "$TRACE" "$TR" --quiet
+grep -qF "ERROR: evidence path 'docs/evidence/missing-proof.txt' cited in docs/phases/phase-02-report-release.md (AC-01) does not exist" "$TMP/out.txt" || fail "missing evidence path should be an error"
+cp "$TMP/trace-phase2.bak" "$TRACE_PHASE2"
+pass "nonexistent evidence path in a completed row is caught"
+
+perl -pi -e 's/^\| TC-01 \| FR-01 \|/| TC-01 | FR-99 |/' "$TRACE_TEST"
+expect_exit 1 bash "$TRACE" "$TR" --quiet
+grep -qF "ERROR: test case TC-01 references undefined requirement FR-99" "$TMP/out.txt" || fail "undefined test case requirement should be an error"
+cp "$TMP/trace-test.bak" "$TRACE_TEST"
+pass "test case referencing an undefined requirement is caught"
+
+perl -pi -e 's/^\| TC-03 \| FR-01, NFR-02 \|/| TC-03 | FR-01 |/' "$TRACE_TEST"
+bash "$TRACE" "$TR" --quiet >"$TMP/trace-warn.txt" 2>&1 || {
+  cat "$TMP/trace-warn.txt" >&2
+  fail "warnings should not fail trace-report without --strict"
+}
+grep -qF "WARN:  NFR-02 has no phase task trace or test case" "$TMP/trace-warn.txt" || fail "uncovered NFR should be a warning"
+grep -qF "Result: PASS" "$TMP/trace-warn.txt" || fail "non-strict warnings should still PASS"
+expect_exit 1 bash "$TRACE" "$TR" --strict --quiet
+grep -qF "Result: FAIL" "$TMP/out.txt" || fail "--strict should turn warnings into failures"
+cp "$TMP/trace-test.bak" "$TRACE_TEST"
+bash "$TRACE" "$TR" --strict --quiet >/dev/null || fail "trace-report should pass after restoring"
+pass "warnings fail only with --strict"
+
+expect_exit 2 bash "$TRACE" "$TMP/does-not-exist"
+expect_exit 2 bash "$TRACE" "$TMP"
+expect_exit 2 bash "$TRACE" --bogus "$TR"
+pass "trace-report usage errors exit 2"
+
+# ---------------------------------------------------------------------------
+echo "== Worked example: examples/link-checker =="
+EXAMPLE="$ROOT/examples/link-checker"
+assert_file "$EXAMPLE/docs/00-index.md"
+assert_file "$EXAMPLE/docs/evidence/g1-12-consistency.md"
+assert_file "$EXAMPLE/docs/phases/phase-01-scanner.md"
+assert_file "$EXAMPLE/docs/phases/phase-02-report-release.md"
+assert_file "$ROOT/examples/README.md"
+if grep -rqF '[Fill' "$EXAMPLE" --include='*.md'; then
+  fail "worked example still contains [Fill placeholders"
+fi
+bash "$ROOT/scripts/validate-docs.sh" "$EXAMPLE" --quiet >"$TMP/example-validate.txt" 2>&1 || {
+  cat "$TMP/example-validate.txt" >&2
+  fail "worked example should pass validate-docs"
+}
+grep -qF "Result: PASS" "$TMP/example-validate.txt" || fail "worked example validate-docs should report PASS"
+bash "$ROOT/scripts/preflight.sh" "$EXAMPLE" --closeout --quiet >"$TMP/example-closeout.txt" 2>&1 || {
+  cat "$TMP/example-closeout.txt" >&2
+  fail "worked example should pass preflight --closeout"
+}
+grep -qF "Result: CLOSEOUT READY" "$TMP/example-closeout.txt" || fail "worked example should be CLOSEOUT READY"
+bash "$ROOT/scripts/trace-report.sh" "$EXAMPLE" --strict --quiet >"$TMP/example-trace.txt" 2>&1 || {
+  cat "$TMP/example-trace.txt" >&2
+  fail "worked example should pass trace-report --strict"
+}
+grep -qF "Result: PASS" "$TMP/example-trace.txt" || fail "worked example trace-report should report PASS"
+bash "$ROOT/scripts/upgrade.sh" "$EXAMPLE" --dry-run --quiet >"$TMP/example-upgrade.txt" 2>&1 || fail "worked example upgrade --dry-run should succeed"
+grep -qF "Result: DRY RUN (no files changed)" "$TMP/example-upgrade.txt" || fail "worked example upgrade --dry-run should report DRY RUN"
+pass "worked example validates, closes out, traces --strict, and is upgrade-safe"
 
 # ---------------------------------------------------------------------------
 echo "== Validate: usage errors exit 2 =="

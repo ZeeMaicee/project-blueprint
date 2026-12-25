@@ -1,0 +1,33 @@
+{
+   "files" : {
+      ".env.example" : "71c1077efeba4a13d0210131e6917aedcef4c5a99c6e28552cb633642520d603",
+      ".gitignore" : "744d6f6af232bc86ea099807c96ececba143cc9fa1c0004f1a9bf3ca3a6ae3e4",
+      "AGENTS.md" : "263c295b6977ec92f8f037cdb549d8a7af367215e1ea47820c9f523be7956d3c",
+      "README.md" : "c14dc624d7781d94b0f7a90077390c642bb98135b372d7e738b8b14ed52f03f1",
+      "docs/00-index.md" : "c545f5f3e9c0e513f442d8559aefd66d74eedb737c7d472e0318dc803f5514f2",
+      "docs/01-brd.md" : "a3fcd78647cce73a7667ee817a3dce79f0a2c34d0983315cbbb2cffcae5d3b6c",
+      "docs/02-prd.md" : "5a9e774494448083c8f7ba06fe0b0826094ca2a513e5e8b8c0ecc3c10701ade1",
+      "docs/03-srs.md" : "4f7236d8a6c6e7ed8738533cc86a76596846b3f79b922771520256c93deae8c5",
+      "docs/04-sad.md" : "f62cf117bd9e62088018dd711019e43836d29792b8924738d583946274c48968",
+      "docs/07-ddd.md" : "6cccb78ea0fe6d3b5b33a7e2c9211a28368c508f40e78d9e3a014c87de86fee7",
+      "docs/08-api-spec.md" : "cfe92255ca75466d8063a8f02076134f17d707d1d74bce02f6ac4223d1b4dab0",
+      "docs/09-uiux-spec.md" : "b39bbb6d33cccf9c3a6dfc3309a10de22f4472e4efaf849ad6ac3faf8d536193",
+      "docs/11-test-plan.md" : "543c8b0386a81d21e72fc478578e4df7c1745c9db5dab8a1d8ccfb90d41b3c8d",
+      "docs/12-deployment-plan.md" : "ea9f0eb670f57e42e3c5758739ff61299cfeb98b2f898f9cd199d771e9233701",
+      "docs/13-operations-runbook.md" : "4bce764b2362a8d688000fb932386ef5beba3acbf9d87a2e0588cc29a6eb9182",
+      "docs/14-drp.md" : "04c3f1ec4ac4a21aa750c807599f7da258fd97fa4971705f56e4c660cfa2d30d",
+      "docs/agents/00-project-rules.md" : "d3a2c02995370446d8f09489cd49e65d0ebdbc2d9ea2758440fe23249276a0dc",
+      "docs/agents/03-orchestrator.md" : "104d34aea08a2f04d142e70d08cb399275e162bfaaa2375baddb06b06d2bc57a",
+      "docs/agents/04-planner-agent.md" : "372f2c2621bce1c7c996c6b0a87b703aca041fdf29a3e17d6cbd62ba34c40cb8",
+      "docs/agents/12-reporter-agent.md" : "cd5ee5f7fc2a0788263122672b7a2f598f25da265bb92478aaa618ba1f80396b",
+      "docs/agents/14-project-memory.md" : "502bff3a4a689d2e15c15cff1cdfbbbd885cd6517074785743899d9aaa557879",
+      "docs/agents/15-workflow.md" : "3fca931e7578f4484969fb6962d9936e06f32e5585c4d7bb058c3af0939116d9",
+      "docs/agents/20-roadmap.md" : "02bbbb8c81eccaf1de687245f3c898af82a5ff7d81198cac27007a601551ea3b",
+      "docs/agents/README.md" : "53ab77d88686f46e99dbdfc364847d8817e4a758c0f1149209037c8a3c63d6d8",
+      "docs/checklists/pre-execution.md" : "361c95c3fc9f08f27da71532fc57192465ff3292235283efd0c364f938bc0b82",
+      "docs/checklists/requirements.md" : "718be2e8dddc06637232783d5fe0ab0a01ac0842d335e1d4d43ef18bb807716f",
+      "docs/checklists/web-launch.md" : "9039d5dbfc0869e95eee2c9be946b24ea9ab4dbe48d00799f11305bcdbb2ab08"
+   },
+   "mode" : "lean",
+   "version" : "1.14.0"
+}

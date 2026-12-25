@@ -1,0 +1,9 @@
+Phase 01 verification evidence — Link Checker
+Date: 2026-12-16
+Command: python -m unittest discover -s tests
+Result: Ran 8 tests — OK (8 passed, 0 failed, 0 skipped)
+Command: python -m linkchecker docs
+Result: exit 0 — 12 files scanned, 0 findings
+Command: python -m compileall src tests
+Result: exit 0 — no syntax errors
+Notes: path containment fixture (../outside.md and escaping symlink) produced outside_root findings; outside file was not read.

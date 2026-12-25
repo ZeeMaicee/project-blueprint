@@ -1,0 +1,9 @@
+Phase 02 verification evidence — Link Checker
+Date: 2026-12-20
+Command: python -m unittest discover -s tests
+Result: Ran 14 tests — OK (14 passed, 0 failed, 0 skipped)
+Command: python -m linkchecker docs --format json
+Result: exit 0 — schema_version 1, files_scanned 12, findings 0
+Command: python -m linkchecker examples/broken --format json
+Result: exit 1 — schema_version 1, findings 2 (missing_file, missing_anchor)
+Notes: benchmark suite TC-02 0.41 s for 500 files; TC-07 5.8 s and 91 MB for 5,000 files.
