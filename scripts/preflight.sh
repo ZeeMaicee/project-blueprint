@@ -3,10 +3,10 @@
 # Project Blueprint — deterministic execution-readiness preflight
 #
 # Usage:
-#   preflight.sh <project-dir> [--phase <file>] [--prepare] [--quiet]
+#   preflight.sh <project-dir> [--phase <file>] [--prepare] [--closeout] [--quiet]
 #
 # Exit codes:
-#   0  ready for Phase 4 (final), or preparation checks pass with --prepare
+#   0  ready for Phase 4 (final), closeout ready (--closeout), or preparation checks pass with --prepare
 #   1  not ready (errors found)
 #   2  usage error or missing prerequisite (including a missing validator)
 #
@@ -16,6 +16,10 @@
 # deterministic checks before the user is asked to confirm G1-14 and before
 # Gate 1 is recorded Passed; only the not-yet-due user confirmation fields
 # (§2.5, pre-execution User row, and Gate 1 status) may still be pending.
+# --closeout is run after the last phase: it verifies every phase is Done with
+# complete tasks and evidence, the latest session handoff covers the last
+# completed phase, local web-launch evidence exists for web UIs, and Gate 1 is
+# still Passed. Gate 2 and Gate 3 remain separate deploy gates.
 #
 # This script checks deterministic records only. It never replaces the user's
 # sign-off or the agent's substantive review.
@@ -26,25 +30,31 @@ ERRORS=0
 WARNINGS=0
 QUIET=0
 PREPARE=0
+CLOSEOUT=0
 PHASE_ARG=""
 
 usage() {
   cat <<'EOF'
-Usage: preflight.sh <project-dir> [--phase <file>] [--prepare] [--quiet]
+Usage: preflight.sh <project-dir> [--phase <file>] [--prepare | --closeout] [--quiet]
 
-Checks that a generated project is ready for Phase 4 (first line of code).
-Exit code 0 = ready (or prepared with --prepare), 1 = errors found, 2 = usage
-error or missing prerequisite.
+Checks that a generated project is ready for Phase 4 (first line of code), or
+ready for deploy review with --closeout after the last phase is Done.
+Exit code 0 = ready, 1 = errors found, 2 = usage error or missing prerequisite.
 
 Options:
   --phase <file>  Canonical phase file inside the project: either
                   docs/phases/phase-NN-slug.md or its file name phase-NN-slug.md.
                   Defaults to the only phase file, or the unique one marked
                   In progress. Its file and status must agree with index §4.
+                  Not used with --closeout.
   --prepare       Preparation run after Stage 4 approval: everything is checked
                   except the final user confirmation fields (§2.5, the User
                   (confirmed) row in the pre-execution checklist) and Gate 1
                   being Passed with G1-12 evidence.
+  --closeout      Post-implementation run after every phase is Done: checks all
+                  phase files and §4 rows, checked tasks and acceptance items,
+                  verification evidence, handoff freshness, and web-launch
+                  coverage. Does not pass Gate 2 or Gate 3.
   --quiet         Suppress ok lines; print errors, warnings, and the result.
 
 Final readiness requires: validator passes; all four stage approvals and all
@@ -53,6 +63,12 @@ applicable document sign-offs are Approved/Verified with approver and date;
 the pre-execution checklist (all 28 PRE items) and reviewer checklist are
 checked and signed; §2.5 and Gate 1 are confirmed with evidence; and the active
 phase is valid, not Blocked/Done, with complete traceable tasks.
+
+Closeout readiness requires: validator passes; every phase row and phase file
+is Done with Started/Completed dates and evidence; every task, acceptance
+criterion and security check is checked; no open convergence task remains;
+the latest session handoff is not older than the last completed phase; local
+web-launch evidence is recorded (or N/A — no web UI); and Gate 1 is Passed.
 EOF
 }
 
@@ -93,6 +109,10 @@ while [[ $# -gt 0 ]]; do
       PREPARE=1
       shift
       ;;
+    --closeout)
+      CLOSEOUT=1
+      shift
+      ;;
     --quiet)
       QUIET=1
       shift
@@ -108,6 +128,15 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+if [[ "$PREPARE" == "1" && "$CLOSEOUT" == "1" ]]; then
+  echo "error: --prepare and --closeout cannot be combined" >&2
+  exit 2
+fi
+if [[ "$CLOSEOUT" == "1" && -n "$PHASE_ARG" ]]; then
+  echo "error: --closeout checks every phase; do not pass --phase" >&2
+  exit 2
+fi
 
 if [[ ! -d "$TARGET" || "$TARGET" =~ [[:cntrl:]] ]]; then
   echo "error: project directory not found: $TARGET" >&2
@@ -204,4 +233,4 @@ ok "validate-docs.sh reports no errors"
 
 echo "== Readiness records =="
 exec perl -I"$SCRIPT_DIR/lib" "$SCRIPT_DIR/lib/preflight_checks.pl" \
-  "$TARGET" "$PHASE_REL" "$PREPARE" "$QUIET" "$WARNINGS"
+  "$TARGET" "$PHASE_REL" "$PREPARE" "$QUIET" "$WARNINGS" "$CLOSEOUT"

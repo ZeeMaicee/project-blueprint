@@ -6,7 +6,8 @@ use warnings;
 use BlueprintScan qw(read_project_mode read_output_language valid_na_docs read_text markdown_lines
     project_docs agent_docs document_stage phase_files);
 
-my ($target, $phase_rel, $prepare, $quiet, $warnings) = @ARGV;
+my ($target, $phase_rel, $prepare, $quiet, $warnings, $closeout) = @ARGV;
+$closeout = $closeout ? 1 : 0;
 my $errors = 0;
 sub ok  { print "ok:    $_[0]\n" unless $quiet }
 sub err { $errors++; print "ERROR: $_[0]\n" }
@@ -165,9 +166,12 @@ for my $file (@phases) {
     push @active, $file if grep { lc $_->[0] eq 'status' && $_->[1] eq 'In progress' }
         @{ $fields->{rows} || [] };
 }
-$phase_rel ||= @phases == 1 ? $phases[0] : @active == 1 ? $active[0] : '';
-err("multiple phases marked In progress") if @active > 1;
-err("selected phase conflicts with the active phase $active[0]") if @active == 1 && $phase_rel ne $active[0];
+# In --closeout mode every phase is inspected, so no active phase is selected.
+if (!$closeout) {
+    $phase_rel ||= @phases == 1 ? $phases[0] : @active == 1 ? $active[0] : '';
+    err("multiple phases marked In progress") if @active > 1;
+    err("selected phase conflicts with the active phase $active[0]") if @active == 1 && $phase_rel ne $active[0];
+}
 my $phase_basename = $phase_rel;
 $phase_basename =~ s{^docs/phases/}{};
 
@@ -510,7 +514,7 @@ else {
             if (is_blankish($evidence)) {
                 err("00-index.md §2.5 readiness row '$check' has no evidence recorded");
             }
-            elsif ($slot eq 'phase' && (!$phase_rel || index($evidence, $phase_rel) < 0)) {
+            elsif (!$closeout && $slot eq 'phase' && (!$phase_rel || index($evidence, $phase_rel) < 0)) {
                 err("00-index.md §2.5 must cite the selected phase file $phase_rel");
             }
             elsif ($slot eq 'pre' && $evidence !~ m{docs/checklists/pre-execution\.md}) {
@@ -603,6 +607,8 @@ else {
             if ($is_web_launch) {
                 err("00-index.md §2.6 invalid future web launch status '$status'")
                     unless $status =~ m{^(?:Not yet due|N/A — no web UI|Verified|Agent-checked)$};
+                err("00-index.md §2.6 web launch checklist is still 'Not yet due' at closeout; record local web-launch evidence (or N/A — no web UI)")
+                    if $closeout && $status eq 'Not yet due';
                 next;
             }
             next if $prepare && $key eq 'docs/checklists/pre-execution.md'
@@ -694,8 +700,13 @@ sub check_pre {
     my %rows = keyed_rows($file, table_in($lines, 'Field', 'Value'));
     my %field = map { $_ => $rows{$_}[0] // '' } keys %rows;
     my $active = $field{'Active phase'} // '';
-    err("$file Active phase does not match the selected phase file")
-        unless $phase_basename && $active =~ m{^`?(?:docs/phases/)?\Q$phase_basename\E`?$};
+    if ($closeout) {
+        err("$file Active phase is missing") if is_blankish($active);
+    }
+    else {
+        err("$file Active phase does not match the selected phase file")
+            unless $phase_basename && $active =~ m{^`?(?:docs/phases/)?\Q$phase_basename\E`?$};
+    }
     err("$file Prepared by is missing") if is_blankish($field{'Prepared by'}) || !has_letter($field{'Prepared by'});
     err("$file Date is missing a YYYY-MM-DD date") unless valid_date($field{Date});
     err("$file Gate must be G1-14") unless ($field{Gate} // '') eq 'G1-14';
@@ -766,9 +777,227 @@ else {
     }
 }
 # ---------------------------------------------------------------------------
-hdr('Active phase plan');
+# Closeout mode inspects every phase after implementation. It never replaces
+# Gate 2 or Gate 3, which stay separate deploy checks.
+sub check_closeout {
+    my $tracker = table_in(section_body($ilines, qr/^4\.\s+Phase tracker/),
+        'Phase', 'File', 'Status', 'Started', 'Completed', 'Evidence');
+    if (!$tracker) {
+        err('00-index.md §4 Phase tracker table is missing');
+        return;
+    }
+    my %disk = map { my $rel = $_; $rel =~ s{^docs/}{}; ($rel => 1) } @phases;
+    err('no phase files found in docs/phases/') unless @phases;
 
-if ($phase_rel eq '') {
+    my (%seen, %tracked, @rows);
+    for my $row (@{ $tracker->{rows} }) {
+        my ($num, $file, $state, $started, $completed, $evidence) = map { trim($_ // '') } @$row;
+        next if $num eq '' && $file eq '';
+        if ($num !~ /^\d+$/ || int($num) < 1) {
+            err("00-index.md §4 has an invalid phase number '$num'");
+            next;
+        }
+        my $n = int $num;
+        err("00-index.md §4 has duplicate phase $n") if $seen{$n}++;
+        $file =~ s/`//g;
+        $file =~ s{^docs/}{};
+        $tracked{$file} = 1 if $file ne '';
+        err("Phase $n in 00-index.md §4 is '$state'; closeout requires every phase Done") if $state ne 'Done';
+        if ($file !~ m{^phases/phase-(\d{2,})-[^/]+\.md$} || int($1) != $n) {
+            err("Phase $n in 00-index.md §4 must name a canonical phases/phase-" . sprintf('%02d', $n) . "-slug.md file");
+        }
+        elsif (!$disk{$file}) {
+            err("Phase $n file docs/$file is missing from docs/phases/");
+        }
+        err("Phase $n is missing a YYYY-MM-DD Started date in 00-index.md §4") unless valid_date($started);
+        err("Phase $n is missing a YYYY-MM-DD Completed date in 00-index.md §4") unless valid_date($completed);
+        err("Phase $n Completed date predates Started")
+            if valid_date($started) && valid_date($completed) && $completed lt $started;
+        err("Phase $n is missing verification evidence in 00-index.md §4")
+            if is_blankish($evidence) || length($evidence) < 3;
+        push @rows, [ $n, $file, $state, $started, $completed ];
+    }
+    err('00-index.md §4 Phase tracker has no phase rows') unless @rows;
+
+    my @nums = sort { $a <=> $b } keys %seen;
+    my $expect = 1;
+    for my $n (@nums) {
+        if ($n != $expect) {
+            err('00-index.md §4 phase numbers must be contiguous from 01 (missing ' . sprintf('%02d', $expect) . ')');
+            last;
+        }
+        $expect++;
+    }
+    for my $rel (sort keys %disk) {
+        err("phase file docs/$rel is not listed in 00-index.md §4") unless $tracked{$rel};
+    }
+
+    my ($latest_done, $latest_phase);
+    my %ready;
+    for my $r (@rows) {
+        my ($n, $file, $state, $started, $completed) = @$r;
+        if (valid_date($completed) && (!$latest_done || $completed gt $latest_done
+                || ($completed eq $latest_done && $n > $latest_phase))) {
+            $latest_done = $completed;
+            $latest_phase = $n;
+        }
+        next unless $file =~ m{^phases/phase-\d{2,}-[^/]+\.md$} && $disk{$file} && $state eq 'Done';
+        my ($plines, $perr) = read_lines("$target/docs/$file");
+        if (!defined $plines) {
+            err("cannot read phase docs/$file: $perr");
+            next;
+        }
+        my ($pnum) = $file =~ m{^phases/phase-(\d+)-};
+        my $before = $errors;
+        my $fields = table_in($plines, 'Field', 'Value');
+        my %pf;
+        for my $fr (@{ $fields->{rows} || [] }) {
+            my ($k, $v) = map { trim($_ // '') } @$fr;
+            next if $k eq '';
+            err("phase docs/$file has duplicate field: $k") if exists $pf{lc $k};
+            $pf{lc $k} = $v;
+        }
+        err("phase docs/$file Status must be Done at closeout (found '" . ($pf{'status'} // '') . "')")
+            unless ($pf{'status'} // '') eq 'Done';
+        err("phase docs/$file is missing a Goal") if is_blankish($pf{'goal'});
+
+        my $deps = $pf{'depends on'} // '';
+        if ($deps !~ /^(?:—|-|none|n\/a|no dependency)$/i) {
+            for my $part (split /,/, $deps) {
+                if ($part =~ /^\s*(?:phase[-\s]?)?(\d+)\s*$/i && $1 > 0 && $1 < $pnum) {
+                    my @dep = grep { $_->[0] == $1 && $_->[2] eq 'Done' } @rows;
+                    err("phase docs/$file depends on Phase $1 which is not Done") unless @dep;
+                }
+                else {
+                    err("phase docs/$file has invalid dependency '$part'");
+                }
+            }
+        }
+
+        my %sections;
+        for my $spec (
+            [ Scope => qr/^Scope\b/ ],
+            [ Tasks => qr/^Tasks\b/ ],
+            [ 'Acceptance criteria' => qr/^Acceptance criteria\b/ ],
+            [ 'Security checks' => qr/^Security checks\b/ ],
+            [ 'Verification evidence' => qr/^Verification evidence\b/ ],
+        ) {
+            my ($name, $re) = @$spec;
+            my $body = section_body($plines, $re);
+            if (!defined $body) {
+                err("phase docs/$file is missing section '## $name'");
+            }
+            else {
+                $sections{$name} = $body;
+            }
+        }
+        if (defined $sections{Scope}) {
+            my $scope_txt = join(' ', @{ $sections{Scope} });
+            err("phase docs/$file Scope section is empty or unresolved")
+                if $scope_txt !~ /\S/ || is_placeholder($scope_txt);
+        }
+        if (defined $sections{Tasks}) {
+            my $count = 0;
+            for my $line (@{ $sections{Tasks} }) {
+                if ($line =~ /^- \[ \]\s+CT-(\d{2,})\b/) {
+                    err("phase docs/$file has an open convergence task CT-$1: $line");
+                }
+                elsif ($line =~ /^- \[ \]\s+T-(\d{2,})\b/) {
+                    err("phase docs/$file has an unchecked task T-$1: $line");
+                }
+                elsif ($line =~ /^- \[[xX]\]\s+(?:T|CT)-\d{2,}\b/) {
+                    $count++;
+                }
+                elsif ($line =~ /^- \[[ xX]\]\s+/) {
+                    err("phase docs/$file has a malformed task line: $line");
+                }
+            }
+            err("phase docs/$file Tasks has no tasks") unless $count;
+        }
+        for my $kind ([ 'Acceptance criteria', 'AC' ], [ 'Security checks', 'SC' ]) {
+            my ($name, $prefix) = @$kind;
+            next unless defined $sections{$name};
+            my $count = 0;
+            for my $line (@{ $sections{$name} }) {
+                if ($line =~ /^- \[ \]\s+([A-Z]{2}-\d{2,})\b/) {
+                    err("phase docs/$file has an unchecked $name item $1");
+                }
+                elsif ($line =~ /^- \[[xX]\]\s+([A-Z]{2}-\d{2,})\b/) {
+                    if ($1 !~ /^\Q$prefix\E-/) {
+                        err("phase docs/$file $name item $1 must use the $prefix-xx ID prefix");
+                    }
+                    else {
+                        $count++;
+                    }
+                }
+                elsif ($line =~ /^- \[[ xX]\]/) {
+                    err("phase docs/$file $name has a malformed item line: $line");
+                }
+            }
+            err("phase docs/$file $name has no checked $prefix-xx items") unless $count;
+        }
+        if (defined $sections{'Verification evidence'}) {
+            my $et = table_in($sections{'Verification evidence'}, 'Check', 'Command / evidence', 'Result');
+            if (!$et) {
+                err("phase docs/$file Verification evidence has no evidence table");
+            }
+            else {
+                my $ev_rows = 0;
+                for my $er (@{ $et->{rows} }) {
+                    my ($check, $command, $result) = map { trim($_ // '') } @$er;
+                    $ev_rows++;
+                    if (is_blankish($check) || is_blankish($command) || is_blankish($result)
+                            || $result =~ /^(?:Planned|Not started|In progress|Not run)\b/i) {
+                        err("phase docs/$file has incomplete verification evidence for '$check' (result '$result')");
+                    }
+                }
+                err("phase docs/$file Verification evidence table has no rows") unless $ev_rows;
+            }
+        }
+        $ready{$n} = 1 if $errors == $before;
+    }
+    for my $r (@rows) {
+        ok("Phase $r->[0] is Done with complete tasks and evidence")
+            if $ready{$r->[0]} && $r->[2] eq 'Done';
+    }
+
+    if ($latest_done) {
+        my ($memlines) = read_lines('docs/agents/14-project-memory.md');
+        my $history = $memlines ? section_body($memlines, qr/^9\.\s+Session handoff log\b/) : undef;
+        my @dates;
+        for my $line (@{ $history || [] }) {
+            push @dates, $1 if $line =~ /^\|\s*SH-\d+\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|/;
+        }
+        if (@dates) {
+            my ($latest) = sort { $b cmp $a } @dates;
+            if ($latest lt $latest_done) {
+                err("latest session handoff ($latest) predates the last completed phase (Phase $latest_phase, $latest_done); append an SH-xx handoff");
+            }
+            else {
+                ok("latest session handoff ($latest) covers the last completed phase (Phase $latest_phase, $latest_done)");
+            }
+        }
+        else {
+            err('no dated session handoff row found for closeout');
+        }
+    }
+
+    my $gt = table_in(section_body($ilines, qr/^5\.\s+Security gates\b/),
+        'Gate', 'Required before', 'Status', 'Evidence', 'Date');
+    for my $r (@{ $gt->{rows} || [] }) {
+        my ($gate, $req, $state) = map { trim($_ // '') } @$r;
+        next unless $gate =~ /^Gate\s+([23])\b/;
+        ok("Gate $1 status is '$state' (deploy gates stay separate from closeout)");
+    }
+}
+
+# ---------------------------------------------------------------------------
+hdr($closeout ? 'Phase closeout' : 'Active phase plan');
+
+if ($closeout) {
+    check_closeout();
+}
+elsif ($phase_rel eq '') {
     err('no unique active phase, pass --phase phase-NN-slug.md');
 }
 else {
@@ -1020,6 +1249,10 @@ print "Summary: $errors error(s), $warnings warning(s)\n";
 if ($errors) {
     print "Result: NOT READY\n";
     exit 1;
+}
+if ($closeout) {
+    print "Result: CLOSEOUT READY (all phases Done; Gate 2 and Gate 3 remain separate deploy gates)\n";
+    exit 0;
 }
 print $prepare ? "Result: PREPARED (obtain G1-14 confirmation, record Gate 1, then rerun without --prepare)\n"
                : "Result: READY\n";

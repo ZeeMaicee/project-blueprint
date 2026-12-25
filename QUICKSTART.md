@@ -130,6 +130,7 @@ PROJECT_DIR="$HOME/projects/my-app"
 | List assumptions and open questions | `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage 1` |
 | Prepare execution readiness | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md --prepare` |
 | Check final readiness before coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md` |
+| Closeout check after every phase is Done | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
 
 ## Troubleshooting
 
@@ -140,6 +141,8 @@ PROJECT_DIR="$HOME/projects/my-app"
 | The scaffold left my existing `README.md`, `AGENTS.md`, or docs untouched | Existing files are preserved on purpose. Use `FORCE=1` only with explicit approval when you truly want to overwrite them |
 | A fresh scaffold fails `validate-docs.sh` on placeholders | Expected: templates contain `[Fill: ...]` markers until the AI fills them |
 | `preflight.sh` returns `NOT READY` | Read the first `ERROR:` line, fix that record, rerun the command. It never replaces user confirmation |
+| `preflight.sh` says the active phase status is `Done` after the last phase | Run the closeout check: `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
+| `validate-docs.sh` warns `not a git repository` | Initialize Git in the project (`git init`) so tracked-secret checks and CI work |
 | `doctor.sh` reports a missing file or tool | Re-clone the skill and install the missing requirement (`bash`, `perl`, or `git`) |
 | I chose the wrong output language | Tell the AI explicitly; it updates `Output language` in `docs/00-index.md` and continues in the new language |
 | I want fewer documents | Pick Lean mode in Round 0 or pass `--mode lean`. Upgrading later is a `CR-xx` change request |

@@ -3,7 +3,7 @@
 use strict;
 use warnings;
 use File::Temp qw(tempdir);
-use BlueprintScan qw(blueprint_scan read_text parse_markdown_text);
+use BlueprintScan qw(blueprint_scan read_text parse_markdown_text markdown_lines);
 
 my $validate = shift eq 'validate';
 my ($target, $stage, $quiet, @includes, @excludes);
@@ -164,7 +164,99 @@ for my $pair ([ main => \@main ], [ extra => \@extra ]) {
     }
 }
 
+# Status values in docs/00-index.md must be exact canonical tokens because
+# preflight.sh compares them literally. Catch typos here, before sign-off,
+# instead of leaving them for the blocking preflight run.
+sub index_section_lines {
+    my ($lines, $heading_re) = @_;
+    my ($inside, $level, @body);
+    for my $line (@$lines) {
+        if (defined $inside) {
+            last if $line =~ /^(#{1,6})\s+\S/ && length($1) <= $level;
+            push @body, $line;
+        }
+        elsif ($line =~ /^(#{1,6})\s+(.*?)\s*$/) {
+            my ($depth, $title) = (length($1), $2);
+            ($inside, $level) = (1, $depth) if $title =~ $heading_re;
+        }
+    }
+    return @body;
+}
+
+sub index_row_cells {
+    my ($line) = @_;
+    my $s = $line;
+    $s =~ s/^\s*\|//;
+    $s =~ s/\|\s*$//;
+    my @cells = split /\|/, $s, -1;
+    for (@cells) { s/^\s+|\s+$//g; }
+    return @cells;
+}
+
+sub index_table_rows {
+    my ($lines, @wanted_header) = @_;
+    my $n = scalar @$lines;
+    for (my $i = 0; $i < $n; $i++) {
+        next unless $lines->[$i] =~ /^\s*\|/;
+        my @header = index_row_cells($lines->[$i]);
+        next unless @header == @wanted_header;
+        my $match = 1;
+        for my $j (0 .. $#wanted_header) {
+            my $got = lc $header[$j];
+            $got =~ s/`//g;
+            if ($got ne lc $wanted_header[$j]) { $match = 0; last }
+        }
+        next unless $match;
+        next unless $i + 1 < $n && $lines->[$i + 1] =~ /^\s*\|[\s:\-|]+\|\s*$/;
+        my @rows;
+        my $j = $i + 2;
+        while ($j < $n && $lines->[$j] =~ /^\s*\|/) {
+            if ($lines->[$j] !~ /^\s*\|[\s:\-|]+\|\s*$/) {
+                push @rows, [ index_row_cells($lines->[$j]) ];
+            }
+            $j++;
+        }
+        return @rows;
+    }
+    return ();
+}
+
+sub check_index_statuses {
+    my $text = eval { read_text($target, 'docs/00-index.md') };
+    return if $@;
+    my @lines = markdown_lines($text);
+    my %statuses = (
+        '2.6' => [ qr/^2\.6\s+Verification coverage map\b/,
+            ['File', 'Who verifies', 'Required before / when', 'Status'], 3,
+            [ 'Pending', 'Verified', 'Agent-checked', 'Changes requested', 'Not yet due',
+              'N/A — lean mode', 'N/A — custom subset', 'N/A — no UI', 'N/A — no API', 'N/A — no web UI' ] ],
+        '4' => [ qr/^4\.\s+Phase tracker\b/,
+            ['Phase', 'File', 'Status', 'Started', 'Completed', 'Evidence'], 2,
+            [ 'Not started', 'In progress', 'Blocked', 'Done' ] ],
+        '5' => [ qr/^5\.\s+Security gates\b/,
+            ['Gate', 'Required before', 'Status', 'Evidence', 'Date'], 2,
+            [ 'Not started', 'In progress', 'Passed', 'Failed' ] ],
+    );
+    for my $section ('2.6', '4', '5') {
+        my ($heading_re, $header, $status_idx, $allowed) = @{ $statuses{$section} };
+        my %ok = map { $_ => 1 } @$allowed;
+        my @rows = index_table_rows([ index_section_lines(\@lines, $heading_re) ], @$header);
+        for my $row (@rows) {
+            next if $status_idx >= @$row;
+            my $status = $row->[$status_idx];
+            next if $ok{$status};
+            my $label = $row->[0];
+            my $what = $section eq '2.6' ? 'coverage row' : $section eq '4' ? 'phase tracker row' : 'security gate row';
+            if ($section eq '2.6' && $label =~ /`([^`]+)`/) { $label = $1 }
+            $label =~ s/`//g;
+            push @errors, "00-index.md §$section $what '$label' has invalid status '$status' (expected one of: "
+                . join(', ', @$allowed) . ")";
+        }
+    }
+}
+
 if ($validate) {
+    check_index_statuses();
     ok("project mode: $res->{mode}");
     ok("output language: $res->{output_language}") if $res->{language_state} eq 'ok';
     ok("stage scan: cumulative through Stage $stage") if defined $stage;

@@ -120,6 +120,61 @@ for my $dir ($full, $lean, $custom) {
     check("F-01/09 $mode final readiness",0,qr/^Result: READY$/m,'bash',$p,$dir,'--phase',$phase,'--quiet');
 }
 
+# Closeout: all phases Done, every task and item checked, evidence filled,
+# handoff current, and local web-launch coverage recorded.
+my $close = "$tmp/closeout-app";
+run_ok('cp','-R',$full,$close);
+check('F-23 closeout rejects unfinished phase',1,qr/Phase 1 .*closeout requires every phase Done/,'bash',$p,$close,'--closeout','--quiet');
+edit("$close/$phase", sub {
+    s/\| Status \| In progress \|/| Status | Done |/;
+    s/^- \[ \]/- [x]/gm;
+    s/\| Planned \|/| Passed — npm test |/g;
+});
+edit("$close/$idx", sub {
+    s/setup\.md \| In progress \| \| \| \|/setup.md | Done | 2026-12-17 | 2026-12-17 | npm test 4\/4 |/;
+    s/^(\| `docs\/checklists\/web-launch\.md` .*)Not yet due/$1Agent-checked/m;
+});
+check('F-23 closeout ready',0,qr/^Result: CLOSEOUT READY/m,'bash',$p,$close,'--closeout','--quiet');
+check('F-23 closeout usage phase',2,qr/do not pass --phase/,'bash',$p,$close,'--closeout','--phase',$phase);
+check('F-23 closeout usage prepare',2,qr/cannot be combined/,'bash',$p,$close,'--closeout','--prepare');
+my $close_index = read_file("$close/$idx");
+my $close_phase = read_file("$close/$phase");
+my $close_mem = read_file("$close/$mem");
+
+edit("$close/$mem", sub { s/^(\| SH-\d+ \| )\d{4}-\d{2}-\d{2}/$1 2020-01-01/m });
+check('F-23 closeout stale handoff',1,qr/predates the last completed phase/,'bash',$p,$close,'--closeout','--quiet');
+write_file("$close/$mem",$close_mem);
+
+edit("$close/$phase", sub { s/^- \[x\] T-001/- [ ] T-001/m });
+check('F-23 closeout unchecked task',1,qr/unchecked task T-001/,'bash',$p,$close,'--closeout','--quiet');
+write_file("$close/$phase",$close_phase);
+
+edit("$close/$phase", sub { s/^- \[x\] AC-01/- [ ] AC-01/m });
+check('F-23 closeout unchecked criterion',1,qr/unchecked Acceptance criteria item AC-01/,'bash',$p,$close,'--closeout','--quiet');
+write_file("$close/$phase",$close_phase);
+
+edit("$close/$phase", sub { s/(## Tasks\n\n)/$1- [ ] CT-01 [FR-01] [`README.md`] Close a remaining gap\n/ });
+check('F-23 closeout open convergence task',1,qr/open convergence task CT-01/,'bash',$p,$close,'--closeout','--quiet');
+write_file("$close/$phase",$close_phase);
+
+edit("$close/$phase", sub { s/\| Passed — npm test \|/| Planned |/ });
+check('F-23 closeout planned evidence',1,qr/incomplete verification evidence/,'bash',$p,$close,'--closeout','--quiet');
+write_file("$close/$phase",$close_phase);
+
+edit("$close/$idx", sub { s/^(\| `docs\/checklists\/web-launch\.md` .*)Agent-checked/$1Not yet due/m });
+check('F-23 closeout web launch not due',1,qr/web launch checklist is still 'Not yet due' at closeout/,'bash',$p,$close,'--closeout','--quiet');
+write_file("$close/$idx",$close_index);
+
+edit("$close/$idx", sub { s/setup\.md \| Done/setup.md | In progress/ });
+check('F-23 closeout tracker not done',1,qr/Phase 1 in 00-index\.md §4 is 'In progress'/,'bash',$p,$close,'--closeout','--quiet');
+write_file("$close/$idx",$close_index);
+
+my $close_extra = "$close/docs/phases/phase-02-extra.md";
+write_file($close_extra, $close_phase);
+check('F-23 closeout untracked phase file',1,qr/phase file docs\/phases\/phase-02-extra\.md is not listed/,'bash',$p,$close,'--closeout','--quiet');
+unlink $close_extra or die $!;
+check('F-23 closeout restored',0,qr/^Result: CLOSEOUT READY/m,'bash',$p,$close,'--closeout','--quiet');
+
 # One changed record per failure ensures that each check blocks on its own.
 sub reject_change {
     my ($title,$rel,$from,$to,$why) = @_;

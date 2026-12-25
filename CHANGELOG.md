@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-25
+
+### Added
+
+- **Closeout preflight** — `scripts/preflight.sh <project-dir> --closeout` verifies the finished project after the last phase: every `docs/00-index.md` §4 row and phase file is `Done` with valid Started/Completed dates and evidence, phase numbers are contiguous, every task/acceptance item/security check is checked, no open convergence task remains, verification evidence is complete, the latest session handoff covers the last completed phase, and local web-launch coverage is recorded (not `Not yet due`) or marked `N/A — no web UI`. It returns `CLOSEOUT READY` and never passes Gate 2 or Gate 3.
+- **Git guidance** — `scripts/scaffold.sh` prints a `git init` step for new projects, and README, quick start, glossary, and `site/llms.txt` explain that projects should be a Git repository before the first edit so tracked-secret checks and CI work.
+
+### Changed
+
+- `validate-docs.sh` (shared `scripts/lib/scan_docs.pl`) now validates exact canonical status tokens in `docs/00-index.md` §2.6 coverage rows, §4 phase tracker rows, and §5 security gate rows, rejecting decorated or translated values such as `Agent-checked — local evidence` or `Selesai` at sign-off instead of only at the blocking preflight run.
+- `scripts/preflight.sh` (`scripts/lib/preflight_checks.pl`) accepts `--closeout` (mutually exclusive with `--prepare` and `--phase`); `--help`, README, quick start, glossary, `SKILL.md`, and `site/llms.txt` document it.
+
+### Fixed
+
+- Regression coverage grows from 239 to 252 assertions: negative tests for non-canonical §2.6/§4/§5 status tokens and closeout checks for unfinished phases, stale handoff, unchecked tasks/criteria, open convergence tasks, planned evidence, web launch not yet due, tracker mismatch, and untracked phase files.
+
 ## [1.11.0] - 2026-12-24
 
 ### Added

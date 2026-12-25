@@ -135,8 +135,8 @@ Pemeriksaan ini berjalan sebelum tiap sign-off tahap, sebelum kode ditulis, dan 
 - **Review digest** — `scripts/review-digest.sh <project-dir> [--stage <1-4>]` mencetak semua `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, dan placeholder tersisa pada tahap berjalan supaya tidak ada yang ditebak diam-diam sebelum sign-off. Pakai `--include` untuk file atau direktori tambahan, `--exclude` untuk pola glob, dan `.blueprintignore` untuk pengecualian permanen.
 - **Cakupan scan** — scan deterministik hanya mencakup Markdown milik blueprint: `docs/` (tanpa `docs/design/*` dan direktori vendor/build) plus `README.md` dan `AGENTS.md` root selama membawa `<!-- project-blueprint:scaffold -->`. Markdown milik repo seperti `CHANGELOG.md`, `vendor/`, dan file root lama tidak dipindai; tambahkan `.blueprintignore` atau `--exclude` untuk file lama di `docs/`, atau `--include` untuk memindai file ekstra secara sengaja.
 - **Clarify** — berjalan pada dokumen tiap tahap dalam 10 kategori ambiguitas dan menanyakan maksimal 5 pertanyaan berdampak tinggi dengan opsi pilihan (dalam batch maksimal 3 pertanyaan), lalu menulis jawabannya kembali ke dokumen.
-- **Consistency check** — `scripts/validate-docs.sh <project-dir> [--stage <1-4>]` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, kontrak scope, aset verifikasi (§2.4 Decisions to confirm, §2.6 coverage map), catatan kesiapan eksekusi, checklist, handoff memory, link Markdown relatif, dan kebersihan `.env`. `--stage` membatasi scan Markdown ke dokumen blueprint kumulatif sampai tahap sign-off tersebut. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
-- **Preflight** — `scripts/preflight.sh` memeriksa kesiapan eksekusi secara deterministik sebelum baris kode pertama: validator bersih, kontrak scope ada, checklist lengkap dan ditandatangani, fase aktif punya task/AC/SC yang bisa dilacak, handoff memory ada. Script ini tidak pernah menggantikan konfirmasi user.
+- **Consistency check** — `scripts/validate-docs.sh <project-dir> [--stage <1-4>]` memeriksa secara deterministik file wajib, placeholder tersisa, code fence, jangkar Mermaid/hard-rule wajib, kontrak scope, aset verifikasi (§2.4 Decisions to confirm, §2.6 coverage map), token status yang persis kanonik di `docs/00-index.md` §2.6, §4, dan §5, catatan kesiapan eksekusi, checklist, handoff memory, link Markdown relatif, dan kebersihan `.env`. `--stage` membatasi scan Markdown ke dokumen blueprint kumulatif sampai tahap sign-off tersebut. Pass manual read-only memeriksa duplikasi, ambiguitas, underspecification, keselarasan hard rule, coverage gap, dan inkonsistensi, dengan laporan severity (CRITICAL → LOW).
+- **Preflight** — `scripts/preflight.sh` memeriksa kesiapan eksekusi secara deterministik sebelum baris kode pertama: validator bersih, kontrak scope ada, checklist lengkap dan ditandatangani, fase aktif punya task/AC/SC yang bisa dilacak, handoff memory ada. Setelah fase terakhir Done, `--closeout` memeriksa semua baris dan file fase berstatus Done lengkap dengan tanggal dan bukti, semua task/AC/SC tercentang, handoff terbaru mencakup fase terakhir, dan bukti web-launch lokal tercatat; Gate 2 dan Gate 3 tetap menjadi gate deploy terpisah. Script ini tidak pernah menggantikan konfirmasi user.
 - **Converge** — sebelum fase dinyatakan Done (dan sekali lagi sebelum Gate 2), membandingkan kode, test, dan dokumen dengan intent fase lalu menambahkan gap sebagai task `CT-xx`. Task lama tidak pernah ditulis ulang.
 - **Project memory** — `references/memory-protocol.md` mengatur cara agent membaca memory di awal sesi, menulis keputusan/pelajaran/handoff, menjaga entri terhubung bukti, memadatkan/mengarsipkan entri lama, dan mengaudit memory sebelum Gate 2 (`VR-12`).
 
@@ -163,7 +163,12 @@ PHASE=phase-01-setup.md
 bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare
 # Setelah PREPARED, catat konfirmasi G1-14, §2.5, §2.6 dan Gate 1 beserta bukti G1-12.
 bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"
+
+# Cek closeout setelah semua fase Done (Gate 2 dan Gate 3 tetap terpisah)
+bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout
 ```
+
+Proyek baru sebaiknya berupa repositori Git sebelum diedit (`git init && git add -A && git commit -m "chore: scaffold"`). Tanpa Git, `validate-docs.sh` memberi peringatan bahwa file `.env`-style yang di-track tidak bisa diperiksa.
 
 Lihat [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md), dan [`references/checklists/web-launch.md`](references/checklists/web-launch.md).
 
@@ -352,6 +357,7 @@ PHASE=phase-01-setup.md
 | Daftar asumsi dan pertanyaan terbuka | `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` |
 | Siapkan kesiapan eksekusi | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare` |
 | Cek kesiapan akhir sebelum coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` |
+| Cek closeout setelah semua fase Done | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
 
 ## Glosarium
 
@@ -376,6 +382,8 @@ PHASE=phase-01-setup.md
 | `README.md`, `AGENTS.md`, atau dokumen yang sudah ada tidak diubah scaffold | File yang ada sengaja dipertahankan. Pakai `FORCE=1` hanya dengan persetujuan eksplisit kalau memang ingin menimpanya |
 | Scaffold baru gagal di `validate-docs.sh` karena placeholder | Wajar: template berisi marker `[Fill: ...]` sampai AI mengisinya |
 | `preflight.sh` mengembalikan `NOT READY` | Baca baris `ERROR:` pertama, perbaiki catatan itu, lalu jalankan ulang. Script ini tidak pernah menggantikan konfirmasi user |
+| `preflight.sh` bilang status fase aktif `Done` setelah fase terakhir | Jalankan cek closeout: `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
+| `validate-docs.sh` memberi peringatan `not a git repository` | Inisialisasi Git di proyek (`git init`) agar cek tracked-secret dan CI berjalan |
 | `doctor.sh` melaporkan file atau tool yang hilang | Clone ulang skill dan pasang requirement yang kurang (`bash`, `perl`, atau `git`) |
 | Salah pilih bahasa output | Bilang eksplisit ke AI; AI memperbarui `Output language` di `docs/00-index.md` dan melanjutkan dengan bahasa baru |
 | Ingin lebih sedikit dokumen | Pilih Lean mode di Round 0 atau pakai `--mode lean`. Upgrade nanti berupa change request `CR-xx` |

@@ -123,9 +123,9 @@ Use this reference when explaining Project Blueprint to a user. Terms, headings,
 |---|---|
 | `scripts/doctor.sh [project-dir]` | Checks the installation and, with a project path, the project's mode, language, and validation status |
 | `scripts/scaffold.sh <dir> "<Name>" [--mode full\|lean]` | Generates `docs/`, `AGENTS.md`, checklists, and config files; skips existing files unless `FORCE=1` |
-| `scripts/validate-docs.sh <project-dir> [--stage 1-4]` | Deterministic document checks: required files, placeholders, anchors, links, fences, secrets hygiene |
+| `scripts/validate-docs.sh <project-dir> [--stage 1-4]` | Deterministic document checks: required files, placeholders, anchors, links, fences, exact `00-index.md` status tokens, secrets hygiene |
 | `scripts/review-digest.sh <project-dir> [--stage 1-4]` | Lists `[ASSUMPTION]`, open `[NEEDS CLARIFICATION]`, unresolved placeholders, and malformed markers |
-| `scripts/preflight.sh <project-dir> [--phase <file>] [--prepare]` | Checks execution readiness; `--prepare` validates the agent-prepared state before `G1-14`, final run must return `READY` |
+| `scripts/preflight.sh <project-dir> [--phase <file>] [--prepare \| --closeout]` | Checks execution readiness; `--prepare` validates the agent-prepared state before `G1-14`, final run must return `READY`; `--closeout` verifies every phase is Done with complete tasks, evidence, and handoff before Phase 5 |
 | `default` / `default for the rest` | Accept recommended options for this round / remaining rounds, excluding Round 4 and Q0.2 |
 
 ## Phrases to use with users

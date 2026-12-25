@@ -359,6 +359,24 @@ bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" >"$TMP/validate-clean.txt" 2>&1
 grep -q "Result: PASS" "$TMP/validate-clean.txt" || fail "expected PASS result"
 pass "filled scaffold passes validate-docs"
 
+# ---------------------------------------------------------------------------
+echo "== Validate: index status tokens =="
+cp "$PROJECT/docs/00-index.md" "$TMP/index-status.bak"
+perl -0pi -e 's/(\| `docs\/checklists\/web-launch\.md` \|[^\n]*\| )Not yet due( \|)/${1}Agent-checked — local evidence${2}/' "$PROJECT/docs/00-index.md"
+expect_exit 1 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+grep -q "§2.6 coverage row 'docs/checklists/web-launch.md' has invalid status 'Agent-checked — local evidence'" "$TMP/out.txt" || fail "validator should reject a decorated §2.6 coverage status"
+cp "$TMP/index-status.bak" "$PROJECT/docs/00-index.md"
+perl -0pi -e 's/(\| 01 \| phases\/phase-01-[^|]*\| )Not started/$1Selesai/' "$PROJECT/docs/00-index.md"
+expect_exit 1 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+grep -q "§4 phase tracker row '01' has invalid status 'Selesai'" "$TMP/out.txt" || fail "validator should reject an invalid §4 phase status"
+cp "$TMP/index-status.bak" "$PROJECT/docs/00-index.md"
+perl -0pi -e 's/(\| Gate 1 — Design \| Coding starts \| )Not started/$1In review/' "$PROJECT/docs/00-index.md"
+expect_exit 1 bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet
+grep -q "§5 security gate row 'Gate 1 — Design' has invalid status 'In review'" "$TMP/out.txt" || fail "validator should reject an invalid §5 gate status"
+cp "$TMP/index-status.bak" "$PROJECT/docs/00-index.md"
+bash "$ROOT/scripts/validate-docs.sh" "$PROJECT" --quiet >/dev/null || fail "validator should pass again with canonical index statuses"
+pass "validate-docs rejects non-canonical status tokens in §2.6, §4, and §5"
+
 assert_contains "$PROJECT/docs/00-index.md" "| Project mode | Full blueprint |"
 
 # ---------------------------------------------------------------------------

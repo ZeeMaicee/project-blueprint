@@ -176,6 +176,7 @@ When the agent pack, `docs/checklists/requirements.md`, and phase plan are ready
 - If `ui-ux-pro-max` is enabled, load it for UI phases. When a design already exists, use it only for UX, accessibility, and stack guidance and keep the existing design as source of truth. If `security-audit` is enabled, use its diff review mode for changes when practical.
 - Before marking a phase Done, run the converge check in `references/converge.md`: assess code, tests, and docs against the phase's intent, append remaining gaps to the phase file as `CT-xx` tasks (append-only), and re-check until the verdict is `Converged`.
 - After each phase: run tests, update `docs/checklists/web-launch.md` evidence for touched web pages (or `N/A — no web UI`), record evidence, update `docs/00-index.md` and `docs/agents/14-project-memory.md` (decisions, lessons, session handoff), summarize the result, and ask to proceed.
+- After the last phase is Done and the handoff is current, run `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` and resolve every error before Phase 5. Only `CLOSEOUT READY` proves every phase row and file is Done with dates, evidence, checked tasks/AC/SC, and recorded local web-launch evidence (or `N/A — no web UI`). `--closeout` does not pass Gate 2 or Gate 3; record those separately.
 
 ### Phase 5 — Pre-deploy gate
 
@@ -268,9 +269,9 @@ Full blueprint layout is shown. Lean mode omits `05-hld.md`, `06-lld.md`, `10-td
 | `references/document-templates/` | 15 ready-to-fill document templates |
 | `scripts/scaffold.sh` | Generate the project documentation scaffold |
 | `scripts/doctor.sh` | Check the installation (`bash scripts/doctor.sh`) and, with a project path, mode, output language, and validator status |
-| `scripts/validate-docs.sh` | Deterministic checks (default scan: `docs/` + scaffold-marked root `README.md`/`AGENTS.md`; `--stage 1-4`, `--include`, `--exclude`, `.blueprintignore`): placeholders, fences, links, diagrams, secrets hygiene |
+| `scripts/validate-docs.sh` | Deterministic checks (default scan: `docs/` + scaffold-marked root `README.md`/`AGENTS.md`; `--stage 1-4`, `--include`, `--exclude`, `.blueprintignore`): placeholders, fences, links, diagrams, exact `00-index.md` status tokens, secrets hygiene |
 | `scripts/review-digest.sh` | Lists every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder for a stage (`--stage 1-4`, `--include`, `--exclude`) for Decisions to confirm (§2.4) |
-| `scripts/preflight.sh` | Deterministic execution-readiness check before Phase 4 |
+| `scripts/preflight.sh` | Deterministic execution-readiness check before Phase 4 (`--prepare`, then final `READY`) and phase closeout after the last phase (`--closeout`) |
 | `commands/project-blueprint.md` | Slash-command template for `/project-blueprint <request>` (OpenCode: `~/.config/opencode/commands/` or `.opencode/commands/`; Claude Code: `~/.claude/commands/` or `.claude/commands/`) |
 
 ## Portability

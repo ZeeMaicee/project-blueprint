@@ -130,6 +130,7 @@ PROJECT_DIR="$HOME/projects/my-app"
 | Daftar asumsi dan pertanyaan terbuka | `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage 1` |
 | Siapkan kesiapan eksekusi | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md --prepare` |
 | Cek kesiapan akhir sebelum coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase phase-01-setup.md` |
+| Cek closeout setelah semua fase Done | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
 
 ## Troubleshooting
 
@@ -140,6 +141,8 @@ PROJECT_DIR="$HOME/projects/my-app"
 | Scaffold membiarkan `README.md`, `AGENTS.md`, atau dokumen yang sudah ada | File yang ada sengaja dipertahankan. Pakai `FORCE=1` hanya dengan persetujuan eksplisit kalau memang ingin menimpanya |
 | Scaffold baru gagal di `validate-docs.sh` karena placeholder | Wajar: template berisi marker `[Fill: ...]` sampai AI mengisinya |
 | `preflight.sh` mengembalikan `NOT READY` | Baca baris `ERROR:` pertama, perbaiki catatan itu, jalankan ulang. Script ini tidak pernah menggantikan konfirmasi user |
+| `preflight.sh` bilang status fase aktif `Done` setelah fase terakhir | Jalankan cek closeout: `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
+| `validate-docs.sh` memberi peringatan `not a git repository` | Inisialisasi Git di proyek (`git init`) agar cek tracked-secret dan CI berjalan |
 | `doctor.sh` melaporkan file atau tool yang hilang | Clone ulang skill dan pasang requirement yang kurang (`bash`, `perl`, atau `git`) |
 | Salah pilih bahasa output | Bilang eksplisit ke AI; AI memperbarui `Output language` di `docs/00-index.md` dan melanjutkan dengan bahasa baru |
 | Ingin lebih sedikit dokumen | Pilih Lean mode di Round 0 atau pakai `--mode lean`. Upgrade nanti berupa change request `CR-xx` |

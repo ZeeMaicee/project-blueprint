@@ -302,6 +302,10 @@ printf '\nScaffold ready: %s (%s, %s)\n' "$PROJECT_NAME" "$MODE" "$DOC_DATE"
 printf 'SKILL_DIR=%q\nPROJECT_DIR=%q\n' "$SKILL_DIR" "$TARGET"
 cat <<'EOF'
 
+0. New project: if this directory is not a Git repository yet, initialize it
+   before editing so tracked-secret checks and CI work from the start:
+   git init && git add -A && git commit -m "chore: scaffold"
+   Existing repository: skip this step.
 1. Record discovery, existing assets, scope and explicit integration choices in
    docs/00-index.md §1. Start §2.4, §2.6, §6 and project memory now. Fill only
    Stage 1 (index, BRD, PRD). Lean skips 05, 06 and 10 and keeps the runbook.

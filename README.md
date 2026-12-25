@@ -135,8 +135,8 @@ These checks run before each stage sign-off, before code is written, and before 
 - **Review digest** — `scripts/review-digest.sh <project-dir> [--stage <1-4>]` prints every `[ASSUMPTION]`, `[NEEDS CLARIFICATION]`, and unresolved placeholder in the current stage so nothing is silently guessed before sign-off. Use `--include` for an extra file or directory, `--exclude` for glob patterns, and `.blueprintignore` for permanent excludes.
 - **Scan scope** — deterministic scans cover blueprint-managed Markdown only: `docs/` (excluding `docs/design/*` and vendor/build directories) plus root `README.md` and `AGENTS.md` while they carry `<!-- project-blueprint:scaffold -->`. Repo-owned Markdown such as `CHANGELOG.md`, `vendor/`, and legacy root files is not scanned; add `.blueprintignore` or `--exclude` for legacy files under `docs/`, or `--include` to scan an extra file deliberately.
 - **Clarify** — runs on each stage's documents across 10 ambiguity categories and asks at most 5 high-impact questions with selectable options (in batches of at most 3), then writes the answers back.
-- **Consistency check** — `scripts/validate-docs.sh <project-dir> [--stage <1-4>]` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, scope contract, verification assets (§2.4 Decisions to confirm, §2.6 coverage map), execution-readiness record, checklists, memory handoff, relative Markdown links, and `.env` hygiene. `--stage` limits Markdown scanning to the cumulative blueprint documents through that sign-off stage. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
-- **Preflight** — `scripts/preflight.sh` deterministically checks execution readiness before the first line of code: validator clean, scope contract present, checklist complete and signed off, active phase has traceable tasks/AC/SC, memory handoff present. It never replaces the user's confirmation.
+- **Consistency check** — `scripts/validate-docs.sh <project-dir> [--stage <1-4>]` deterministically checks required files, unresolved placeholders, code fences, required Mermaid/hard-rule anchors, scope contract, verification assets (§2.4 Decisions to confirm, §2.6 coverage map), exact status tokens in `docs/00-index.md` §2.6, §4 and §5, execution-readiness record, checklists, memory handoff, relative Markdown links, and `.env` hygiene. `--stage` limits Markdown scanning to the cumulative blueprint documents through that sign-off stage. The manual read-only pass checks duplication, ambiguity, underspecification, hard-rule alignment, coverage gaps, and inconsistency, with a severity report (CRITICAL → LOW).
+- **Preflight** — `scripts/preflight.sh` deterministically checks execution readiness before the first line of code: validator clean, scope contract present, checklist complete and signed off, active phase has traceable tasks/AC/SC, memory handoff present. After the last phase is Done, `--closeout` checks that every phase row and file is Done with dates and evidence, every task/AC/SC is checked, the latest handoff covers the last phase, and local web-launch evidence exists; Gate 2 and Gate 3 stay separate deploy gates. It never replaces the user's confirmation.
 - **Converge** — before a phase is marked Done (and once more before Gate 2), compares code, tests, and docs with the phase intent and appends remaining gaps as `CT-xx` tasks. Existing tasks are never rewritten.
 - **Project memory** — `references/memory-protocol.md` defines how agents read memory at session start, write decisions/lessons/handoffs, keep entries evidence-linked, compact/archive old entries, and audit memory before Gate 2 (`VR-12`).
 
@@ -163,7 +163,12 @@ PHASE=phase-01-setup.md
 bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare
 # After PREPARED, record G1-14 confirmation, §2.5, §2.6 and Gate 1 with G1-12 evidence.
 bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"
+
+# Closeout check once every phase is Done (Gate 2 and Gate 3 stay separate)
+bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout
 ```
+
+New projects should be a Git repository before the first edit (`git init && git add -A && git commit -m "chore: scaffold"`). Without Git, `validate-docs.sh` warns that tracked `.env`-style files cannot be checked.
 
 See [`references/clarify.md`](references/clarify.md), [`references/consistency-check.md`](references/consistency-check.md), [`references/scope-guard.md`](references/scope-guard.md), [`references/memory-protocol.md`](references/memory-protocol.md), [`references/converge.md`](references/converge.md), [`references/checklists/requirements.md`](references/checklists/requirements.md), [`references/checklists/pre-execution.md`](references/checklists/pre-execution.md), and [`references/checklists/web-launch.md`](references/checklists/web-launch.md).
 
@@ -352,6 +357,7 @@ PHASE=phase-01-setup.md
 | List assumptions and open questions | `bash "$SKILL_DIR/scripts/review-digest.sh" "$PROJECT_DIR" --stage "$STAGE"` |
 | Prepare execution readiness | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE" --prepare` |
 | Final readiness check before coding | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --phase "$PHASE"` |
+| Closeout check after every phase is Done | `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
 
 ## Glossary
 
@@ -376,6 +382,8 @@ PHASE=phase-01-setup.md
 | Existing `README.md`, `AGENTS.md`, or docs were left untouched by the scaffold | Existing files are preserved on purpose. Use `FORCE=1` only with explicit approval when you truly want to overwrite them |
 | A fresh scaffold fails `validate-docs.sh` on placeholders | Expected: templates contain `[Fill: ...]` markers until the AI fills them |
 | `preflight.sh` returns `NOT READY` | Read the first `ERROR:` line, fix that record, and rerun. It never replaces user confirmation |
+| `preflight.sh` says the active phase status is `Done` after the last phase | Run the closeout check: `bash "$SKILL_DIR/scripts/preflight.sh" "$PROJECT_DIR" --closeout` |
+| `validate-docs.sh` warns `not a git repository` | Initialize Git in the project (`git init`) so tracked-secret checks and CI work |
 | `doctor.sh` reports a missing file or tool | Re-clone the skill and install the missing requirement (`bash`, `perl`, or `git`) |
 | I chose the wrong output language | Tell the AI explicitly; it updates `Output language` in `docs/00-index.md` and continues in the new language |
 | I want fewer documents | Pick Lean mode in Round 0 or pass `--mode lean`. Upgrading later is a `CR-xx` change request |
