@@ -873,6 +873,17 @@ h1 {
   max-width: 72ch;
 }
 
+/* Support band */
+.support-band {
+  padding: 48px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.support-band .section-head {
+  margin-bottom: 20px;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--line);

@@ -5,7 +5,7 @@
 
 [Website](https://zeemaicee.github.io/project-blueprint/id/) | [English](README.md) | Bahasa Indonesia
 
-**Tautan cepat:** [Mulai cepat](QUICKSTART.id.md) · [Glosarium](references/glossary.md) · [Install](#install) · [Pemakaian](#pemakaian) · [Troubleshooting](#troubleshooting)
+**Tautan cepat:** [Mulai cepat](QUICKSTART.id.md) · [Glosarium](references/glossary.md) · [Install](#install) · [Pemakaian](#pemakaian) · [Troubleshooting](#troubleshooting) · [Dukung](#dukung-proyek-ini)
 
 Agent Skill portabel yang mengubah ide proyek — atau desain, arsitektur, maupun codebase yang sudah ada — menjadi rencana lengkap, aman, dan bisa dieksekusi berurutan — **sebelum** kode ditulis.
 
@@ -535,6 +535,12 @@ Landing site di [`site/`](site/) di-deploy ke GitHub Pages lewat `.github/workfl
 - `bash`
 - `perl` (sudah tersedia di macOS dan sebagian besar distribusi Linux)
 - `git` untuk pengecekan tracked-secrets di `validate-docs.sh`
+
+## Dukung proyek ini
+
+Project Blueprint gratis dan berlisensi MIT, dan terus membaik seiring gue belajar. Kalau skill ini membantu kamu merencanakan sesuatu yang nyata — atau kamu cuma mau semangatin rilis berikutnya — kamu bisa dukung gue di Sociabuzz. Tiap dukungan jadi bahan bakar buat terus naik level dan bikin tools yang lebih baik.
+
+[Dukung di Sociabuzz ↗](https://sociabuzz.com/devankaptra/tribe)
 
 ## License
 

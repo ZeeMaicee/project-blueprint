@@ -5,7 +5,7 @@
 
 [Website](https://zeemaicee.github.io/project-blueprint/) | English | [Bahasa Indonesia](README.id.md)
 
-**Quick links:** [Quick start](QUICKSTART.md) · [Glossary](references/glossary.md) · [Install](#install) · [Usage](#usage) · [Troubleshooting](#troubleshooting)
+**Quick links:** [Quick start](QUICKSTART.md) · [Glossary](references/glossary.md) · [Install](#install) · [Usage](#usage) · [Troubleshooting](#troubleshooting) · [Support](#support)
 
 A portable Agent Skill that turns a project idea — or an existing design, architecture, or codebase — into a documented, secure, sequentially executable plan — **before** code is written.
 
@@ -535,6 +535,12 @@ The landing site in [`site/`](site/) deploys to GitHub Pages through `.github/wo
 - `bash`
 - `perl` (preinstalled on macOS and most Linux distributions)
 - `git` for the tracked-secrets check in `validate-docs.sh`
+
+## Support
+
+Project Blueprint is free and MIT-licensed, and it keeps getting better as I keep learning. If it helped you plan something real — or you just want to cheer on the next release — you can support me on Sociabuzz. Every bit goes back into leveling up and shipping better tools.
+
+[Support on Sociabuzz ↗](https://sociabuzz.com/devankaptra/tribe)
 
 ## License
 

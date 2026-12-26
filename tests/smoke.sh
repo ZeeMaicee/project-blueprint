@@ -128,6 +128,16 @@ assert_contains "$ROOT/references/glossary.md" 'examples/link-checker'
 pass "quick start, glossary, doctor, routing, upgrade, traceability, and site FAQ are documented"
 
 # ---------------------------------------------------------------------------
+echo "== Support link =="
+DONATE_URL='https://sociabuzz.com/devankaptra/tribe'
+assert_contains "$ROOT/README.md" '## Support'
+assert_contains "$ROOT/README.id.md" '## Dukung proyek ini'
+for doc in README.md README.id.md site/index.html site/id/index.html; do
+  assert_contains "$ROOT/$doc" "$DONATE_URL"
+done
+pass "README (EN/ID) and the landing site link to Sociabuzz naturally"
+
+# ---------------------------------------------------------------------------
 echo "== Question bank: portable contract =="
 if ! perl "$ROOT/tests/check-question-bank.pl" "$ROOT/references/discovery.md" >"$TMP/question-bank.txt" 2>&1; then
   cat "$TMP/question-bank.txt" >&2
